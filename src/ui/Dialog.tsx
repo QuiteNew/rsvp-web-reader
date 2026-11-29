@@ -1,4 +1,4 @@
-import { useEffect, useId, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import styles from './Dialog.module.css';
 
@@ -11,25 +11,112 @@ interface DialogProps {
 }
 
 // The dialogs open now, the newest last. A dialog can open over another
-// (Chunking over Settings), and Escape is for the one on top only.
+// (Chunking over Settings), and Escape and Tab are for the one on top only.
 const openDialogs: string[] = [];
 
+// Where each open dialog gives the keyboard back when it closes, by the id of
+// its title. A list, because the first choice can be gone by then: Add
+// Transcript closes as the title window opens, and the button that opened
+// the title window goes with it. Then the title window falls back to what
+// opened Add Transcript.
+const returnTargets = new Map<string, readonly HTMLElement[]>();
+
+// What can take the keyboard inside a dialog. Hidden ones are left out, such
+// as the file input behind "Import from a file".
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
+  'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function focusables(root: HTMLElement): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    // checkVisibility() also leaves out what CSS hides. The test browser
+    // (jsdom) does not have it, and there everything counts as shown.
+    (element) => !element.closest('[hidden]') && (element.checkVisibility?.() ?? true),
+  );
+}
+
+// The element to give the keyboard back to, worked out as the dialog opens.
+// Only one the keyboard was on: :focus-visible is how the browser marks a
+// focus that came from the keyboard. After a click the app lets go of a
+// button's focus so Space keeps pausing and playing
+// (usePointerLetsGoOfFocus.ts), and handing the focus back to a clicked
+// button would undo that. Safari's own <dialog> makes the same choice.
+function whereToReturn(): readonly HTMLElement[] {
+  const active = document.activeElement;
+  if (!(active instanceof HTMLElement) || active === document.body) return [];
+  const own = active.matches(':focus-visible') ? [active] : [];
+  const outer = active.closest('[role="dialog"]')?.getAttribute('aria-labelledby');
+  const fallbacks = outer == null ? [] : (returnTargets.get(outer) ?? []);
+  return [...own, ...fallbacks];
+}
+
 // A small window over the page, like the desktop app's pop-up windows.
-// Escape and a click beside it both close it.
+// Escape and a click beside it both close it. While it is open the keyboard
+// stays in it: it moves in when the window opens, Tab and Shift+Tab go round
+// inside it, and it goes back where it was when the window closes.
 export function Dialog({ title, onClose, children, wide = false }: DialogProps) {
   const titleId = useId();
+  const windowRef = useRef<HTMLDivElement>(null);
+  // Read once, while the window is drawn for the first time, so before
+  // anything inside it takes the focus.
+  const [returnTo] = useState(whereToReturn);
+
+  // Layout effects, so this runs in the same moment the window appears and
+  // goes. When one window replaces another, the old one gives the focus back
+  // first and the new one takes it after, in that order.
+  useLayoutEffect(() => {
+    returnTargets.set(titleId, returnTo);
+    const box = windowRef.current;
+    // An input with autoFocus has the focus already. Otherwise the window
+    // itself takes it, so a screen reader says its title, and the next Tab
+    // goes to the first control in it.
+    if (box !== null && !box.contains(document.activeElement)) box.focus();
+    return () => {
+      returnTargets.delete(titleId);
+      returnTo.find((element) => element.isConnected)?.focus();
+    };
+  }, [titleId, returnTo]);
+
+  // The newest onClose, read when a key comes. The window is put on the list
+  // of open dialogs once, when it opens: if it were taken off and put back
+  // each time onClose changed (an arrow function written in place is a new
+  // one on every redraw), a window under another would land on top again.
+  const closeRef = useRef(onClose);
+  useLayoutEffect(() => {
+    closeRef.current = onClose;
+  });
 
   useEffect(() => {
     openDialogs.push(titleId);
     function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape' && openDialogs.at(-1) === titleId) onClose();
+      if (openDialogs.at(-1) !== titleId) return;
+      if (event.key === 'Escape') closeRef.current();
+      if (event.key === 'Tab') keepTabInside(event);
+    }
+    function keepTabInside(event: KeyboardEvent) {
+      const box = windowRef.current;
+      if (box === null) return;
+      const stops = focusables(box);
+      const at = stops.indexOf(document.activeElement as HTMLElement);
+      const first = stops[0];
+      const last = stops.at(-1);
+      // Only the two ends, and a focus that is on no control at all (the
+      // window itself, or somewhere outside it), need help. Between them the
+      // browser's own Tab order is right.
+      if (event.shiftKey && (at <= 0 || first === undefined)) {
+        event.preventDefault();
+        (last ?? box).focus();
+      } else if (!event.shiftKey && (at === -1 || at === stops.length - 1)) {
+        event.preventDefault();
+        (first ?? box).focus();
+      }
     }
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
       openDialogs.splice(openDialogs.indexOf(titleId), 1);
     };
-  }, [onClose, titleId]);
+  }, [titleId]);
 
   return (
     <div
@@ -39,13 +126,19 @@ export function Dialog({ title, onClose, children, wide = false }: DialogProps) 
       }}
     >
       <div
+        ref={windowRef}
         className={wide ? `${styles.window} ${styles.wide}` : styles.window}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        // So the window itself can take the focus as it opens, but is never
+        // a stop on the way round with Tab.
+        tabIndex={-1}
       >
         <div className={styles.titleBar}>
-          <span id={titleId}>{title}</span>
+          <h2 id={titleId} className={styles.title}>
+            {title}
+          </h2>
           <button type="button" className={styles.close} aria-label="Close" onClick={onClose}>
             ✕
           </button>

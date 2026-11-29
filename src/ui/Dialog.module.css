@@ -28,6 +28,20 @@
   border-bottom: 2px solid var(--line);
 }
 
+/* The window's name, a heading so a screen reader can jump to it. It looks
+   the same as the plain text it used to be. */
+.title {
+  margin: 0;
+  font: inherit;
+}
+
+/* The window takes the focus when it opens, so a screen reader names it.
+   A ring round the whole window would only be noise; the next Tab shows
+   the ring on a control. */
+.window:focus {
+  outline: none;
+}
+
 .close {
   border: 0;
   background: none;

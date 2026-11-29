@@ -10,7 +10,7 @@ day and ends with `v1.6.0`.
 | 1. Questions for the owner, plan    | Done on 2026-11-29, below      |
 | 2. App icon, manifest and favicon   | Done, for the owner to confirm |
 | 3. Offline: the service worker      | Done, for the owner to confirm |
-| 4. Accessibility                    | Not started                    |
+| 4. Accessibility                    | Started: the dialogs done      |
 | 5. The seizure and flashing note    | Not started                    |
 | 6. Licences in the built site       | Not started                    |
 | 7. The help page                    | Not started                    |
@@ -267,6 +267,120 @@ icon to its own shape).
   the desktop installs this site could not be confirmed on 2026-11-29. Not
   promised in the README.
 
+## Step 4: accessibility
+
+### What was found first (2026-11-29)
+
+Before changing anything, the built site was checked in Google Chrome in
+three ways.
+
+- axe-core, the usual automated checker (`@axe-core/playwright` 4.14.1,
+  published 2026-11-24, the newest), over every screen and window in Light
+  and in Dark: the empty page, a transcript open, bold word starts, reading
+  paused, Bookmarks, the four Settings tabs, Chunking, Speaker cues, the
+  Spaces list, a new Space, the add choice and the title window. It found
+  two kinds of problem and no control without a name:
+  - Colour contrast, below the 4.5 to 1 the guidelines (WCAG 2.2, level AA)
+    ask for text: the Start reading button (3.65, both themes, the
+    desktop's blue), every orange button in Dark (3.73), and the
+    Descriptions toggle in Settings (1.87 Light, 1.36 Dark).
+  - Heading order: the Data tab and the Spaces window have an `h3` with no
+    `h2` above it, because a window's title was not a heading.
+- Tab through each screen, recording what is focused and whether a ring is
+  drawn. Every control draws one, the 2 px ink ring, except the transcript
+  text box, whose ring was the line colour, 1.6 to 1 against the box where
+  a focus ring needs 3 to 1. Opening Settings with Enter left the focus on
+  the page behind; Tab then went out of the window and through the whole
+  page; Escape left the focus wherever Tab had got to.
+- Reading the code: the flashing word is not a live region, so a screen
+  reader does not read it out word by word, as the brief asks. One CSS
+  transition exists, the switch knob sliding for 0.12 s.
+
+Hover colours were then worked out by hand, since axe sees only what is on
+screen: three of them were below 4.5 to 1 as well (Light orange 3.79, Dark
+orange 2.86, Dark Start reading 4.26), because hover moved towards the text
+colour.
+
+### The owner's choices (2026-11-29)
+
+- **Colours.** The proposal, shown to the owner as a picture of each button
+  before and after: new button colours used only where text or an icon sits
+  on colour, the desktop's palette variables left as they are. Light Start
+  reading takes the desktop's own hover blue; Dark orange buttons are a
+  little darker; hover moves away from the text colour; the Descriptions
+  toggle and the text box's focus ring use the ink.
+- **The plain text view.** The text box is it: whenever reading is
+  stopped, the whole transcript is in it, labelled, and a screen reader
+  reads it as normal text. A note for screen readers on the reading area
+  says that words are shown one at a time and that Stop reading shows the
+  whole text. No separate view.
+
+### The dialogs (2026-11-29)
+
+Every window goes through one component, `src/ui/Dialog.tsx`, a `div` with
+`role="dialog"` and `aria-modal`. The browser's own `<dialog>` element was
+not used: in WebKit it gives the focus back on closing only when the
+keyboard opened it (WebKit bug 236322, still open), and the test browser of
+the component tests, jsdom, has no `showModal()`, checked by running it.
+
+- As a window opens, the focus moves into it: to a control with
+  `autoFocus`, or else to the window itself, so a screen reader says its
+  title. The window cannot be reached with Tab (`tabIndex={-1}`) and draws
+  no ring of its own.
+- Tab and Shift+Tab go round inside the top window. Only the two ends and a
+  focus outside the window are moved by the code; in between, the browser's
+  own order stands. Hidden controls are skipped, such as the file input
+  behind "Import from a file".
+- On closing, the focus goes back to the control that opened the window, if
+  the keyboard had put it there (`:focus-visible`). After a click the app
+  lets go of a button's focus so Space keeps pausing and playing
+  (`usePointerLetsGoOfFocus.ts`); handing it back would undo that for a
+  window opened with a click and closed with Escape. When a window takes the
+  place of another (Add Transcript, then the title), the focus goes back to
+  what opened the first, since the button in between is gone.
+- The window's title is an `h2`, which fixes axe's heading order finding and
+  lets a screen reader jump to it. It looks as before.
+- Found on the way: the list of open windows was rebuilt whenever a
+  window's `onClose` changed, and an `onClose` written in place is a new
+  function on every redraw. With the old component, a test with a window
+  over another showed one Escape closing both. In the app it would take the
+  page redrawing while Chunking is open over Settings; that was not seen to
+  happen. Each window is now put on the list once, and the newest `onClose`
+  is read when a key comes.
+- Tests: `src/ui/Dialog.test.tsx`, 10 component tests (focus in, the two
+  ends of Tab, the hidden input, focus outside brought back, Tab in the
+  middle left alone, focus back on closing, a window over another, a window
+  taking another's place). `e2e/focus.spec.ts`, 4 more browser tests:
+  Settings opened from the keyboard keeps 100 Tabs and 100 Shift+Tabs inside
+  and gives the focus back; Chunking over Settings; a window opened with a
+  click and closed with Escape leaves the button alone, so Space plays; the
+  title window gives the focus back to +.
+- Broken on purpose 6 ways: no Tab trap, no focus back, focus back after a
+  click too, no focus moved in, no fallback for a replaced window, the old
+  way of keeping the list. Each failed a test. The click case at first
+  passed when broken, because the test closed the window with the mouse and
+  the app's letting go after a click hid the mistake; the test now closes
+  with Escape, and fails when broken.
+- Run here: `npm run check` (2,010 tests) and all 97 browser tests in
+  Google Chrome.
+- The owner's first run of all three browsers: 286 passed, 3 skipped (the
+  known ones), and 2 failed, both in Firefox: Settings, and Configure
+  chunking, did not get the focus back after Escape. A probe run by the
+  owner in Firefox and Chromium showed why. The tests had put the focus on
+  the button with Playwright's `.focus()`, a script focus, right after
+  mouse clicks. Firefox counts a script focus as keyboard focus only when
+  the focus before it was one too (the rule the CSS spec suggests), so the
+  button did not match `:focus-visible` and the dialog rightly did not give
+  the focus back. After a real Tab onto the button it did match, in both
+  browsers, and the focus came back. Chromium counts both as keyboard
+  focus. So the app was right and the tests were not: they now reach each
+  button with a real Tab (`tabOnto` in `e2e/focus.spec.ts`), and check that
+  the browser counts it as keyboard focus before going on. A person using
+  the keyboard always arrives with Tab, so nothing changes for them.
+- After the change, broken on purpose again in Chrome: no focus given back,
+  focus given back after a click too, no Tab trap. Each failed a test.
+- Not run yet: the changed tests in Firefox and WebKit, a screen reader.
+
 ## Carried over from earlier phases
 
 Each one is listed where it was left, so nothing is lost:
@@ -280,7 +394,8 @@ Each one is listed where it was left, so nothing is lost:
 - An icon: the browser asks for `/favicon.ico` and gets a 404 (STATUS.md,
   phase 2). Done in step 2, see above.
 - Dialogs keep the keyboard focus inside them and give it back when they
-  close (STATUS.md, the desktop layout, and phase-4-progress.md).
+  close (STATUS.md, the desktop layout, and phase-4-progress.md). Done in
+  step 4, see above.
 - A plain text view of the transcript for screen readers, since the
   flashing word is kept out of announcements (phase-2-rest.md).
 - The note for people with a seizure or photosensitivity condition
