@@ -5,18 +5,18 @@ Where phase 7 stands, so the work can carry on after a break. The plan is
 2026-11-29, after `v1.5.0` was tagged on `faa0615`. Phase 7 started the same
 day and ends with `v1.6.0`.
 
-| Step                                | State                     |
-| ----------------------------------- | ------------------------- |
-| 1. Questions for the owner, plan    | Done on 2026-11-29, below |
-| 2. App icon, manifest and favicon   | Not started               |
-| 3. Offline: the service worker      | Not started               |
-| 4. Accessibility                    | Not started               |
-| 5. The seizure and flashing note    | Not started               |
-| 6. Licences in the built site       | Not started               |
-| 7. The help page                    | Not started               |
-| 8. Housekeeping                     | Not started               |
-| 9. Browser checks, and a real phone | Not started               |
-| 10. Release `v1.6.0`                | Not started               |
+| Step                                | State                                   |
+| ----------------------------------- | --------------------------------------- |
+| 1. Questions for the owner, plan    | Done on 2026-11-29, below               |
+| 2. App icon, manifest and favicon   | The tab icon done, the manifest is next |
+| 3. Offline: the service worker      | Not started                             |
+| 4. Accessibility                    | Not started                             |
+| 5. The seizure and flashing note    | Not started                             |
+| 6. Licences in the built site       | Not started                             |
+| 7. The help page                    | Not started                             |
+| 8. Housekeeping                     | Not started                             |
+| 9. Browser checks, and a real phone | Not started                             |
+| 10. Release `v1.6.0`                | Not started                             |
 
 ## Step 1: the owner's answers
 
@@ -41,6 +41,20 @@ A waiting service worker takes over only when every tab of the site is
 closed, so all open tabs always run the same version, and a new tab never
 starts on an older copy than the one already open.
 
+The two questions left open by the plan were answered on 2026-11-29 too:
+
+- **The icon.** From the desktop's own drawing. Since `eccfc89` the desktop
+  repository has moved on to `33269d5` (version 4.2.0, the Microsoft Store
+  package), and commit `a7085f2` there added `store/make_icons.py`. It
+  draws the app icon from shapes measured from `app.png`, at any size and
+  as an SVG, and its tests hold the drawing against `app.png`. The owner
+  chose to take the web icons from it, at `33269d5`. For everything else
+  the desktop pin stays at `eccfc89` unless the owner moves it.
+- **A Content-Security-Policy.** Added in this phase, at step 8, once the
+  service worker and the pdf.js worker are in place, as a `<meta>` tag in
+  the built page only. GitHub Pages cannot send it as a header. The theme
+  script in `index.html` needs a hash or has to move.
+
 ## Checked before planning
 
 - `vite-plugin-pwa`, the plugin the brief names: version 2.0.0, published
@@ -53,7 +67,47 @@ starts on an older copy than the one already open.
 - The desktop has its own app icon, `assets/icons/app.png` and `app.ico`:
   an eye and three bars, one of them in the highlight colour, on a dark
   rounded square. It is the owner's own work, so the web app can use it.
-  It is 256 px at most, and an installed web app also wants 512 px.
+  It is 256 px at most, and an installed web app also wants 512 px. See the
+  icon answer above for how that was solved.
+- The desktop at `33269d5` also has a privacy policy (`docs/privacy.md`)
+  and third-party notices (`THIRD_PARTY_NOTICES.md`, `licenses/`). Both are
+  past `eccfc89`. They matter for step 6 (licences) and step 7 (the help
+  page's privacy part), so ask the owner then whether to read them.
+
+## Step 2: the app icon
+
+### The tab icon (2026-11-29)
+
+- `tools/icons/generate.py` loads the desktop's `store/make_icons.py` from
+  a clone, read only and with `-B`, and writes `public/icons/icon.svg`
+  (the desktop's `svg_text()`, with one comment naming the desktop commit)
+  and `public/icons/icon-32.png` (its `render(32)`). Made from `33269d5`
+  with Pillow 12.3.0, the version in the desktop's `requirements.txt`.
+  Two runs gave the same bytes. The desktop clone had no changes and no
+  `__pycache__` afterwards. Pointing the output into the desktop clone
+  stops the script, as it should.
+- The SVG next to the original, drawn at 256 px: it differs from `app.png`
+  by at most 30 out of 255, on the edges only, which is how each drawing
+  smooths its edges. At 16, 32 and 48 px it looks the same as the frames of
+  `app.ico`. Shown to the owner before building.
+- `index.html` names both icons. Vite puts the base path in front of them
+  in the built page.
+- Checked by hand, in Google Chrome against the built site on a server that
+  logs every request: with no icon in the page Chrome asked for
+  `/favicon.ico` at the root of the domain, which on GitHub Pages is
+  outside this site (the 404 from phase 2). With both icons named it
+  fetched `icons/icon.svg` only. Without `sizes="32x32"` on the PNG it
+  fetched both files. There is no `favicon.ico`, because a file of this
+  site can never be at the root of the domain.
+- `e2e/icons.spec.ts`: every icon named in the page loads under the base
+  path with the type the page says, and the PNG is the size the page says.
+  Playwright does not see a browser's own icon requests in every browser,
+  so the hand check above is not in it. Broken on purpose four ways (a
+  wrong `sizes`, a missing file, a wrong type, a 48 px PNG), and it failed
+  each time.
+- Run: `npm run check` (2,000 tests) and the icon and smoke tests in
+  Chrome. Not run: Firefox, WebKit, Safari before 26 (the PNG), the owner's
+  machine.
 
 ## Carried over from earlier phases
 
@@ -65,7 +119,7 @@ Each one is listed where it was left, so nothing is lost:
   in the built site (phase-6-progress.md, the font).
 - A link to `third-party-licenses.md` from Settings (phase 5, question 5).
 - An icon: the browser asks for `/favicon.ico` and gets a 404 (STATUS.md,
-  phase 2).
+  phase 2). Done in step 2, see above.
 - Dialogs keep the keyboard focus inside them and give it back when they
   close (STATUS.md, the desktop layout, and phase-4-progress.md).
 - A plain text view of the transcript for screen readers, since the
@@ -79,8 +133,12 @@ Each one is listed where it was left, so nothing is lost:
 - The 7 moderate `npm audit` findings, and Dependabot's pull requests
   (STATUS.md, phase 0).
 - No Content-Security-Policy yet. If one is added, the small theme script
-  in `index.html` needs a hash or has to move (phase-4-progress.md). Not in
-  phase-7.md, so it is a question for the owner.
+  in `index.html` needs a hash or has to move (phase-4-progress.md). The
+  owner chose to add one, at step 8.
+- STATUS.md's Decisions table still says the assistant writes into the web
+  repository (from 2026-11-15). The owner's rule now is that the assistant
+  does not: the owner saves every file. Fix that row the next time
+  STATUS.md changes.
 
 ## Plan
 
@@ -104,17 +162,8 @@ the next.
    Settings.
 7. **The help page.** The desktop's Usage and FAQ adapted.
 8. **Housekeeping.** `npm audit`, Dependabot, the save on leaving the page,
-   the release guard still holding.
+   the release guard still holding, and the Content-Security-Policy.
 9. **Browser checks.** The three browsers in Playwright, and a real phone by
    the owner: timing with the tab in the background, storage after a
    restart, sound, and copying with bold.
 10. **Release.** `v1.6.0`.
-
-## Open questions for the owner
-
-1. The icon: is there a larger copy of the desktop's icon, 512 px or a
-   vector file? If not, it can be drawn again as an SVG, which stays sharp
-   at every size. It is simple shapes, so it can match closely, and the
-   owner would see it next to the original first.
-2. A Content-Security-Policy: add one as part of this phase, or leave it.
-   The site asks for nothing from elsewhere, and a test checks that already.

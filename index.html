@@ -8,6 +8,15 @@
       content="A speed-reading page that flashes text one word at a time. Everything stays in your browser."
     />
     <title>RSVP Web Reader</title>
+    <!-- The tab icon. Browsers that can show an SVG take the second one, at
+         any size. Safari before version 26 cannot, and takes the PNG. The
+         sizes on the PNG tell Chrome it is only a small one, so Chrome
+         fetches the SVG alone; without them it fetched both. With no icon
+         here at all, Chrome asked for /favicon.ico at the root of the
+         domain, which is outside this site on GitHub Pages. Both files are
+         written by tools/icons/generate.py. -->
+    <link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
     <script>
       // Sets the theme before the page is drawn, so a dark page does not
       // flash light first. The same rule as isDarkTheme() in src/core/theme.ts:
