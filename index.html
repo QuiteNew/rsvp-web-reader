@@ -20,7 +20,9 @@
     <!-- Installing the site as an app. The manifest says what the app is
          called and which icons it has. Its addresses are relative, so they
          follow the base path in vite.config.ts and are not written twice.
-         iPhones do not read the icons in the manifest, they want this one. -->
+         On an iPhone the apple-touch-icon wins over the manifest's icons.
+         Those have see-through corners, which an iPhone shows as black, so
+         this one is a full square. -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="theme-color" content="#F6EFE3" />

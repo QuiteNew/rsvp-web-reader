@@ -9,7 +9,7 @@ day and ends with `v1.6.0`.
 | ----------------------------------- | ------------------------------ |
 | 1. Questions for the owner, plan    | Done on 2026-11-29, below      |
 | 2. App icon, manifest and favicon   | Done, for the owner to confirm |
-| 3. Offline: the service worker      | Not started                    |
+| 3. Offline: the service worker      | Done, for the owner to confirm |
 | 4. Accessibility                    | Not started                    |
 | 5. The seizure and flashing note    | Not started                    |
 | 6. Licences in the built site       | Not started                    |
@@ -163,15 +163,119 @@ icon to its own shape).
   tests in Google Chrome. Not run: Firefox, WebKit, a real iPhone or Android
   phone, the owner's machine. How the icons look on a phone is the owner's
   eye check, at step 9.
+- A correction made in step 3: the comment in `index.html` said iPhones do
+  not read a manifest's icons. They do, since iOS 15.4, and an
+  `apple-touch-icon` link wins over them (firt.dev's iOS notes, updated
+  2026-10-13). The full-square iPhone icon is still the right one to give,
+  since the manifest's icons have see-through corners.
+
+## Step 3: offline (2026-11-29)
+
+### What was checked before building
+
+- `vite-plugin-pwa` 2.0.0 is still the newest (npm registry, 2026-11-29). It
+  accepts `vite` `^8.0.0` and brings `workbox-build` and `workbox-window`
+  7.4.1, the newest of both.
+- The plugin's documentation does not say how a waiting update behaves, so
+  its code was read (`dist/index.js`): it adds `skipWaiting` and
+  `clientsClaim` to the worker only when `registerType` is `autoUpdate` and
+  `injectRegister` is `auto` or not set. The default `registerType` is
+  `prompt`. With `prompt`, the worker calls `skipWaiting()` only when a page
+  sends it a `SKIP_WAITING` message, and this site sends none.
+- Its cost: 296 more development packages (568 against 272 before), most of
+  them Babel and Rollup pieces that `workbox-build` uses to write the
+  worker. None of it is in the site people download. Six Babel packages the
+  build already had moved up one patch version. Nothing was removed.
+  `npm audit` goes from 7 to 10 moderate findings: the three new ones are
+  `glob` inside `workbox-build`, used only while building. Step 8 looks at
+  all of them.
+
+### What was built
+
+- `vite.config.ts`: `VitePWA` with `registerType: 'prompt'`,
+  `injectRegister: 'script'` (a small `registerSW.js` file, so the
+  Content-Security-Policy of step 8 needs no hash for it), `manifest: false`
+  (the hand-written one of step 2 stays) and a copy of every kind of file in
+  the built site. The plugin's default copies only `.js`, `.css` and
+  `.html`; the pdf.js worker is `.mjs` and the fonts are `.ttf`.
+- The built site: `sw.js`, `workbox-*.js` and `registerSW.js` next to
+  `index.html`. The copy is 20 files, 2.7 MB. So a first visit now downloads
+  about 2.7 MB, most of it in the background after the page has loaded:
+  pdf.js and its worker (1.7 MB) and the two OpenDyslexic files (0.5 MB),
+  which the page itself still asks for only when they are needed. That was
+  the plan ("the fonts and pdf.js included").
+- No manifest `id`. Without one, the app's identity is its start address,
+  `/rsvp-web-reader/`, which is also what Chrome recommends. A relative `id`
+  would be read against the domain, not the manifest, so `"./"` would point
+  at the domain's root. Leaving it out is the safer choice. The start
+  address must then never change, or an installed app would count as a
+  different one.
+
+### How it was checked
+
+- An update, by hand in Google Chrome with a normal profile, against two
+  builds that differ only in the page title, on a server that can switch
+  between them: the first visit installs the worker; with the second build
+  out, the open tab reloaded still showed the old version with the new one
+  waiting; a second tab opened meanwhile also got the old version; after
+  every tab was closed, a new tab got the new version, and then also
+  worked with the network cut.
+- Installability in Chrome, asked through its debugging interface with a
+  normal profile: no manifest errors and no installability problems.
+  Actually installing was not done: a test browser has no one to click the
+  install button. The owner does that once by hand (see below).
+- `e2e/offline.spec.ts`, 5 tests: after one visit and with the network cut,
+  the page opens and reads to the end; a PDF imports with the desktop's text
+  (the first time pdf.js is used at all); the OpenDyslexic files load, read
+  from `document.fonts` because `document.fonts.check()` also answers true
+  for a font that failed; the worker has no `clientsClaim` and calls
+  `skipWaiting` only on the message; every request comes from the site
+  itself, and in Chromium, where Playwright sees a worker's own requests,
+  the copy includes pdf.js's worker and both OpenDyslexic files.
+- Broken on purpose 6 ways, one at a time: no worker registered; the fonts
+  left out of the copy; the `.mjs` left out; `skipWaiting: true` in the
+  Workbox options; `clientsClaim: true`; `autoUpdate` with the plugin's
+  default way of registering; and each failed at least one test. One more
+  break changed nothing and is worth knowing: `registerType: 'autoUpdate'`
+  together with `injectRegister: 'script'` writes the same worker as
+  `prompt`, so on its own it cannot fail a test.
+- The tests of earlier phases that watch requests (`import.spec.ts`,
+  `dyslexicFont.spec.ts`) still pass: `page.on('request')` sees the page's
+  own requests and not the worker's. Their titles and comments now say so,
+  since "never fetches OpenDyslexic" is no longer true of the browser as a
+  whole. The comments in `global.css` and `pdfjsLoader.ts` were updated for
+  the same reason.
+- Run here: `npm run check` (2,000 tests) and all 93 browser tests in Google
+  Chrome. Not run: Firefox and WebKit (they cannot be downloaded in the
+  assistant's workspace), the owner's machine, a real phone.
+
+### Install, by browser
+
+- **Chrome and Edge:** installable, as above. The owner's hand check: the
+  install button in the address bar, the app opens in its own window with
+  the icon, and works with the network cut.
+- **Safari:** a Mac can add any page to the Dock since macOS Sonoma, and an
+  iPhone or iPad any page to the Home Screen. Safari keeps a web app's data
+  apart from its own (Apple's support page "Use Safari web apps on Mac", and
+  firt.dev's iOS notes), so an app added from Safari starts empty. The
+  README says so and points to Export and Import. Not tried on a real
+  device yet: step 9.
+- **Firefox:** offline use works the same, as far as the tests here can say;
+  the owner's run is the first in Firefox. Installing: Mozilla has been
+  working on web apps for the desktop ("taskbar tabs"), and Nightly testers
+  report a standalone window, but whether a release version of Firefox for
+  the desktop installs this site could not be confirmed on 2026-11-29. Not
+  promised in the README.
 
 ## Carried over from earlier phases
 
 Each one is listed where it was left, so nothing is lost:
 
 - Offline use and install, the main gap since `v1.0.0` (STATUS.md, "The
-  first release").
+  first release"). Done in step 3, see above.
 - The OpenDyslexic files cached for offline use, and the OFL licence texts
-  in the built site (phase-6-progress.md, the font).
+  in the built site (phase-6-progress.md, the font). The caching is done in
+  step 3; the licence texts are step 6.
 - A link to `third-party-licenses.md` from Settings (phase 5, question 5).
 - An icon: the browser asks for `/favicon.ico` and gets a 404 (STATUS.md,
   phase 2). Done in step 2, see above.

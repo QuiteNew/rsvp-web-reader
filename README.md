@@ -145,8 +145,25 @@ Your transcripts and settings live in that browser on that device, and a
 browser can clear a site's data. Use **Export** in Settings, on the **Data** tab,
 to keep a copy or to move your transcripts somewhere else.
 
-Using the site with no network, and installing it as an app, are planned but
-not built yet (see the [Roadmap](#roadmap)).
+After your first visit the site also works with no network. The browser keeps
+a copy of the whole site, made in the background, so reading, importing a PDF
+and the OpenDyslexic font all work offline. A new version is fetched quietly
+and used once every tab of the site has been closed, so reading is never
+interrupted.
+
+You can also install it as an app with its own window and icon:
+
+- **Chrome or Edge:** the install button at the right of the address bar, or
+  the install item in the browser's menu.
+- **Safari on a Mac** (macOS Sonoma or later): **File > Add to Dock**.
+- **Safari on an iPhone or iPad:** the Share button, then **Add to Home
+  Screen**.
+
+In Chrome and Edge the installed app shares its transcripts and settings with
+the browser. Safari keeps a web app's data apart from Safari's own, so an app
+added from Safari starts with an empty list. To bring your transcripts across,
+use **Export to a file** in Safari and **Import from a file** in the app, both
+in Settings on the **Data** tab.
 
 ### Running it yourself
 
@@ -179,6 +196,10 @@ The single steps behind `npm run check`:
 | `npm run test:watch`   | Vitest, re-running on every save             |
 | `npm run build`        | Type-check, then build the site into `dist/` |
 | `npm run preview`      | Serve `dist/` the way GitHub Pages will      |
+
+The service worker that makes the site work offline is only in the built site,
+so try offline use with `npm run build` and `npm run preview`, not with
+`npm run dev`.
 
 ## Usage
 
@@ -315,6 +336,7 @@ and [src/ui](src/ui/README.md), says what may import what. For the plan and the 
 - [ESLint](https://eslint.org/) & [Prettier](https://prettier.io/) - the layer rule, and formatting
 - [Fredoka](https://fonts.google.com/specimen/Fredoka), [Quicksand](https://fonts.google.com/specimen/Quicksand) & [OpenDyslexic](https://opendyslexic.org/) - bundled fonts
 - [pdf.js](https://mozilla.github.io/pdf.js/) - reading the text of a PDF, loaded only when a PDF is picked
+- [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) with [Workbox](https://developer.chrome.com/docs/workbox) - the service worker that keeps the site working offline
 
 ## Settings and Configuration
 
@@ -343,7 +365,7 @@ Settings are organized into four tabs, and changes take effect when you press **
 - ~~The reading experience: guide marks, surrounding words, progress slider, bookmarks, chunking, keyboard shortcuts, themes, fitting wide flashes~~
 - ~~Importing files (PDF, Word, HTML, subtitles and Markdown), read in the browser only~~
 - Comfort features: ~~letter spacing~~, ~~a dyslexia-friendly font~~, ~~bold word starts~~, ~~reading profiles~~, ~~speaker cues~~
-- Offline use and installing as an app, accessibility, and a help page
+- ~~Offline use and installing as an app~~, accessibility, and a help page
 
 ## License
 
