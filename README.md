@@ -214,6 +214,9 @@ rsvp-web-reader/
 ├── fixtures/
 │   ├── core/                # Golden fixtures: what the desktop app's real code answered, as JSON
 │   └── files/               # Word and PDF files to import in the tests, all invented text
+├── public/                  # Copied into the built site as they are
+│   ├── icons/               # The app icon as SVG and PNG, written by tools/icons/generate.py
+│   └── manifest.webmanifest # What the installed app is called, and which icons it uses
 ├── reference/
 │   └── desktop-design/      # Design notes copied from the desktop project
 ├── src/
@@ -282,8 +285,10 @@ rsvp-web-reader/
 │   │   └── fonts/               # Bundled Fredoka, Quicksand and OpenDyslexic font files, with their licenses
 │   └── testing/             # Helpers shared by tests: a fake clock, fixtures, store steps
 ├── tools/
-│   └── fixtures/
-│       └── generate.py      # Runs the desktop app's real code and writes the golden fixtures
+│   ├── fixtures/
+│   │   └── generate.py      # Runs the desktop app's real code and writes the golden fixtures
+│   └── icons/
+│       └── generate.py      # Draws the icons with the desktop app's own icon script
 ├── index.html
 ├── vite.config.ts           # Also holds the base path GitHub Pages needs
 ├── playwright.config.ts

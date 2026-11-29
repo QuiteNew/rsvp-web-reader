@@ -11,9 +11,9 @@ How to run it, from the root of the web repository:
 
     python -B tools/icons/generate.py --desktop PATH_TO_DESKTOP_CLONE
 
+It needs Pillow, the same version as the desktop's requirements.txt (12.3.0).
 The desktop clone needs store/make_icons.py, which came with desktop commit
-a7085f2. The icons in the repository were made from 33269d5 (version 4.2.0)
-with Pillow 12.3.0, the version in the desktop's requirements.txt.
+a7085f2. The icons in the repository were made from 33269d5 (version 4.2.0).
 
 Rules this script keeps, the same as tools/fixtures/generate.py:
 
@@ -21,16 +21,28 @@ Rules this script keeps, the same as tools/fixtures/generate.py:
   refuses to run if the output folder is inside it. Run it with -B so Python
   writes no __pycache__ there either (the script also switches that off
   itself, before it loads the desktop file).
-- The output is the same on every run for the same desktop commit and the
-  same Pillow version. If a file changes, one of those two changed.
+- The pictures are the same on every run for the same desktop commit and the
+  same Pillow version. The bytes of a PNG file are not: they also depend on
+  the compression library of the machine, so two machines can write the same
+  picture as two different files. Compare the pixels, not the checksum of a
+  PNG. The SVG is plain text and has the same bytes everywhere.
 
 What it writes:
 
 - icon.svg: the icon as the desktop's svg_text() gives it, with one comment
   added that names the desktop commit. Browsers that can show an SVG in the
-  tab use it, at any size.
-- icon-32.png: the icon at 32 pixels, for browsers that cannot (Safari before
-  version 26).
+  tab use it, at any size. It is also the "any size" icon of the manifest.
+- icon-32.png: the icon at 32 pixels, for browsers that cannot show an SVG
+  in the tab (Safari before version 26).
+- icon-192.png and icon-512.png: the icon as it is, with its see-through
+  corners, at the two sizes Chrome asks for before it offers to install.
+- apple-touch-icon.png: 180 pixels, a full square. An iPhone puts black
+  behind see-through corners, and rounds the corners itself.
+- icon-maskable-512.png: 512 pixels, a full square with the drawing at 80
+  percent in the middle. Android cuts the icon to the shape its phone uses,
+  a circle for one and a rounded square for another, and keeps the middle
+  80 percent at least. The bars sit near the right edge of the desktop icon,
+  so at full size a circle would cut them off.
 """
 
 import sys
@@ -41,6 +53,12 @@ import argparse
 import importlib.util
 import subprocess
 from pathlib import Path
+
+# How much of a maskable icon's square the drawing may use. Android's own
+# guide says the safe zone is a circle of 80 percent of the width; the
+# drawing's widest part is a little wider than it is tall, so it is drawn
+# at 80 percent of the width, and checked by eye in a circle.
+MASKABLE_SHARE = 0.8
 
 
 def desktop_commit(desktop):
@@ -77,6 +95,32 @@ def svg_with_source(icons, commit):
     return text[:end_of_tag] + note + text[end_of_tag:]
 
 
+def square_icon(icons, size):
+    """The icon at size x size with square corners. The desktop's render()
+    reads CORNER_RADIUS from its own module each time it draws, so setting it
+    to 0 for one call gives the same drawing as a plain dark square. It is put
+    back afterwards."""
+    saved = icons.CORNER_RADIUS
+    icons.CORNER_RADIUS = 0
+    try:
+        return icons.render(size)
+    finally:
+        icons.CORNER_RADIUS = saved
+
+
+def maskable_icon(icons, size):
+    """A full dark square with the square-cornered icon in the middle at
+    MASKABLE_SHARE of its width. The icon's own background and the fill are
+    the same colour, so no edge shows between them."""
+    from PIL import Image
+
+    inner = round(size * MASKABLE_SHARE)
+    picture = Image.new("RGBA", (size, size), icons.COCOA)
+    offset = (size - inner) // 2
+    picture.paste(square_icon(icons, inner), (offset, offset))
+    return picture
+
+
 def main():
     here = Path(__file__).resolve()
     arguments = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -107,9 +151,18 @@ def main():
     svg.write_text(svg_with_source(icons, commit), encoding="utf-8", newline="\n")
     print(svg)
 
-    png = out / "icon-32.png"
-    icons.render(32).save(png)
-    print(png)
+    pictures = {
+        "icon-32.png": icons.render(32),
+        "icon-192.png": icons.render(192),
+        "icon-512.png": icons.render(512),
+        # RGB, with no see-through channel at all, since they are full squares.
+        "apple-touch-icon.png": square_icon(icons, 180).convert("RGB"),
+        "icon-maskable-512.png": maskable_icon(icons, 512).convert("RGB"),
+    }
+    for name, picture in pictures.items():
+        path = out / name
+        picture.save(path)
+        print(path)
 
     import PIL
 

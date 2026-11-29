@@ -5,18 +5,18 @@ Where phase 7 stands, so the work can carry on after a break. The plan is
 2026-11-29, after `v1.5.0` was tagged on `faa0615`. Phase 7 started the same
 day and ends with `v1.6.0`.
 
-| Step                                | State                                   |
-| ----------------------------------- | --------------------------------------- |
-| 1. Questions for the owner, plan    | Done on 2026-11-29, below               |
-| 2. App icon, manifest and favicon   | The tab icon done, the manifest is next |
-| 3. Offline: the service worker      | Not started                             |
-| 4. Accessibility                    | Not started                             |
-| 5. The seizure and flashing note    | Not started                             |
-| 6. Licences in the built site       | Not started                             |
-| 7. The help page                    | Not started                             |
-| 8. Housekeeping                     | Not started                             |
-| 9. Browser checks, and a real phone | Not started                             |
-| 10. Release `v1.6.0`                | Not started                             |
+| Step                                | State                          |
+| ----------------------------------- | ------------------------------ |
+| 1. Questions for the owner, plan    | Done on 2026-11-29, below      |
+| 2. App icon, manifest and favicon   | Done, for the owner to confirm |
+| 3. Offline: the service worker      | Not started                    |
+| 4. Accessibility                    | Not started                    |
+| 5. The seizure and flashing note    | Not started                    |
+| 6. Licences in the built site       | Not started                    |
+| 7. The help page                    | Not started                    |
+| 8. Housekeeping                     | Not started                    |
+| 9. Browser checks, and a real phone | Not started                    |
+| 10. Release `v1.6.0`                | Not started                    |
 
 ## Step 1: the owner's answers
 
@@ -83,7 +83,7 @@ The two questions left open by the plan were answered on 2026-11-29 too:
   (the desktop's `svg_text()`, with one comment naming the desktop commit)
   and `public/icons/icon-32.png` (its `render(32)`). Made from `33269d5`
   with Pillow 12.3.0, the version in the desktop's `requirements.txt`.
-  Two runs gave the same bytes. The desktop clone had no changes and no
+  Two runs here gave the same bytes. The desktop clone had no changes and no
   `__pycache__` afterwards. Pointing the output into the desktop clone
   stops the script, as it should.
 - The SVG next to the original, drawn at 256 px: it differs from `app.png`
@@ -106,8 +106,63 @@ The two questions left open by the plan were answered on 2026-11-29 too:
   wrong `sizes`, a missing file, a wrong type, a 48 px PNG), and it failed
   each time.
 - Run: `npm run check` (2,000 tests) and the icon and smoke tests in
-  Chrome. Not run: Firefox, WebKit, Safari before 26 (the PNG), the owner's
-  machine.
+  Chrome. Then the owner's `npm run check` and the browser tests passed on
+  the owner's machine, and the owner committed it as `7d9e1f7`.
+- The same icon file does not come out as the same bytes on two machines.
+  The PNG made by the owner's Python 3.14 on Windows (797 bytes, md5
+  `21d73224b120aeb4219cb631cd378c0a`) and the one made here with Python 3.13
+  on Linux (822 bytes) hold identical pixels, checked by decoding both, but
+  differ in how they are compressed. Compare PNG pixels, not checksums. The
+  SVG is text and matches everywhere. When the assistant wrote the two
+  images into the owner's folder, the file transfer added a C2PA record to
+  them, so the owner made them again on his own machine with the generator.
+
+### The manifest and the install icons (2026-11-29)
+
+The owner's answers: the colour is the light page colour, `#F6EFE3`, for
+both the splash screen and the title bar; the short name is "RSVP Reader";
+the iPhone and Android versions of the icon are built as proposed, after the
+reason was explained (a phone shows see-through corners as black, or cuts the
+icon to its own shape).
+
+- `public/manifest.webmanifest`, written by hand. Its addresses are
+  relative (`"start_url": "./"`, `"scope": "./"`, icons as `icons/...`), and
+  a browser resolves them against the manifest's own address, so they
+  follow Vite's `base` and the path is not written twice. No `id` is set,
+  so the address of the start page is the app's identity. That choice is
+  worth a second look in step 3, when the service worker arrives.
+- `index.html` links the manifest, the iPhone icon and a `theme-color`. Vite
+  put the base path in front of both links in the built page.
+- `tools/icons/generate.py` also writes `icon-192.png` and `icon-512.png`
+  (the icon with its see-through corners, the two sizes Chrome asks for),
+  `apple-touch-icon.png` (180 px, a full square, saved without a
+  see-through channel) and `icon-maskable-512.png` (512 px, a full square
+  with the drawing at 80 percent in the middle). The square corners come from
+  setting the desktop script's `CORNER_RADIUS` to 0 for one call, which its
+  `render()` reads each time. If a later desktop version stops reading it that
+  way, the generator's output changes and this is where to look.
+- The maskable icon: the furthest drawn pixel is 191 px from the centre of the
+  512 px square, inside Android's safe circle (a radius of 205 px).
+- Asked Chrome through its debugging interface, against the built site:
+  no manifest errors, scope `/rsvp-web-reader/`, and in a normal profile an
+  empty list of installability problems. Playwright's own windows are
+  private ones, where Chrome only says `in-incognito`, so this is a hand
+  check and not a test. It needs no service worker for Chrome to offer
+  installing. Step 3 checks the actual install.
+- `e2e/manifest.spec.ts`, 5 tests: the manifest is under the base path and
+  starts the app there; the names fit; the colours match the page's
+  `--paper` and the `theme-color` tag; every icon loads with its type and
+  size, with the 192, 512 and maskable ones present and the maskable one
+  fully opaque; the iPhone icon is 180 px and fully opaque. Broken on
+  purpose 13 ways in the built site (the start address at the domain root, a
+  scope that differs from it, a long short name, two drifted colours, an
+  icon entry pointing at the wrong file, no maskable icon, a missing icon,
+  the wrong display mode, the `theme-color` tag removed, two icons with a
+  see-through channel, a 120 px iPhone icon), and it failed each time.
+- Run here: `npm run check` (2,000 tests) and the manifest, icon and smoke
+  tests in Google Chrome. Not run: Firefox, WebKit, a real iPhone or Android
+  phone, the owner's machine. How the icons look on a phone is the owner's
+  eye check, at step 9.
 
 ## Carried over from earlier phases
 
@@ -135,10 +190,14 @@ Each one is listed where it was left, so nothing is lost:
 - No Content-Security-Policy yet. If one is added, the small theme script
   in `index.html` needs a hash or has to move (phase-4-progress.md). The
   owner chose to add one, at step 8.
-- STATUS.md's Decisions table still says the assistant writes into the web
-  repository (from 2026-11-15). The owner's rule now is that the assistant
-  does not: the owner saves every file. Fix that row the next time
-  STATUS.md changes.
+- STATUS.md's Decisions table has a row "Who writes files": from 2026-11-15
+  the owner lets the assistant write into the web repository. On 2026-11-29
+  the owner said again to write files straight into the folder where they
+  belong, and not into a separate outputs folder, so the row is right. The
+  project instructions still say the folders are read-only, so the owner
+  should decide which of the two to keep, and the other is then corrected.
+  Images are the exception: the file transfer adds extra data to them, so
+  the owner makes them with `tools/icons/generate.py`.
 
 ## Plan
 
