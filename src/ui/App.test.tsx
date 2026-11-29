@@ -14,7 +14,7 @@ import { SavedLibraryStore } from '../store/libraryStore';
 import { MemoryPersistence } from '../store/memoryPersistence';
 import { SETTINGS_KEY } from '../store/schema';
 import { SavedSettingsStore } from '../store/settingsStore';
-import { App } from './App';
+import { App, READING_NOTE } from './App';
 import { ChimePlayer, chimeFloats, type ChimeBackend } from './chimePlayer';
 import { DataSettings } from './DataSettings';
 
@@ -502,6 +502,23 @@ describe('reading', () => {
     });
     wait(page, WORD_MS);
     expect(word()).toBe('two');
+  });
+});
+
+describe('the note for screen readers', () => {
+  test('while reading, the reading area says that words are not read out', () => {
+    startReading();
+    expect(screen.getByText(READING_NOTE)).toBeInTheDocument();
+    expect(READING_NOTE).toContain('Stop reading');
+    // The button the note names is there, by that name.
+    expect(screen.getByRole('button', { name: 'Stop reading' })).toBeInTheDocument();
+  });
+
+  test('with the text box back, the note is gone', () => {
+    startReading();
+    press('Stop reading');
+    expect(screen.getByLabelText('Transcript text')).toBeInTheDocument();
+    expect(screen.queryByText(READING_NOTE)).toBeNull();
   });
 });
 

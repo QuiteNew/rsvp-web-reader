@@ -186,6 +186,11 @@ export interface AppProps extends ReaderEngineParts {
   readonly chimePlayer?: ChimePlayer | null;
 }
 
+// What a screen reader hears in the reading area. Exported for the tests.
+export const READING_NOTE =
+  'Words are shown here one at a time and are not read out. ' +
+  'Press Stop reading to see the whole text in the text box.';
+
 // The whole page: the transcripts on the left, and on the right the open
 // transcript, either as text to edit or as words being read.
 //
@@ -799,6 +804,11 @@ export function App({ store, settings, health, chimePlayer, ...parts }: AppProps
                     } as CSSProperties)
               }
             >
+              {/* For screen readers only. The flashing word is not read out
+                  word by word, as the brief asks, so this says what is here
+                  and where the whole text is. The text box is the plain text
+                  view: the owner's choice in phase 7. */}
+              <p className={styles.screenReaderOnly}>{READING_NOTE}</p>
               <WordDisplay
                 chunk={snapshot.chunk}
                 fontSize={selected?.fontSize ?? 40}

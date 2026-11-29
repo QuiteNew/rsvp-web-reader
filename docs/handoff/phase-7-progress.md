@@ -10,7 +10,7 @@ day and ends with `v1.6.0`.
 | 1. Questions for the owner, plan    | Done on 2026-11-29, below      |
 | 2. App icon, manifest and favicon   | Done, for the owner to confirm |
 | 3. Offline: the service worker      | Done, for the owner to confirm |
-| 4. Accessibility                    | Started: dialogs, colours done |
+| 4. Accessibility                    | Started: the axe check is next |
 | 5. The seizure and flashing note    | Not started                    |
 | 6. Licences in the built site       | Not started                    |
 | 7. The help page                    | Not started                    |
@@ -418,6 +418,27 @@ the component tests, jsdom, has no `showModal()`, checked by running it.
   Google Chrome. Not run: Firefox, WebKit, the owner's eye on a real
   screen.
 
+### The note for screen readers (2026-11-29)
+
+- While reading, the reading area starts with a paragraph that only a
+  screen reader meets: "Words are shown here one at a time and are not read
+  out. Press Stop reading to see the whole text in the text box." It names
+  the real button, Stop reading. With the text box back, it is gone.
+- Hidden the usual way for text meant for screen readers only: one pixel,
+  clipped away, out of the flow (`.screenReaderOnly` in `App.module.css`).
+  `display: none` or `visibility: hidden` would hide it from screen readers
+  as well.
+- Tests: two component tests (the note while reading, gone after Stop
+  reading), and `e2e/accessibility.spec.ts`: the note is found by its role,
+  so a screen reader is given it; it takes one pixel at most; and neither it
+  nor the flashing word is inside a live region or a role that announces
+  changes. Broken on purpose 4 ways (the note hidden with `display: none`,
+  shown on screen, left out, and the reading area made a live region):
+  each failed.
+- axe over every screen and window in both themes: still nothing found.
+- Run here: `npm run check` (2,014 tests) and all 98 browser tests in Google
+  Chrome. Not run: Firefox, WebKit, a real screen reader.
+
 ## Carried over from earlier phases
 
 Each one is listed where it was left, so nothing is lost:
@@ -434,7 +455,8 @@ Each one is listed where it was left, so nothing is lost:
   close (STATUS.md, the desktop layout, and phase-4-progress.md). Done in
   step 4, see above.
 - A plain text view of the transcript for screen readers, since the
-  flashing word is kept out of announcements (phase-2-rest.md).
+  flashing word is kept out of announcements (phase-2-rest.md). Settled in
+  step 4: the text box is the plain text view, and a note says so.
 - The note for people with a seizure or photosensitivity condition
   (STATUS.md, "The first release").
 - A change made in the same instant as a reload can be lost, because the
