@@ -3,20 +3,22 @@
 Where the port stands. Update this at the end of every phase, and whenever a
 decision is made. The plan itself is in [WEB_PORT_BRIEF.md](../WEB_PORT_BRIEF.md).
 
-Last updated: 2026-11-28. Phases 0 to 5 are done (phase 5 called done by
-the owner on 2026-11-22). The first release, `v1.0.0`, is out: tagged by
+Last updated: 2026-11-29. Phases 0 to 6 are done (phase 5 called done by
+the owner on 2026-11-22, phase 6 on 2026-11-29). Phase 7 has started:
+[handoff/phase-7-progress.md](handoff/phase-7-progress.md) has the plan and
+the owner's answers. The first release, `v1.0.0`, is out: tagged by
 the owner on 2026-11-18 on `aebce68`. `v1.1.0`, which adds importing files,
 is out too: tagged on `74b3323`, and so are `v1.2.0`, with letter spacing,
-tagged on `4187651`, `v1.3.0` on `11430ac` and `v1.4.0` on `d021786`. See
-"The first release" and the version sections below for what each has and
-does not have. Phase 6 is built and waits for the owner to call it done:
+tagged on `4187651`, `v1.3.0` on `11430ac`, `v1.4.0` on `d021786` and
+`v1.5.0` on `faa0615`. See "The first release" and the version sections
+below for what each has and does not have. Phase 6 is done:
 [handoff/phase-6-progress.md](handoff/phase-6-progress.md) has what the
 desktop app does, what its design notes add, the plan, and each feature as
 it is built. Phase 6 is released in four minor versions, as the owner set
 on 2026-11-23: `v1.2.0` letter spacing (out, see "Version 1.2.0" below),
 `v1.3.0` the OpenDyslexic font and bold word starts (see "Version 1.3.0"
 below), `v1.4.0` reading profiles (see "Version 1.4.0" below), `v1.5.0`
-speaker cues and the HTML import fix (prepared, see "Version 1.5.0" below).
+speaker cues and the HTML import fix (see "Version 1.5.0" below).
 Each adds features and breaks nothing, so none is a major version.
 
 ## Phases
@@ -29,8 +31,8 @@ Each adds features and breaks nothing, so none is a major version.
 | 3     | Saved data                             | Saving works: the library and the settings are kept in the browser, with export and import. The normalizer is ported and the desktop's store tests are replayed. Confirmed by the owner on 2026-11-16. See [handoff/phase-3-progress.md](handoff/phase-3-progress.md)                                                                                                                   |
 | 4     | The reading experience                 | Done. Colours, settings search, themes, guide marks, the surrounding-words line, the position slider, bookmarks, chunking, keyboard shortcuts, auto-fit and the scrollbar for wide flashes, the Settings window, the Normalize button. Confirmed by the owner on 2026-11-17. See [handoff/phase-4-progress.md](handoff/phase-4-progress.md). Released as 1.0.0, see "The first release" |
 | 5     | Importing files                        | Done. Text, subtitles, Markdown, web pages, Word and PDF, read in the browser. pdf.js for PDF, own code for the rest. Called done by the owner on 2026-11-22. See [handoff/phase-5-progress.md](handoff/phase-5-progress.md). Released as 1.1.0                                                                                                                                         |
-| 6     | Comfort and the rest                   | Built. Letter spacing is out as 1.2.0, the OpenDyslexic font and bold word starts as 1.3.0, reading profiles as 1.4.0. Speaker cues and the HTML import fix are prepared as 1.5.0. Waiting for the owner's eye and ear checks and for the owner to call the phase done. See [handoff/phase-6-progress.md](handoff/phase-6-progress.md)                                                  |
-| 7     | Offline and polish                     | Not started                                                                                                                                                                                                                                                                                                                                                                             |
+| 6     | Comfort and the rest                   | Done. Letter spacing is out as 1.2.0, the font and bold word starts as 1.3.0, reading profiles as 1.4.0, speaker cues and the HTML import fix as 1.5.0. Called done by the owner on 2026-11-29. See [handoff/phase-6-progress.md](handoff/phase-6-progress.md)                                                                                                                          |
+| 7     | Offline and polish                     | Started on 2026-11-29, for 1.6.0. See [handoff/phase-7-progress.md](handoff/phase-7-progress.md)                                                                                                                                                                                                                                                                                        |
 
 ## Phase 0: what was checked, and where
 
@@ -613,7 +615,8 @@ What it still does not have, besides the lists for 1.0.0 to 1.3.0 above:
 
 ## Version 1.5.0
 
-Prepared on 2026-11-28, the last of the four phase 6 releases:
+Prepared on 2026-11-28 and tagged by the owner on `faa0615`, the last of
+the four phase 6 releases:
 `APP_VERSION`, `package.json` and `package-lock.json` at 1.5.0.
 
 What it adds:
@@ -668,7 +671,7 @@ What it still does not have, besides the lists for 1.0.0 to 1.4.0 above:
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | React or Svelte                    | React                                                                                                                                                                                           |
 | First public version               | The page is public from phase 0, marked as early. Announce after phase 4. Decided: `v1.0.0` at the end of phase 4, the owner's call on 2026-11-17                                               |
-| Hosting                            | GitHub Pages first. A custom domain later, before phase 7 if at all                                                                                                                             |
+| Hosting                            | GitHub Pages, at quitenew.github.io/rsvp-web-reader/. No custom domain, the owner's call on 2026-11-29, before the service worker ships                                                         |
 | Desktop bundle compatibility       | Promise reading desktop bundles (transcripts, Spaces, positions, bookmarks). Settings and writing bundles back are extras. Confirm in phase 3                                                   |
 | Detached window                    | Not now                                                                                                                                                                                         |
 | File import                        | Decided on 2026-11-18, client-side only: pdf.js for PDF, own code for Word, HTML and text. See phase-5-progress.md                                                                              |
@@ -683,6 +686,9 @@ What it still does not have, besides the lists for 1.0.0 to 1.4.0 above:
 | Phase 6 releases                   | Four minor versions, the owner's call on 2026-11-23: 1.2.0 letter spacing, 1.3.0 the OpenDyslexic font and bold word starts, 1.4.0 reading profiles, 1.5.0 speaker cues and the HTML import fix |
 | Speaker cues window                | Apply saves and closes it, the owner's call on 2026-11-28. The desktop keeps it open                                                                                                            |
 | Text after a dropped HTML element  | Kept, a written difference from the desktop. The owner's call on 2026-11-23, built on 2026-11-28                                                                                                |
+| Updates of the offline site        | Quietly: a new version is fetched in the background and used once every tab of the site is closed. The owner's call on 2026-11-29                                                               |
+| Help page                          | The desktop's Usage and FAQ, adapted to the web, with a short privacy part. The owner's call on 2026-11-29                                                                                      |
+| Phase 7 release                    | `v1.6.0`, the owner's call on 2026-11-29                                                                                                                                                        |
 | Browser tests in CI                | On every push since 2026-11-26, and the deploy waits for them. WebKit one test at a time on the owner's Windows machine                                                                         |
 
 ## Versions in use
