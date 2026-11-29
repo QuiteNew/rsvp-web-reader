@@ -83,14 +83,14 @@
 .action {
   min-width: 7.5rem;
   padding: 0.5rem 1rem;
-  background: var(--ember);
+  background: var(--ember-button);
   border: 0;
   border-radius: 0.8rem;
   font-size: 1.05rem;
 }
 
 .action:hover:enabled {
-  background: var(--ember-hover);
+  background: var(--ember-button-hover);
 }
 
 .heading {
@@ -142,7 +142,10 @@
   border: 0;
   border-radius: 0.5rem;
   background: none;
-  color: var(--mocha);
+  /* The ink and not the softer mocha it had: on the window that was 1.9 to
+     1 in Light and 1.4 in Dark, and on the page 2.1 and 1.6, where text
+     needs 4.5 and an icon 3. */
+  color: var(--ink);
 }
 
 .small:hover:enabled {
@@ -372,7 +375,7 @@
 }
 
 .pressed {
-  background: var(--ember);
+  background: var(--ember-button);
 }
 
 .entry {
@@ -468,7 +471,7 @@ p.profiles {
 }
 
 .profileName[aria-pressed='true'] {
-  background: var(--ember);
+  background: var(--ember-button);
 }
 
 .profileActions {

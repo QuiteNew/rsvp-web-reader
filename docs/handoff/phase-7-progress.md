@@ -10,7 +10,7 @@ day and ends with `v1.6.0`.
 | 1. Questions for the owner, plan    | Done on 2026-11-29, below      |
 | 2. App icon, manifest and favicon   | Done, for the owner to confirm |
 | 3. Offline: the service worker      | Done, for the owner to confirm |
-| 4. Accessibility                    | Started: the dialogs done      |
+| 4. Accessibility                    | Started: dialogs, colours done |
 | 5. The seizure and flashing note    | Not started                    |
 | 6. Licences in the built site       | Not started                    |
 | 7. The help page                    | Not started                    |
@@ -380,6 +380,43 @@ the component tests, jsdom, has no `showModal()`, checked by running it.
 - After the change, broken on purpose again in Chrome: no focus given back,
   focus given back after a click too, no Tab trap. Each failed a test.
 - Not run yet: the changed tests in Firefox and WebKit, a screen reader.
+
+### The colours (2026-11-29)
+
+- Four new colours in each theme, in `global.css`, for buttons that carry
+  text or an icon: `--ember-button`, `--ember-button-hover`, `--blue-button`
+  and `--blue-button-hover`. The desktop's palette variables are left as
+  they are, and `themeStyles.test.tsx` still checks them against
+  `src/core/theme.ts`. Light: orange `#D98A3D` (unchanged), hover
+  `#DF9C5A`; blue `#2F78BD` (the palette's own blue hover), hover
+  `#2A6CAA`. Dark: orange `#945B28`, hover `#855224`; blue `#7C93A3`
+  (unchanged), hover `#90A3B1`.
+- Used on the nine kinds of button with text or an icon on colour: the
+  small square ones (add, sort, skip), `<<` and `>>`, `-` and `+`, the
+  centre button, Create and Apply, the pressed toggles, a chosen profile,
+  Start reading and Normalize. The slider thumbs, the switch and the open
+  transcript's border keep the palette's own orange: nothing is written on them.
+- The small text buttons (Descriptions, and the rename and delete icons in
+  Bookmarks and Spaces) are in ink, not mocha: mocha was 1.9 to 1 on the
+  window in Light and 1.4 in Dark, and 2.1 and 1.6 on the page.
+- The text box's focus ring is ink like every other, not the line colour
+  (1.6 to 1 against the box).
+- The switch's knob no longer slides when the browser asks for less
+  motion.
+- `--on-blue` in Light is written `#ffffff` instead of `#fff`, the same
+  white. The new ratio test reads six-digit colours only, and on its first
+  run it failed on the short one instead of passing without a number.
+- `themeStyles.test.tsx` works out each ratio from `global.css` with the
+  guidelines' formula, in both themes, hover included, which an automated
+  check of the page never sees: text on the orange and blue buttons, ink on
+  the window and the page (4.5 to 1), and the text box's ring (3 to 1).
+  Broken on purpose with each old colour (Dark orange, Light orange hover,
+  Light blue, Dark blue hover): it failed each time.
+- axe over every screen and window in Light and Dark: nothing found.
+  Screenshots of the app in both themes were shown to the owner.
+- Run here: `npm run check` (2,012 tests) and all 97 browser tests in
+  Google Chrome. Not run: Firefox, WebKit, the owner's eye on a real
+  screen.
 
 ## Carried over from earlier phases
 

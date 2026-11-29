@@ -54,14 +54,14 @@
   min-width: 2.4rem;
   height: 2.4rem;
   padding: 0 0.5rem;
-  background: var(--ember);
+  background: var(--ember-button);
   border: 0;
   border-radius: 0.6rem;
   font-size: 1.1rem;
 }
 
 .square:hover:enabled {
-  background: var(--ember-hover);
+  background: var(--ember-button-hover);
 }
 
 .settings {
@@ -291,7 +291,9 @@
 }
 
 .text:focus-visible {
-  outline: 2px solid var(--line);
+  /* The ink, as every other focus ring. The line colour it had was 1.6 to
+     1 against the box, where a focus ring needs 3 to 1. */
+  outline: 2px solid var(--ink);
   outline-offset: 0;
 }
 
@@ -336,14 +338,14 @@
   width: 2.25rem;
   height: 1.9rem;
   padding: 0;
-  background: var(--blue);
+  background: var(--blue-button);
   border: 0;
   border-radius: 0.4rem;
   color: var(--on-blue);
 }
 
 .normalize:hover {
-  background: var(--blue-hover);
+  background: var(--blue-button-hover);
 }
 
 .feedback {
@@ -355,14 +357,14 @@
 .start {
   min-width: 11rem;
   padding: 0.55rem 1.5rem;
-  background: var(--blue);
+  background: var(--blue-button);
   border: 0;
   border-radius: 0.4rem;
   color: var(--on-blue);
 }
 
 .start:hover:enabled {
-  background: var(--blue-hover);
+  background: var(--blue-button-hover);
 }
 
 /* The footer, in three equal columns as on the desktop: colours on the
@@ -413,14 +415,14 @@
   width: 2.25rem;
   height: 1.6rem;
   padding: 0;
-  background: var(--ember);
+  background: var(--ember-button);
   border: 0;
   border-radius: 0.6rem;
   font-size: 0.85rem;
 }
 
 .skipButton:hover:enabled {
-  background: var(--ember-hover);
+  background: var(--ember-button-hover);
 }
 
 /* The small - and + buttons, 24 px square on the desktop. */
@@ -429,14 +431,14 @@
   width: 1.5rem;
   height: 1.5rem;
   padding: 0;
-  background: var(--ember);
+  background: var(--ember-button);
   border: 0;
   border-radius: 0.5rem;
   line-height: 1;
 }
 
 .tiny:hover:enabled {
-  background: var(--ember-hover);
+  background: var(--ember-button-hover);
 }
 
 .stepRow {
@@ -520,6 +522,13 @@
   border-radius: 50%;
   transform: translateY(-50%);
   transition: left 0.12s;
+}
+
+/* The knob jumps instead of sliding when the browser asks for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .switch::before {
+    transition: none;
+  }
 }
 
 .switch:checked {

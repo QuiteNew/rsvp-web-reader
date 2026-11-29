@@ -56,13 +56,24 @@
   --card: #f8f1e6;
   --card-current: #f3dfc6;
   --text-box: #fafafa;
-  --on-blue: #fff;
+  --on-blue: #ffffff;
   /* The reader's scrollbar, grey as the desktop's (CTkScrollbar's own
      colours, not the palette). */
   --scroll-thumb: #8c8c8c;
   --scroll-thumb-hover: #6e6e6e;
   /* A word of caution: the desktop's red (#A33636), 5.9 to 1 on paper. */
   --warning: #a33636;
+  /* The colours of buttons that carry text or an icon. Not the desktop's:
+     the palette's own ember and blue stay above, for the slider thumbs and
+     the switch. Here each is the nearest that reads at 4.5 to 1 or better
+     (the accessibility guidelines' level AA), and hover moves away from the
+     text colour instead of towards it. Text is --ink on ember and --on-blue
+     on blue. Light: ember 4.8, hover 5.6; blue 4.6 (the palette's own blue
+     hover), hover 5.5. themeStyles.test.tsx works the ratios out. */
+  --ember-button: #d98a3d;
+  --ember-button-hover: #df9c5a;
+  --blue-button: #2f78bd;
+  --blue-button-hover: #2a6caa;
 
   --font-heading: 'Fredoka', system-ui, sans-serif;
   --font-body: 'Quicksand', system-ui, sans-serif;
@@ -120,6 +131,11 @@
   /* The desktop keeps its red in Dark too, where it is hard to read (2.7 to
      1 on this paper). A lighter red of the same kind, at 6.0 to 1. */
   --warning: #e0786c;
+  /* As in Light: ember 4.6, hover 5.4; blue 5.5, hover 6.8. */
+  --ember-button: #945b28;
+  --ember-button-hover: #855224;
+  --blue-button: #7c93a3;
+  --blue-button-hover: #90a3b1;
 
   color-scheme: dark;
 }

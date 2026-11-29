@@ -41,3 +41,47 @@ describe('global.css', () => {
     }
   });
 });
+
+// The relative brightness of a colour, from the formula in the accessibility
+// guidelines (WCAG 2.2, "relative luminance").
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((at) => {
+    const channel = Number.parseInt(hex.slice(at, at + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+}
+
+function contrast(one: string, two: string): number {
+  const [light, dark] = [luminance(one), luminance(two)].sort((a, b) => b - a);
+  return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
+}
+
+// Text, or a focus ring, on a colour, and the ratio it needs: 4.5 to 1 for
+// text and 3 to 1 for a focus ring, the guidelines' level AA. Hover is here
+// too, which an automated check of the page never sees.
+const READABLE = [
+  ['--ink', '--ember-button', 4.5],
+  ['--ink', '--ember-button-hover', 4.5],
+  ['--on-blue', '--blue-button', 4.5],
+  ['--on-blue', '--blue-button-hover', 4.5],
+  ['--ink', '--taupe', 4.5],
+  ['--ink', '--paper', 4.5],
+  ['--ink', '--text-box', 3],
+] as const;
+
+describe('text on colour reads at the ratio the guidelines ask for', () => {
+  test.each([
+    [':root {', 'Light'],
+    [":root[data-theme='dark'] {", 'Dark'],
+  ] as const)('%s (%s)', (start, theme) => {
+    const own = block(start);
+    const light = block(':root {');
+    // Dark sets only what differs, so a name it leaves out comes from Light.
+    const colour = (name: string) => value(own, name) ?? value(light, name) ?? '';
+    for (const [text, background, needed] of READABLE) {
+      const ratio = contrast(colour(text), colour(background));
+      expect(ratio, `${theme}: ${text} on ${background}`).toBeGreaterThanOrEqual(needed);
+    }
+  });
+});
