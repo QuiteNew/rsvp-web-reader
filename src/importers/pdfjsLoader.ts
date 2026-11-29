@@ -5,7 +5,8 @@
 // The worker is the part that reads the PDF, in a thread of its own, so a
 // long PDF does not freeze the page. Its file is built into the site by
 // Vite (the ?url import) and served from the site itself: nothing is
-// fetched from anywhere else, and it will work offline once the site does.
+// fetched from anywhere else. The service worker keeps a copy of both files,
+// so a PDF can be read offline too (vite.config.ts).
 
 export type Pdfjs = typeof import('pdfjs-dist');
 

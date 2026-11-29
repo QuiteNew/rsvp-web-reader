@@ -22,9 +22,11 @@
 /* OpenDyslexic, for the "Use the OpenDyslexic font" switch. Both files as
    they came, not converted or cut down. The desktop registers them as two
    families; here they are one family with two weights, the Regular for body
-   text and the Bold for headings, which is the same split. A browser fetches
-   a font file only when text on the page uses it, so these cost nothing
-   until the switch is on. */
+   text and the Bold for headings, which is the same split. The page asks
+   for a font file only when text on it uses the font, so the page never
+   waits for these while the switch is off. The service worker does
+   download them once, in the background, so the switch also works
+   offline (vite.config.ts). */
 @font-face {
   font-family: 'OpenDyslexic';
   font-weight: 400;

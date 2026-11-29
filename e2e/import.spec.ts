@@ -183,7 +183,12 @@ test('a long Word file and a long PDF: a heads-up, then the desktop text', async
   }
 });
 
-test('pdf.js is fetched only when a PDF is picked, and nothing from elsewhere', async ({
+// The page's own requests. Since step 3 of phase 7 the service worker also
+// downloads pdf.js once, in the background, so a PDF can be read offline;
+// page.on('request') does not see that. What this proves is that the page
+// itself loads pdf.js only when a PDF is picked, so the reader starts without
+// it. e2e/offline.spec.ts covers the worker's download.
+test('the page loads pdf.js only when a PDF is picked, and nothing from elsewhere', async ({
   page,
   baseURL,
 }) => {

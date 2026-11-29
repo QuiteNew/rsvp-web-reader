@@ -68,7 +68,10 @@ const WHERE = `(() => {
   };
 })()`;
 
-test('off, the page uses Quicksand and Fredoka, and never fetches OpenDyslexic', async ({
+// The page's own requests. The service worker also downloads both OpenDyslexic
+// files once, in the background, so the switch works offline;
+// page.on('request') does not see that. e2e/offline.spec.ts covers it.
+test('off, the page uses Quicksand and Fredoka, and never asks for OpenDyslexic', async ({
   page,
 }) => {
   const fetched: string[] = [];
