@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
 
 // What a screen reader is told, checked in real browsers.
 
@@ -40,3 +41,100 @@ test('while reading, a note for screen readers says the words are not read out',
   await expect(page.getByLabel('Transcript text')).toBeVisible();
   await expect(note).toHaveCount(0);
 });
+
+// axe-core, the usual automated accessibility checker, over every screen and
+// window, in Light and in Dark. It runs all of its rules: the WCAG 2.0 to
+// 2.2 ones at levels A and AA, and its own best practices, which is where
+// the heading order rule is. A finding fails the test with its rule, the
+// element and the screen.
+//
+// What it cannot find is in the README, under Accessibility: among others,
+// whether a name makes sense, what a screen reader is like to use, colours
+// while hovering, and anything about the flashing itself.
+
+// In Firefox one rule is left out: aria-dialog-name, which checks that a
+// window has a name. Run by axe on the title window in Playwright's Firefox,
+// it crashes the page while it follows aria-labelledby to the title, and
+// only there. Probes in Firefox narrowed it to that rule and that reference:
+// with aria-label instead, no crash; renaming or removing the field, taking
+// the form away, moving the focus or dropping aria-modal changed nothing
+// (phase-7-progress.md, step 4). The app itself works in Firefox, and
+// Firefox's own tests still find every window by its name. Chromium and
+// WebKit run the rule.
+async function check(
+  page: Page,
+  where: string,
+  found: string[],
+  browserName: string,
+): Promise<void> {
+  const builder = new AxeBuilder({ page });
+  if (browserName === 'firefox') builder.disableRules(['aria-dialog-name']);
+  const results = await builder.analyze();
+  for (const violation of results.violations) {
+    for (const node of violation.nodes) {
+      found.push(`${where}: ${violation.id} (${violation.help}) at ${node.target.join(' ')}`);
+    }
+  }
+}
+
+for (const theme of ['Light', 'Dark'] as const) {
+  test(`axe finds nothing on any screen or window, ${theme}`, async ({ page, browserName }) => {
+    const found: string[] = [];
+    await page.goto('./');
+    if (theme === 'Dark') {
+      await page.evaluate(
+        `localStorage.setItem('rsvp-web-reader.settings', JSON.stringify({ appearance_mode: 'dark' }))`,
+      );
+      await page.reload();
+    }
+    await check(page, 'the empty page', found, browserName);
+
+    await page.getByRole('button', { name: 'Add transcript' }).click();
+    await check(page, 'Add Transcript', found, browserName);
+    await page.getByRole('button', { name: 'Blank transcript' }).click();
+    await check(page, 'the title window', found, browserName);
+    await page.getByLabel('Transcript title').fill('Checked');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await page
+      .getByLabel('Transcript text')
+      .fill(
+        'Interviewer: Hello there. Guest: Hi! ' +
+          Array.from({ length: 200 }, (_, index) => `w${index}`).join(' '),
+      );
+    await check(page, 'a transcript open', found, browserName);
+
+    await page.getByRole('button', { name: 'Bold word starts' }).click();
+    await check(page, 'bold word starts', found, browserName);
+    await page.getByRole('button', { name: 'Bold word starts' }).click();
+
+    await page.getByRole('button', { name: 'Start reading' }).click();
+    await page.getByRole('button', { name: 'Pause' }).click();
+    await check(page, 'reading, paused', found, browserName);
+    await page.getByRole('button', { name: 'Bookmarks' }).click();
+    await check(page, 'Bookmarks', found, browserName);
+    await page.keyboard.press('Escape');
+
+    await page.getByRole('button', { name: 'Settings' }).click();
+    for (const tab of ['Defaults', 'Appearance', 'Profiles', 'Data']) {
+      await page.getByRole('tab', { name: tab }).click();
+      await check(page, `Settings, ${tab}`, found, browserName);
+    }
+    await page.getByRole('tab', { name: 'Defaults' }).click();
+    await page.getByRole('button', { name: 'Configure chunking…' }).click();
+    await check(page, 'Chunking', found, browserName);
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Configure speaker cues…' }).click();
+    await check(page, 'Speaker cues', found, browserName);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+
+    await page.getByRole('button', { name: 'Select Space' }).click();
+    await check(page, 'the Spaces list', found, browserName);
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'New Space' }).click();
+    await check(page, 'a new Space', found, browserName);
+    await page.keyboard.press('Escape');
+
+    expect(found).toEqual([]);
+  });
+}

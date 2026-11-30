@@ -41,6 +41,7 @@ project.
 
 - [Features](#features)
 - [The RSVP Technique](#the-rsvp-technique)
+- [Accessibility](#accessibility)
 - [Installation](#installation)
 - [Usage](#usage)
 - [Project Structure](#project-structure)
@@ -135,6 +136,41 @@ just left of center, and shifting slightly depending on the word's length.
 This site calculates that letter for every word and shows it in a distinct
 color, keeping it aligned in the exact same screen position from word to
 word, so your eye never has to search for where to look next.
+
+## Accessibility
+
+What the site does:
+
+- Built for the keyboard: Tab reaches the controls, reading has its own keys
+  (see Features), and a window keeps the keyboard inside it while it is open
+  and gives it back to where it was when it closes
+- No control is left without a name for a screen reader, and each shows a
+  ring when the keyboard is on it
+- The flashing word is not read out word by word. A note in the reading area
+  tells a screen reader so, and Stop reading brings back the whole text in the
+  text box, where it reads as normal text
+- Text, buttons and focus rings meet the contrast the Web Content
+  Accessibility Guidelines (WCAG 2.2, level AA) ask for, in Light and Dark,
+  hover included
+- When the browser asks for less motion, the speaker cue flash and the sliding
+  switch are left out
+
+How it is checked: axe-core, the usual automated checker, runs over every
+screen and window of the site, in both themes, with every browser test run. In
+Firefox one rule is left out, the one that checks a window has a name, because
+it crashes Playwright's Firefox; Chromium and WebKit run it. A
+test works out the contrast of each button colour, hover included, which a
+check of the page never sees.
+
+What an automated check cannot find, and has not been checked by a person yet:
+
+- What the site is like with a real screen reader (NVDA, JAWS, VoiceOver,
+  TalkBack)
+- Whether every name, label and message makes sense to someone who cannot see
+  the page
+- How it works zoomed in a long way, or on a small phone screen with large text
+- Anything about the flashing itself, which is what RSVP is: words shown one
+  after another, quickly, at one spot
 
 ## Installation
 
@@ -333,6 +369,7 @@ and [src/ui](src/ui/README.md), says what may import what. For the plan and the 
 - [Vite](https://vite.dev/) - the dev server and the production build
 - [Vitest](https://vitest.dev/) with [Testing Library](https://testing-library.com/) - the unit and component tests
 - [Playwright](https://playwright.dev/) - the browser tests, in Chromium, Firefox and WebKit
+- [axe-core](https://github.com/dequelabs/axe-core) - the automated accessibility check in the browser tests
 - [ESLint](https://eslint.org/) & [Prettier](https://prettier.io/) - the layer rule, and formatting
 - [Fredoka](https://fonts.google.com/specimen/Fredoka), [Quicksand](https://fonts.google.com/specimen/Quicksand) & [OpenDyslexic](https://opendyslexic.org/) - bundled fonts
 - [pdf.js](https://mozilla.github.io/pdf.js/) - reading the text of a PDF, loaded only when a PDF is picked
@@ -365,7 +402,7 @@ Settings are organized into four tabs, and changes take effect when you press **
 - ~~The reading experience: guide marks, surrounding words, progress slider, bookmarks, chunking, keyboard shortcuts, themes, fitting wide flashes~~
 - ~~Importing files (PDF, Word, HTML, subtitles and Markdown), read in the browser only~~
 - Comfort features: ~~letter spacing~~, ~~a dyslexia-friendly font~~, ~~bold word starts~~, ~~reading profiles~~, ~~speaker cues~~
-- ~~Offline use and installing as an app~~, accessibility, and a help page
+- ~~Offline use and installing as an app, accessibility~~, and a help page
 
 ## License
 

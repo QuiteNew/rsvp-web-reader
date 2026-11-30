@@ -10,7 +10,7 @@ day and ends with `v1.6.0`.
 | 1. Questions for the owner, plan    | Done on 2026-11-29, below      |
 | 2. App icon, manifest and favicon   | Done, for the owner to confirm |
 | 3. Offline: the service worker      | Done, for the owner to confirm |
-| 4. Accessibility                    | Started: the axe check is next |
+| 4. Accessibility                    | Done, for the owner to confirm |
 | 5. The seizure and flashing note    | Not started                    |
 | 6. Licences in the built site       | Not started                    |
 | 7. The help page                    | Not started                    |
@@ -438,6 +438,66 @@ the component tests, jsdom, has no `showModal()`, checked by running it.
 - axe over every screen and window in both themes: still nothing found.
 - Run here: `npm run check` (2,014 tests) and all 98 browser tests in Google
   Chrome. Not run: Firefox, WebKit, a real screen reader.
+
+### The axe check in the browser tests (2026-11-29)
+
+- `@axe-core/playwright` 4.14.1, the newest on 2026-11-29, brings
+  `axe-core` 4.14.1 and nothing else. Installed exact, as a development
+  package. `npm audit` stays at 10 moderate findings.
+- `e2e/accessibility.spec.ts`, one test each for Light and Dark: axe with
+  all its rules (the WCAG 2.0 to 2.2 ones at A and AA, and its own best
+  practices) over the empty page, Add Transcript, the title window, a
+  transcript open, bold word starts, reading paused, Bookmarks, the four
+  Settings tabs, Chunking, Speaker cues, the Spaces list and a new Space. A
+  finding fails the test and names the screen, the rule and the element.
+- Broken on purpose: the old Dark orange (color-contrast on six screens),
+  the window title back to plain text (heading-order on the Data tab and
+  the Spaces list), the Stop reading button without its name (button-name).
+  Each failed. A first try at two of these breaks was wrong and is worth
+  knowing: changing only the title's opening tag broke the build, and the
+  test then ran against the build before it; and taking the name off the
+  Close button changed nothing, since its `✕` still counts as a name to
+  axe. That is the kind of thing only a person can judge.
+- The README has an Accessibility section: what the site does, how it is
+  checked, and what an automated check cannot find and has not been checked
+  by a person yet (a real screen reader, whether names make sense, zooming
+  in a long way, the flashing itself).
+- The owner's first run of all three browsers: both axe tests crashed the
+  page in Firefox ("Page crashed"), at the same step in Light and Dark,
+  right after axe had checked the title window. Everything else passed,
+  the axe tests in Chromium and WebKit too. Found with four probes run by
+  the owner in Firefox, none guessed:
+  1. The traces showed axe finishing each report in a blank tab it opens
+     and closes. Running the check inside the page instead
+     (`setLegacyMode()`) still crashed, so that was not it, and the change
+     was taken out again.
+  2. One case at a time in fresh tabs: no axe was fine; three checks on the
+     plain page were fine; colour contrast alone on the title window was
+     fine; every other rule on the title window crashed, during axe's own
+     run, before any typing.
+  3. Each of the 96 rules alone on the title window: two crashed,
+     `aria-dialog-name` and `hidden-content`. `hidden-content` is
+     experimental and not in a default run (90 rules, checked), so the one
+     that mattered was `aria-dialog-name`.
+  4. One change to the title window at a time, then only that rule: renaming
+     the field from `name`, removing it, taking the form away, moving the
+     focus, dropping `aria-modal` or the window's `tabIndex` all still
+     crashed. Naming the window with `aria-label` instead of `aria-labelledby`
+     did not. So the crash comes while axe follows `aria-labelledby` to the
+     title, on that window only. React's ids there are ordinary (`_r_2_`).
+     Which browser call it is would take a debug build of Firefox.
+- Decision: the app is not changed to work round a crash in the test tools.
+  It works in Firefox (every other Firefox test passes, and probe 2 without
+  axe did too), and Firefox's own tests still find every window by its name.
+  `aria-dialog-name` is left out in Firefox only, with the reason in the
+  test. Checked that Chromium still runs it: with `aria-labelledby` taken
+  off the window, Chrome reported `aria-dialog-name` on every window. The
+  README says that one rule is left out in Firefox.
+- Then the owner's run of `e2e/accessibility.spec.ts` in Firefox: all 3
+  passed, the screens after the title window included, which Firefox had
+  not reached before.
+- Run here: `npm run check` (2,014 tests) and all 100 browser tests in
+  Google Chrome. Not run: a real screen reader.
 
 ## Carried over from earlier phases
 
