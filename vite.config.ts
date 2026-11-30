@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
@@ -68,6 +68,14 @@ export default defineConfig({
     }),
   ],
   build: {
+    // Two pages: the app, and the help page (help.html), which has no React
+    // and a small script of its own (src/help.ts).
+    rolldownOptions: {
+      input: {
+        main: resolve(import.meta.dirname, 'index.html'),
+        help: resolve(import.meta.dirname, 'help.html'),
+      },
+    },
     // The licences of the libraries built into the site, in one file next to
     // it. The minifier drops the notice at the top of pdf.js's code, and its
     // Apache license asks for a copy to go with it. The Licences window in

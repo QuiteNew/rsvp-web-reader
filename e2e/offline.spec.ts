@@ -105,6 +105,13 @@ test('with the network cut, the Licences window shows every licence', async ({ p
   await expect(window.getByText('These could not be loaded.')).toHaveCount(0);
 });
 
+test('with the network cut, the help page opens', async ({ page, context }) => {
+  await openOffline(page, context);
+  await page.goto('./help.html');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Help');
+  await expect(page.getByRole('heading', { name: 'Keyboard shortcuts' })).toBeVisible();
+});
+
 test('a new version waits for every tab of the site to close', async ({ request }) => {
   // The worker that vite-plugin-pwa writes takes over at once only if it is
   // told to: skipWaiting() when it installs, and clientsClaim() when it

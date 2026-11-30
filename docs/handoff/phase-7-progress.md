@@ -770,6 +770,55 @@ the component tests, jsdom, has no `showModal()`, checked by running it.
 - Run here: `npm run check` and all browser tests in Google Chrome. Not
   run: Firefox, WebKit.
 
+### The page, and its first sections (2026-11-30)
+
+- `help.html` at the root, a second page of the build
+  (`build.rolldownOptions.input` in `vite.config.ts`, Vite 8's name for the
+  old `rollupOptions`). Plain HTML with no React. Its script, `src/help.ts`
+  (0.7 kB), brings in the app's `global.css` and its own `help.css`, and
+  sets the theme and the font from the saved settings. It only reads them,
+  the two it needs, the way the script in the head does, so the page does
+  not bring in the app's settings rules (45 kB when it did, tried) and
+  never writes a damaged copy aside, which is the app's job. It follows a
+  change of the system's light or dark choice, and a change made in the
+  app in another tab (the browser's `storage` event).
+- The theme script in the head is the same text as in `index.html`, so the
+  page is not drawn light before it turns dark, and so the
+  Content-Security-Policy of step 8 can allow both with one hash. A test
+  checks that the two stay the same.
+- The service worker keeps a copy of the page, its script and its styles
+  (all `.html`, `.js` and `.css` already), so it works offline.
+- **Help** in the header, next to Settings, a link that opens the page in a
+  new tab, with "(opens in a new tab)" for screen readers. In jsdom the
+  name came out as "Help(opens in a new tab)" with the space inside the
+  hidden text, so the space sits outside it.
+- Sections in this commit: Getting started, Flashing and seizures (the
+  note word for word), Keyboard shortcuts, Your data, Offline and
+  installing, Privacy and Licences. Every fact was checked against the web
+  app's code, not the desktop's docs: the button names, the defaults (10
+  words a skip, 300 WPM), what Replace and Add do with settings and Spaces,
+  the export's file name, and what is kept where. The privacy part follows
+  the desktop's `docs/privacy.md` where the web is the same. The line on
+  GitHub Pages keeping visitors' IP addresses follows the GitHub Privacy
+  Statement, which says GitHub may collect them from visitors to a Pages
+  site for security.
+- Tests: the Help link (component and browser, a new tab under the base
+  path); the two theme scripts the same; the contents listing every
+  section in order and every link on the page landing somewhere; the note
+  on the page word for word the app's; the theme and font following the
+  settings, also from another tab; the page offline; and axe on the page in
+  Light and Dark. Taken out on purpose: a changed word in the note, a
+  section left out of the contents, and the `storage` listener each made
+  their test fail.
+- Looked at in screenshots: Light and Dark, at 1280 wide and 390 wide.
+- Run here: `npm run check` and all browser tests in Google Chrome. Not
+  run: Firefox, WebKit.
+- Next: the sections between the note and the shortcuts, from the
+  desktop's Usage and FAQ: how the reading works, Spaces, transcripts and
+  importing, Normalize, bold word starts, the reader, chunking, wide
+  flashes, letter spacing and the font, speaker cues, Settings and
+  profiles.
+
 ## Carried over from earlier phases
 
 Each one is listed where it was left, so nothing is lost:

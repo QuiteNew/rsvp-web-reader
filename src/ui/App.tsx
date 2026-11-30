@@ -732,15 +732,27 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
           <h1 className={styles.heading} title={selected?.title}>
             {selected?.title ?? APP_NAME}
           </h1>
-          <button
-            type="button"
-            className={styles.settings}
-            onClick={() => {
-              setDialog({ kind: 'settings' });
-            }}
-          >
-            Settings
-          </button>
+          <div className={styles.headActions}>
+            {/* The help page, help.html, in a new tab, so reading here is
+                not interrupted. A link, as it goes to another page. */}
+            <a
+              className={`${styles.settings} ${styles.helpLink}`}
+              href={`${import.meta.env.BASE_URL}help.html`}
+              target="_blank"
+              rel="noopener"
+            >
+              Help <span className={styles.screenReaderOnly}>(opens in a new tab)</span>
+            </a>
+            <button
+              type="button"
+              className={styles.settings}
+              onClick={() => {
+                setDialog({ kind: 'settings' });
+              }}
+            >
+              Settings
+            </button>
+          </div>
         </div>
 
         {selected !== null && (

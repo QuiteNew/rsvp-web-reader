@@ -151,6 +151,14 @@ describe('the empty page', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  test('Help, next to Settings, opens the help page in a new tab', () => {
+    renderPage();
+    const help = screen.getByRole('link', { name: 'Help (opens in a new tab)' });
+    expect(help).toHaveAttribute('href', `${import.meta.env.BASE_URL}help.html`);
+    expect(help).toHaveAttribute('target', '_blank');
+    expect(help).toHaveAttribute('rel', 'noopener');
+  });
+
   test('Licences, next to the version, opens over Settings, and Escape closes only it', () => {
     // The window asks the site for the libraries' licences. Not answered
     // here: LicencesDialog.test.tsx is about what it shows.

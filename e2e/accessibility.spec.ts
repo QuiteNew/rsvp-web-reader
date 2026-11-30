@@ -159,3 +159,21 @@ for (const theme of ['Light', 'Dark'] as const) {
     expect(found).toEqual([]);
   });
 }
+
+// The help page, help.html, in Light and in Dark: a page of its own, with
+// none of the app's windows.
+for (const theme of ['Light', 'Dark'] as const) {
+  test(`axe finds nothing on the help page, ${theme}`, async ({ page, browserName }) => {
+    await page.goto('./help.html');
+    if (theme === 'Dark') {
+      await page.evaluate(
+        `localStorage.setItem('rsvp-web-reader.settings', JSON.stringify({ appearance_mode: 'dark' }))`,
+      );
+      await page.reload();
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase());
+    const found: string[] = [];
+    await check(page, 'the help page', found, browserName);
+    expect(found).toEqual([]);
+  });
+}

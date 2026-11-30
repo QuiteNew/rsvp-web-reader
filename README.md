@@ -287,6 +287,7 @@ so try offline use with `npm run build` and `npm run preview`, not with
 4. Adjust speed, word size, grouping and colors for the current transcript
    from the control band at the bottom of the page.
 5. Open **Settings** for new-transcript defaults, theme, and your data.
+6. **Help**, next to Settings, opens the help page in a new tab.
 <br>
 
 Text from a file lands in the text box first, the same as pasted text, so you
@@ -382,13 +383,17 @@ rsvp-web-reader/
 │   │   ├── DataSettings.tsx     # Export and import
 │   │   ├── fileImport.ts        # Adding a transcript from a file: the picker, the heads-up
 │   │   └── fonts/               # Bundled Fredoka, Quicksand and OpenDyslexic font files, with their licenses
-│   └── testing/             # Helpers shared by tests: a fake clock, fixtures, store steps
+│   ├── testing/             # Helpers shared by tests: a fake clock, fixtures, store steps
+│   ├── main.tsx             # The app's page: makes the stores and starts React
+│   ├── help.ts              # The help page's script: its styles, the theme and the font
+│   └── help.css             # The help page's look
 ├── tools/
 │   ├── fixtures/
 │   │   └── generate.py      # Runs the desktop app's real code and writes the golden fixtures
 │   └── icons/
 │       └── generate.py      # Draws the icons with the desktop app's own icon script
-├── index.html
+├── index.html               # The app's page
+├── help.html                # The help page, opened from Help in the header
 ├── vite.config.ts           # Also holds the base path GitHub Pages needs
 ├── playwright.config.ts
 ├── eslint.config.js         # Holds the layer rule

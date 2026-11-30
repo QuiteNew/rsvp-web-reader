@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="How to use RSVP Web Reader: reading, transcripts, settings, your data and privacy."
+    />
+    <title>Help: RSVP Web Reader</title>
+    <!-- The same icons and manifest as index.html, so the tab looks the same
+         and the page belongs to the installed app. -->
+    <link rel="icon" href="/icons/icon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#F6EFE3" />
+    <!-- The theme script, the same text as in index.html, character for
+         character. e2e/help.spec.ts checks that the two are the same. -->
+    <script>
+      // Sets the theme before the page is drawn, so a dark page does not
+      // flash light first. The same rule as isDarkTheme() in src/core/theme.ts:
+      // "dark" is dark, "system" follows the browser, anything else is light.
+      // The page's own code sets it again once it runs.
+      (function () {
+        var mode = 'light';
+        try {
+          var saved = JSON.parse(localStorage.getItem('rsvp-web-reader.settings') || '{}');
+          if (saved && typeof saved.appearance_mode === 'string') mode = saved.appearance_mode;
+        } catch (error) {
+          // Nothing saved, or not readable: light.
+        }
+        var dark =
+          mode === 'dark' ||
+          (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+    <script type="module" src="/src/help.ts"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="appName" href="./">RSVP Web Reader</a>
+    </header>
+    <main class="help">
+      <h1>Help</h1>
+      <p>
+        How to use RSVP Web Reader, a reader that shows text one word at a time in one spot. Once
+        the site has been opened, this page works offline too.
+      </p>
+
+      <nav aria-labelledby="contents">
+        <h2 id="contents">Contents</h2>
+        <ol>
+          <li><a href="#getting-started">Getting started</a></li>
+          <li><a href="#flashing">Flashing and seizures</a></li>
+          <li><a href="#keyboard">Keyboard shortcuts</a></li>
+          <li><a href="#your-data">Your data</a></li>
+          <li><a href="#offline">Offline and installing</a></li>
+          <li><a href="#privacy">Privacy</a></li>
+          <li><a href="#licences">Licences</a></li>
+        </ol>
+      </nav>
+
+      <section aria-labelledby="getting-started">
+        <h2 id="getting-started">Getting started</h2>
+        <ol>
+          <li>
+            Click <b>+</b> at the top of the list of transcripts and choose <b>Blank transcript</b>,
+            or <b>Add from file…</b> to start from a file. Give it a title. It goes into the Space
+            named at the bottom of the list.
+          </li>
+          <li>
+            Paste your text into the text box, or look over the text that came from the file, and
+            click <b>Start reading</b>. The first time, a note about flashing comes first (see
+            <a href="#flashing">Flashing and seizures</a>).
+          </li>
+          <li>
+            The words now come one at a time in the middle of the page. One letter of each is in
+            another colour, and it is always on the same spot, so keep your eyes there.
+          </li>
+          <li>
+            The row above the words has <b>Stop reading</b> at the left, which goes back to the
+            text, and a slider that jumps anywhere in it, with the time left and how much is read.
+            At the right are Pause or Play, Restart and Bookmarks.
+          </li>
+          <li>
+            The band at the bottom of the page sets this transcript's speed, word size, groups of
+            words and colours.
+          </li>
+          <li>
+            <b>Settings</b>, at the top right, holds the defaults for new transcripts, the theme and
+            the font, reading profiles, and your data.
+          </li>
+        </ol>
+        <p>
+          Everything is saved as you go. Close the tab, and the transcript you were reading comes
+          back at the same word, paused, the next time you open the site.
+        </p>
+      </section>
+
+      <section aria-labelledby="flashing">
+        <h2 id="flashing">Flashing and seizures</h2>
+        <p>The first time reading starts in a browser, the reader shows this note first:</p>
+        <blockquote class="flashNote">
+          <p><b>Before you start</b></p>
+          <p>
+            This reader shows words one after another in the same spot, about 2 to 17 times a second
+            depending on the speed. Flashing at 3 to 30 times a second is what most often sets off
+            seizures in people with photosensitive epilepsy.
+          </p>
+          <p>
+            The words cover only a small part of the screen. At normal zoom they stayed under the
+            limit the accessibility guidelines set for flashing, but at the largest word size, with
+            the surrounding words on, they come close, and zooming in can take them over it.
+          </p>
+          <p>
+            If you have epilepsy, or flashing lights have made you unwell before, ask your doctor
+            whether this is right for you. Stop straight away if you feel dizzy, disorientated or
+            unwell. Covering one eye completely with your hand can help.
+          </p>
+          <p>
+            To make it gentler: a lower speed, a smaller word size, the surrounding words off, and
+            the speaker cue flash off in Speaker cues.
+          </p>
+        </blockquote>
+        <p>
+          <b>Not now</b> goes back without reading. <b>Start reading</b> goes on, and the note is
+          not shown again in that browser unless its data is cleared.
+        </p>
+        <p>
+          The speaker cue flash, which warms the reading area when a new speaker starts, comes at
+          most once a second, and not at all when your browser or system asks for less motion.
+        </p>
+      </section>
+
+      <section aria-labelledby="keyboard">
+        <h2 id="keyboard">Keyboard shortcuts</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Key</th>
+              <th scope="col">What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><kbd>Space</kbd></td>
+              <td>Pause, or play again</td>
+            </tr>
+            <tr>
+              <td><kbd>←</kbd> <kbd>→</kbd></td>
+              <td>Skip back or forward, by 10 words unless Settings says otherwise</td>
+            </tr>
+            <tr>
+              <td><kbd>↑</kbd> <kbd>↓</kbd></td>
+              <td>10 words a minute faster or slower</td>
+            </tr>
+            <tr>
+              <td><kbd>R</kbd></td>
+              <td>Start again from the first word</td>
+            </tr>
+            <tr>
+              <td><kbd>B</kbd></td>
+              <td>Bookmark the word on screen, or take its bookmark off</td>
+            </tr>
+            <tr>
+              <td><kbd>C</kbd></td>
+              <td>Put a wide flash back in the middle, after it was slid sideways</td>
+            </tr>
+            <tr>
+              <td><kbd>Esc</kbd></td>
+              <td>Stop reading and go back to the text. With a window open, close the window</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          These keys work while reading. They are left alone while you type, and with
+          <kbd>Ctrl</kbd>, <kbd>Cmd</kbd> or <kbd>Alt</kbd> held they belong to the browser, so
+          <kbd>Ctrl</kbd>+<kbd>R</kbd> still reloads. When a button has the keyboard,
+          <kbd>Space</kbd> presses that button. When a slider has it, the arrow keys move the
+          slider. In a window, <kbd>Tab</kbd> goes round its controls and <kbd>Esc</kbd> closes it.
+        </p>
+      </section>
+
+      <section aria-labelledby="your-data">
+        <h2 id="your-data">Your data</h2>
+        <p>
+          Everything you add stays in this browser, on this device. Your transcripts, Spaces and
+          bookmarks, and each transcript's place, speed, word size and colours, are kept in the
+          browser's database for this site. Settings and reading profiles are kept in its local
+          storage. Everything is saved as you go, so there is no Save button.
+        </p>
+        <p>
+          Another browser, or another device, starts with an empty list. In Chrome and Edge, the
+          site installed as an app shares the browser's data. An app added from Safari keeps its
+          own, and starts empty.
+        </p>
+
+        <h3>Keeping a copy, and moving it</h3>
+        <p>
+          In Settings, on the <b>Data</b> tab, <b>Export to a file</b> saves everything in one file,
+          <code>rsvp-reader-export.json</code>: transcripts, Spaces, settings and profiles.
+          <b>Import from a file</b> reads such a file and asks what to do with it:
+        </p>
+        <ul>
+          <li>
+            <b>Replace everything</b> throws away what is here now, settings included, and puts the
+            file's contents in its place.
+          </li>
+          <li>
+            <b>Add to what is here</b> keeps everything here and adds the file's transcripts and
+            Spaces. Your settings stay as they are.
+          </li>
+        </ul>
+        <p>
+          The file is the same kind RSVP Desktop Reader exports, so an export from the desktop app
+          can be imported here. Anyone who has the file can read your transcripts, so look after it
+          as you would after them.
+        </p>
+
+        <h3>When a browser clears it</h3>
+        <p>
+          A browser can clear a site's data: when you clear your browsing data, and in some browsers
+          on their own, for example when the device runs short of space or the site has not been
+          visited for a while. Once there is something to lose, the page asks the browser to keep
+          this site's data, and the browser decides. Export now and then, so a copy is safe whatever
+          the browser does.
+        </p>
+
+        <h3>If the saved data cannot be read</h3>
+        <p>
+          The page copies it aside in the browser before anything is saved over it, starts empty or
+          with the default settings, and says so at the top of the page.
+        </p>
+
+        <h3>Deleting it</h3>
+        <p>
+          Delete a transcript with the <b>X</b> beside it in the list. To delete everything, clear
+          this site's data in the browser's settings: that removes the transcripts, the settings and
+          the site's offline copy. Files you exported stay where you saved them until you delete
+          them.
+        </p>
+      </section>
+
+      <section aria-labelledby="offline">
+        <h2 id="offline">Offline and installing</h2>
+        <p>
+          After your first visit the site works with no network. The browser keeps a copy of the
+          whole site, made in the background, so reading, importing a PDF, the OpenDyslexic font and
+          this page all work offline. A new version is fetched quietly and used once every tab of
+          the site has been closed, this page included, so reading is never interrupted.
+        </p>
+        <p>You can also install it as an app with its own window and icon:</p>
+        <ul>
+          <li>
+            <b>Chrome or Edge:</b> the install button at the right of the address bar, or the
+            install item in the browser's menu.
+          </li>
+          <li><b>Safari on a Mac</b> (macOS Sonoma or later): <b>File &gt; Add to Dock</b>.</li>
+          <li>
+            <b>Safari on an iPhone or iPad:</b> the Share button, then <b>Add to Home Screen</b>.
+          </li>
+        </ul>
+        <p>
+          In Chrome and Edge the installed app shares its transcripts and settings with the browser.
+          Safari keeps a web app's data apart from Safari's own, so to bring your transcripts
+          across, use <b>Export to a file</b> in Safari and <b>Import from a file</b>
+          in the app.
+        </p>
+      </section>
+
+      <section aria-labelledby="privacy">
+        <h2 id="privacy">Privacy</h2>
+        <p>
+          The site does not collect, send, share or sell anything about you. It has no accounts, no
+          cookies, no ads, no analytics and no tracking, and its maker never sees your transcripts,
+          your settings or how you use it.
+        </p>
+        <h3>What stays in your browser</h3>
+        <p>
+          Everything under <a href="#your-data">Your data</a>, and two small things besides: that
+          you answered the note about flashing, and the site's own files, kept for offline use. None
+          of it leaves the browser unless you export it.
+        </p>
+        <h3>What the site reads</h3>
+        <ul>
+          <li>
+            <b>Files you add.</b> A file you pick is read in your browser and never uploaded. Its
+            text is copied into the transcript, and its name is offered as the title. The site does
+            not keep the file or remember where it was.
+          </li>
+          <li><b>Exports you import.</b> Read in your browser in the same way.</li>
+          <li><b>Your clipboard,</b> only when you copy or paste.</li>
+        </ul>
+        <h3>What leaves your device</h3>
+        <p>
+          The site's files come from GitHub Pages, which hosts it. GitHub may keep logs of visitors'
+          IP addresses to keep its service secure, under the
+          <a
+            href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+            >GitHub Privacy Statement</a
+          >. After that the page asks for nothing from anywhere else: the fonts, pdf.js and
+          everything else come from the site itself, and the speaker cue chimes are made in the
+          browser. The <b>Source on GitHub</b> link in Settings, and the links on this page, open
+          other websites only when you click them.
+        </p>
+      </section>
+
+      <section aria-labelledby="licences">
+        <h2 id="licences">Licences</h2>
+        <p>
+          RSVP Web Reader is released under the MIT License. The Fredoka, Quicksand and OpenDyslexic
+          fonts are under the SIL Open Font License, pdf.js under the Apache License 2.0, and React
+          and Workbox under the MIT License. The full texts are in the app: in Settings, on the
+          <b>Data</b> tab, click <b>Licences</b>.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
