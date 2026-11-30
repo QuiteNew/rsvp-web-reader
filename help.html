@@ -58,10 +58,18 @@
           <li><a href="#spaces">Spaces</a></li>
           <li><a href="#transcripts">Transcripts</a></li>
           <li><a href="#bold-starts">Bold word starts and copying with bold</a></li>
+          <li><a href="#reader">The reader</a></li>
+          <li><a href="#groups">Groups of words</a></li>
+          <li><a href="#wide-flashes">Wide flashes</a></li>
+          <li><a href="#letter-spacing">Letter spacing and the OpenDyslexic font</a></li>
+          <li><a href="#speaker-cues">Speaker cues</a></li>
           <li><a href="#keyboard">Keyboard shortcuts</a></li>
+          <li><a href="#settings">Settings and reading profiles</a></li>
           <li><a href="#your-data">Your data</a></li>
           <li><a href="#offline">Offline and installing</a></li>
           <li><a href="#privacy">Privacy</a></li>
+          <li><a href="#questions">Questions</a></li>
+          <li><a href="#not-here">What the web version does not have</a></li>
           <li><a href="#licences">Licences</a></li>
         </ol>
       </nav>
@@ -419,6 +427,284 @@
         </p>
       </section>
 
+      <section aria-labelledby="reader">
+        <h2 id="reader">The reader</h2>
+
+        <h3>The controls</h3>
+        <p>
+          While reading, the row above the words has, from left to right: <b>Stop reading</b>, which
+          ends reading and brings the text box back; the position slider, with "word X of Y" above
+          it; then the time left and how much is read, in percent; then <b>Pause</b> or <b>Play</b>,
+          <b>Restart</b> and <b>Bookmarks</b>. With no transcript open, the page says how to add
+          one.
+        </p>
+        <ul>
+          <li><b>Pause</b> and <b>Play</b> stop and start the words.</li>
+          <li>
+            <b>Restart</b> goes back to the first word and reads on, even from a pause or the end,
+            and starts the ease-in over.
+          </li>
+          <li>
+            With <b>Rewind a few words when resuming</b> on in Settings, Play first steps back a few
+            words (3 at first, up to 5), so you pick up with a little of what came before.
+          </li>
+        </ul>
+
+        <h3>Skipping</h3>
+        <p>
+          <b>&lt;&lt;</b> and <b>&gt;&gt;</b>, either side of the speed slider in the band at the
+          bottom, and the <kbd>←</kbd> and <kbd>→</kbd> keys skip back and forward, 10 words at
+          first. The amount is in Settings, from 1 to 50 words, with a switch to pause on the word a
+          skip lands on.
+        </p>
+
+        <h3>The position slider</h3>
+        <p>
+          Drag it to go anywhere in the text. The words hold still while you drag, so you can see
+          where you will land. When you let go, reading stays paused there; turn off
+          <b>Pause after using the scrubber</b> in Settings to have it read on if it was reading
+          before. With the slider focused, the arrow keys move it a word at a time, and
+          <kbd>Home</kbd> and <kbd>End</kbd> go to the first and the last word.
+        </p>
+
+        <h3>Bookmarks</h3>
+        <p>
+          Press <kbd>B</kbd> to bookmark the word on screen, or to take its bookmark off. Each
+          bookmark shows as a small tick under the position slider. <b>Bookmarks</b> in the row
+          opens the list, with <b>Add bookmark here</b> or <b>Remove bookmark here</b> at the top.
+          Click a bookmark to go to its word, paused there. The pencil beside it gives it a name
+          (press <kbd>Enter</kbd> to keep it), and the <b>X</b> deletes it. Bookmarks are kept with
+          the transcript.
+        </p>
+
+        <h3>The surrounding words</h3>
+        <p>
+          With <b>Show surrounding words</b> on in Settings, a dim line under the word shows the
+          word before it and the two after, at half the size, so the sentence stays in view out of
+          the corner of your eye. The word being read sits in the middle of the line, under the
+          highlighted letter.
+        </p>
+
+        <h3>Speed, size and colours</h3>
+        <p>
+          The band at the bottom of the page belongs to the open transcript, and every change in it
+          is saved with that transcript:
+        </p>
+        <ul>
+          <li>
+            <b>Font</b> and <b>Background</b> on the left and <b>Highlight</b> on the right open
+            your browser's colour picker.
+          </li>
+          <li>
+            The <b>speed slider</b> in the middle goes from 100 to 1,000 words a minute in steps of
+            10, as do <kbd>↑</kbd> and <kbd>↓</kbd> while reading.
+          </li>
+          <li>
+            <b>−</b> and <b>+</b> on the right make the words smaller or larger, from 16 to 96
+            pixels, by the step set in Settings (1 at first).
+          </li>
+          <li><b>Group</b> turns groups of words on and off (see the next section).</li>
+        </ul>
+        <p>
+          New transcripts start from the speed, word size and colours on the <b>Defaults</b> tab in
+          Settings. A transcript's three colours follow the Light or Dark theme until you pick one
+          yourself: in Light they are the Defaults tab's colours, in Dark the app's own dark reading
+          colours. A colour you picked stays the same in both themes.
+        </p>
+      </section>
+
+      <section aria-labelledby="groups">
+        <h2 id="groups">Groups of words</h2>
+        <p>
+          The reader shows one word at a time unless you ask for groups. A group is a few words
+          shown together in the same spot, so your eyes take in more at each stop. The first word
+          keeps its highlighted letter on the usual point, and the rest follow to its right.
+        </p>
+        <ul>
+          <li>A group never runs past the end of a sentence.</li>
+          <li>
+            A group stays up exactly as long as its words would one at a time, so groups do not
+            change your speed, only how the words are handed out.
+          </li>
+          <li>
+            <b>Fixed</b> groups have a set number of words, 2 to 5. <b>Adaptive</b> groups are
+            filled up to a width in characters instead, 15 to 60 counting the spaces between the
+            words, so short words go together and long ones do not crowd the line. An adaptive group
+            holds at most six words.
+          </li>
+        </ul>
+        <p>
+          Groups are set for each transcript. In the band at the bottom, <b>Group</b> turns them on
+          and off, and the <b>−</b> and <b>+</b> beside it change the number of words in a fixed
+          group. The words are grouped again on the spot, at the same place in the text.
+        </p>
+        <p>
+          For the rest, open Settings, and on the <b>Defaults</b> tab click
+          <b>Configure chunking</b>. <b>Apply to</b> at the top chooses the transcript open now or
+          the defaults for new transcripts. Under it are the switch, <b>Fixed</b> or
+          <b>Adaptive</b>, <b>Words per group</b> and <b>Group width</b>.
+        </p>
+      </section>
+
+      <section aria-labelledby="wide-flashes">
+        <h2 id="wide-flashes">Wide flashes</h2>
+        <p>
+          A flash can be wider than the reading area: a group at a large word size, letter spacing
+          turned up, or one very long word. The reader deals with it in two steps.
+        </p>
+        <ul>
+          <li>
+            <b>The words are drawn smaller</b>, just enough for the widest flash of the whole
+            transcript to fit, so the size stays the same while you read. Your word size is not
+            changed, and the words go back to full size as soon as everything fits again. They are
+            never drawn below 60% of your word size.
+          </li>
+          <li>
+            <b>A scrollbar</b> under the reading area takes over when even that is not enough. Drag
+            it to slide the words sideways and bring the hidden part into view. While they are slid,
+            the guide marks are hidden, since the highlighted letter is no longer on their point.
+          </li>
+          <li>
+            <b>The centre button</b>, the small square just above the scrollbar, or the
+            <kbd>C</kbd> key, puts the words back in the middle. They start in the middle each time
+            a transcript is opened.
+          </li>
+        </ul>
+        <p>
+          If the scrollbar keeps coming back, a smaller group, a smaller group width, less letter
+          spacing or a smaller word size fixes it for good.
+        </p>
+      </section>
+
+      <section aria-labelledby="letter-spacing">
+        <h2 id="letter-spacing">Letter spacing and the OpenDyslexic font</h2>
+        <p>
+          Two settings on the <b>Appearance</b> tab change how the words look. Both are off at
+          first, both apply as soon as you press <b>Apply</b>, and either works without the other.
+        </p>
+        <ul>
+          <li>
+            <b>Letter spacing</b> adds room between the letters of the flashing word, at four
+            levels: Off, Small, Medium and Large, about 0.1, 0.18 and 0.3 of the word size. The
+            highlighted letter stays on its point. In a group, the gaps between the words grow too,
+            so the words do not run together. The surrounding words are left as they are. The level
+            is saved in reading profiles. Wider words need more room, so the words may be drawn a
+            little smaller, or the scrollbar may come sooner.
+          </li>
+          <li>
+            <b>Use the OpenDyslexic font</b> changes every font on the page to OpenDyslexic, a
+            typeface released under the SIL Open Font License, and this help page follows. The font
+            comes with the site and works offline. It is not saved in reading profiles.
+          </li>
+        </ul>
+
+        <h3 id="spacing-help">Do they help?</h3>
+        <p>
+          The app does not claim they do, and neither is a treatment for dyslexia. They are there
+          for people who find them easier on the eyes, and the research so far, as the desktop app's
+          FAQ sums it up, is mixed:
+        </p>
+        <ul>
+          <li>
+            A study of OpenDyslexic found no gain in reading speed or accuracy (Wery and Diliberto,
+            <i>Annals of Dyslexia</i>, 2017,
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5629233">full text</a>).
+          </li>
+          <li>
+            Wider spacing did better: children with dyslexia read faster and with fewer mistakes
+            when the letters were further apart (Zorzi and others, <i>PNAS</i>, 2012,
+            <a href="https://doi.org/10.1073/pnas.1205566109">doi:10.1073/pnas.1205566109</a>).
+            Another study found that what helped in a font made for dyslexia was its wider spacing,
+            not the shape of its letters (Marinus and others, <i>Dyslexia</i>, 2016).
+          </li>
+        </ul>
+        <p>
+          Those studies used running text, not words shown one at a time, so how much of it carries
+          over here is not known. Try the levels by eye, and keep what feels comfortable.
+        </p>
+      </section>
+
+      <section aria-labelledby="speaker-cues">
+        <h2 id="speaker-cues">Speaker cues</h2>
+        <p>Some transcripts say who is talking, with a name at the start of a line:</p>
+        <pre>
+Interviewer: So how did it start?
+Speaker 2: In a garage, believe it or not.</pre>
+        <p>
+          With speaker cues on, the reader keeps track of who is speaking and gives a cue when the
+          speaker changes, so a long conversation does not blur into one voice. They are off at
+          first, and while they are off nothing about reading changes.
+        </p>
+
+        <h3>What you get</h3>
+        <ul>
+          <li>
+            <b>A name tag:</b> the speaker's name, small and dim, above the word or in the top right
+            corner of the reader, while reading and while paused. Above the word it moves with the
+            words when they are slid sideways; in the corner it stays put.
+          </li>
+          <li>
+            <b>A brief flash:</b> when reading moves on to a new speaker, the name lights up in the
+            highlight colour and the reading area warms a little for about a third of a second. It
+            comes at most once a second, and not at all when your browser or system asks for less
+            motion.
+          </li>
+          <li>
+            <b>A chime:</b> a short, soft sound when the speaker changes, off at first. It can be
+            one chime for every change, or a chime for each speaker, each with its own run of notes,
+            in four styles: Bell, Soft, Glass and Wood. Two chimes are never closer than about four
+            tenths of a second.
+          </li>
+          <li>
+            <b>A longer pause:</b> the last word of a speaker's turn stays up about three and a half
+            times as long, so the new voice does not come without warning. There is no switch for
+            it.
+          </li>
+          <li>With groups of words on, a group never runs from one speaker into the next.</li>
+        </ul>
+        <p>
+          Only reading on into a new speaker gives a cue. Skipping, the position slider, bookmarks
+          and Restart change the name without a flash or a chime. The name itself is still read as a
+          word, so word numbers, your place and your bookmarks are the same with speaker cues on or
+          off.
+        </p>
+
+        <h3>What counts as a name</h3>
+        <p>
+          A name starts a line and is followed by a colon and a space, or by the end of the line. It
+          starts with a letter that is not a small letter ("Interviewer:", "Speaker 2:", "Q:", "Dr.
+          Smith:"), is at most four words and 30 characters long, and holds letters, digits, spaces,
+          dots, apostrophes and hyphens, but no commas or question marks. Capitals and extra spaces
+          do not count when names are compared. Times such as 10:30 and web addresses are not names,
+          and neither is a name all in small letters, such as "bob:". A line that starts with
+          <code>&gt;&gt;</code>, as YouTube captions mark a new speaker, counts as a change with no
+          name.
+        </p>
+
+        <h3>Turning them on, and the speakers of a transcript</h3>
+        <p>
+          In Settings, on the <b>Defaults</b> tab, click <b>Configure speaker cues</b>. The top of
+          the window is for every transcript: the <b>Speaker cues</b> switch, the name tag and where
+          it goes, the flash, and the <b>Chime</b> with its <b>Style</b> and a <b>Listen</b> button.
+          <b>Apply</b> puts it all to use and closes the window. These settings are not saved in
+          reading profiles.
+        </p>
+        <p>
+          The bottom of the window lists the names found in the open transcript, each with how many
+          lines it starts. At first the list is <b>Automatic</b>: a name counts as a speaker when it
+          starts at least two lines, which keeps a stray "Note:" out. For this transcript you can
+          untick a name, so its lines belong to whoever spoke before; change the name shown, without
+          touching the text; or give two rows the same name, to make them one speaker. The list then
+          says <b>Custom</b>, and <b>Back to automatic</b> undoes it. The list is saved with the
+          transcript, and goes along in an export.
+        </p>
+        <p>
+          A browser lets a page make sound only after a click or a key press on it, so the first
+          chime can come only after that. A browser without Web Audio cannot play chimes, and the
+          chime choices are then greyed out.
+        </p>
+      </section>
+
       <section aria-labelledby="keyboard">
         <h2 id="keyboard">Keyboard shortcuts</h2>
         <table>
@@ -465,6 +751,73 @@
           <kbd>Ctrl</kbd>+<kbd>R</kbd> still reloads. When a button has the keyboard,
           <kbd>Space</kbd> presses that button. When a slider has it, the arrow keys move the
           slider. In a window, <kbd>Tab</kbd> goes round its controls and <kbd>Esc</kbd> closes it.
+        </p>
+      </section>
+
+      <section aria-labelledby="settings">
+        <h2 id="settings">Settings and reading profiles</h2>
+        <p>
+          <b>Settings</b>, at the top right, has four tabs. On <b>Defaults</b> and
+          <b>Appearance</b>, changes wait for <b>Apply</b>, which saves them and closes the window,
+          and closing it any other way leaves them out. The skip amount and pausing on a skip are
+          saved at once.
+        </p>
+
+        <h3>Defaults</h3>
+        <p>
+          <b>Search settings…</b> at the top narrows the list as you type, by names and a few other
+          words, so "colour" finds the colours. The button next to it searches the longer
+          descriptions too. The speed, the three colours and the word size are what new transcripts
+          start with. Everything else applies to every transcript: the word size step, the
+          highlighted letter's height, the guide marks, the two pacing switches, splitting long
+          paragraphs, rewinding on resume, pausing after the position slider, the surrounding words,
+          reopening the last transcript, the skip amount and pausing on a skip. The
+          <b>Configure chunking</b> and <b>Configure speaker cues</b> buttons are here too, and
+          <b>Reset to Original Defaults</b> at the bottom puts the tab back as it came.
+        </p>
+
+        <h3>Appearance</h3>
+        <p>
+          <b>Colour theme</b> is Light, Dark or System, which follows your browser's own choice. It
+          changes as soon as you press <b>Apply</b>. Letter spacing and the OpenDyslexic font are
+          here too (see <a href="#letter-spacing">Letter spacing and the OpenDyslexic font</a>).
+        </p>
+
+        <h3 id="profiles">Profiles</h3>
+        <p>
+          A reading profile is a saved set of settings, so you can switch between ways of reading in
+          one go, a quick skim and a slow careful read say. A profile holds the guide mark settings
+          and the highlighted letter's height, the two pacing switches, rewinding on resume, the
+          surrounding words, the skip amount and pausing on a skip, the word size step, pausing
+          after the position slider, splitting long paragraphs, the default speed and word size, and
+          the letter spacing.
+        </p>
+        <p>
+          It never changes a transcript: not its text, its place, or its own speed and size. The
+          speed and word size in a profile are the defaults for new transcripts. It does not hold
+          the default colours, groups of words, speaker cues, the theme, the font or bold word
+          starts.
+        </p>
+        <p>
+          <b>Save current settings as…</b> saves what you use now under a name of up to 30
+          characters; two profiles cannot share a name, in capitals or not. Click a profile to
+          choose it, and again to let it go. Under the list, <b>Apply</b> puts it to use at once and
+          closes Settings, <b>Update</b> replaces what it holds with what you use now,
+          <b>Rename</b> renames it, and <b>Delete</b> deletes it. Update and Delete ask first.
+          Saving, updating and applying first apply anything you changed on the other tabs, which is
+          why this tab has no Apply button of its own.
+        </p>
+        <p>
+          A profile is a snapshot: changing a setting later does not change it. Profiles are kept
+          with the settings, so an export takes them along, <b>Replace everything</b> brings them
+          in, and <b>Add to what is here</b> leaves yours as they are.
+        </p>
+
+        <h3>Data</h3>
+        <p>
+          <b>Export to a file</b>, <b>Import from a file</b> (see
+          <a href="#your-data">Your data</a>), and at the bottom the version of the app, a link to
+          its source on GitHub and <b>Licences</b>.
         </p>
       </section>
 
@@ -590,6 +943,113 @@
           browser. The <b>Source on GitHub</b> link in Settings, and the links on this page, open
           other websites only when you click them.
         </p>
+      </section>
+
+      <section aria-labelledby="questions">
+        <h2 id="questions">Questions</h2>
+
+        <h3>I changed the theme, but a transcript's colours did not change</h3>
+        <p>
+          A colour you picked yourself, in the band at the bottom, stays the same in both themes.
+          Only colours you never picked follow the theme. Pick the colour again to set it for this
+          theme.
+        </p>
+
+        <h3>How do I change the speed or colours for one transcript, or for all new ones?</h3>
+        <p>
+          The band at the bottom changes the open transcript only. The <b>Defaults</b> tab in
+          Settings sets what new transcripts start with. In the Light theme, transcripts whose
+          colours you never picked use the Defaults tab's colours too.
+        </p>
+
+        <h3>The guide marks do not show</h3>
+        <p>
+          They show only while the words are moving, so a pause, a stop or the end hides them. They
+          are also hidden while a wide flash is slid sideways. If they are too faint, make them
+          longer or thicker on the <b>Defaults</b> tab.
+        </p>
+
+        <h3>I applied a profile, but my transcript's speed and size did not change</h3>
+        <p>
+          The speed and word size in a profile are the defaults for new transcripts, so the one you
+          have open keeps its own. Change it in the band at the bottom. A profile does not hold
+          colours either.
+        </p>
+
+        <h3>An older profile does not change some settings</h3>
+        <p>
+          A profile changes only the settings it holds. One saved before a setting joined, in the
+          desktop app say, leaves that setting as it is. Choose the profile and press
+          <b>Update</b> once to bring it up to date.
+        </p>
+
+        <h3>Speaker cues is on, but no name shows, or a speaker is missing</h3>
+        <ul>
+          <li>Check that the name tag is ticked in the Speaker cues window.</li>
+          <li>
+            A name has to start a line and be followed by a colon and a space, and a name all in
+            small letters does not count (see <a href="#speaker-cues">What counts as a name</a>).
+          </li>
+          <li>
+            A name that starts only one line is listed but not ticked. Tick it in the list to make
+            it a speaker.
+          </li>
+          <li>Words before the first name have no speaker to show.</li>
+        </ul>
+
+        <h3>A speaker shows up under two names</h3>
+        <p>
+          Give the two rows the same name in the Speaker cues window, and they become one speaker,
+          with one chime.
+        </p>
+
+        <h3>I chose a chime, but hear nothing</h3>
+        <p>
+          The sound is off until a chime is chosen, and a browser lets a page make sound only after
+          a click or a key press on it. Check that the page's tab is not muted and the device's
+          volume is up, and try <b>Listen</b> in the Speaker cues window.
+        </p>
+
+        <h3>Which version am I using?</h3>
+        <p>
+          In Settings, on the <b>Data</b> tab, at the bottom. That is the one to quote when you
+          report a problem.
+        </p>
+      </section>
+
+      <section aria-labelledby="not-here">
+        <h2 id="not-here">What the web version does not have</h2>
+        <p>
+          RSVP Web Reader is the web version of RSVP Desktop Reader. Some of the desktop app is not
+          here, or works differently:
+        </p>
+        <ul>
+          <li>
+            <b>No detached window, focus mode or reading of a selection.</b> The page is one reader.
+            To read part of a text, put that part in a transcript of its own.
+          </li>
+          <li>
+            <b
+              >No renaming of a transcript, no moving it to another Space, and no sorting of the
+              list.</b
+            >
+            The list shows a Space's transcripts in the order they were added.
+          </li>
+          <li><b>No reading stats</b>, and no Layout tab, since a page has no window to size.</li>
+          <li>
+            <b>No data folder.</b> Everything is kept in the browser (see
+            <a href="#your-data">Your data</a>), and the export file takes the folder's place.
+          </li>
+          <li>
+            <b>The theme and the OpenDyslexic font</b> change as soon as you press <b>Apply</b>, not
+            at the next start, and the chimes play in every browser that has Web Audio, not only on
+            Windows.
+          </li>
+          <li>
+            <b>No Copy with bold in a right-click menu.</b> Copy with <kbd>Ctrl</kbd>+<kbd>C</kbd>
+            (<kbd>Cmd</kbd>+<kbd>C</kbd> on a Mac) instead.
+          </li>
+        </ul>
       </section>
 
       <section aria-labelledby="licences">

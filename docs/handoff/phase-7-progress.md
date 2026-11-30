@@ -13,7 +13,7 @@ day and ends with `v1.6.0`.
 | 4. Accessibility                    | Done, for the owner to confirm |
 | 5. The seizure and flashing note    | Done, for the owner to confirm |
 | 6. Licences in the built site       | Done, for the owner to confirm |
-| 7. The help page                    | Started                        |
+| 7. The help page                    | Done, for the owner to confirm |
 | 8. Housekeeping                     | Not started                    |
 | 9. Browser checks, and a real phone | Not started                    |
 | 10. Release `v1.6.0`                | Not started                    |
@@ -630,7 +630,8 @@ the component tests, jsdom, has no `showModal()`, checked by running it.
   the buttons, as the other windows do. For step 9, on a real phone.
 - Run here: `npm run check` (2,033 tests) and all 104 browser tests in
   Google Chrome. Not run: Firefox, WebKit.
-- Left for step 7: the same words on the help page.
+- Left for step 7: the same words on the help page. Done there, and a test
+  keeps the two the same.
 
 ## Step 6: licences in the built site
 
@@ -849,6 +850,47 @@ the component tests, jsdom, has no `showModal()`, checked by running it.
   The three studies under "Does it help?" are the desktop FAQ's, at
   `eccfc89`, and were not looked up again here.
 - Looked at in screenshots, at 1280 wide.
+- Run here: `npm run check` and all browser tests in Google Chrome. Not
+  run: Firefox, WebKit.
+
+### The reader, the rest, questions, and what is not here (2026-11-30)
+
+- The last sections: The reader (the controls, skipping, the position
+  slider, bookmarks, the surrounding words, a transcript's speed, size and
+  colours), Groups of words, Wide flashes, Letter spacing and the
+  OpenDyslexic font (with the desktop FAQ's "Do they help?"), Speaker cues,
+  Settings and reading profiles, Questions, and What the web version does
+  not have. The contents now list all 19 sections, in the order of the
+  page. About 7,100 words in all.
+- Checked against the web app's code, and written as the web does it where
+  it differs from the desktop:
+  - Settings has four tabs: no Layout, Stats or About. Apply saves and
+    closes the window. The version is on the Data tab.
+  - The theme and the OpenDyslexic font change on Apply, not at the next
+    start, and the help page follows them.
+  - The Speaker cues window closes on Apply; the desktop's stays open.
+    Chimes play in any browser with Web Audio, after a first click or key
+    press, as browsers ask.
+  - The surrounding words are one before and two after, at half the size
+    (`readerEngine.ts`, `guideMarks.ts`).
+  - In the Light theme, changing the default colours on the Defaults tab
+    also changes the transcripts whose colours still follow the defaults
+    (`resyncDefaultReadingColors` runs when they change). The page says
+    so under Questions.
+- From the desktop's FAQ, kept where they apply: the theme and colours,
+  one transcript or all new ones, the guide marks, the profile questions,
+  the speaker cue questions, and the version. Left out: installing, Python,
+  the detached window, macOS notes, the data folder and editing the JSON
+  file by hand.
+- The studies under "Do they help?" are the desktop FAQ's, at `eccfc89`,
+  and were not looked up again here.
+- What the web version does not have: the detached window, focus mode,
+  reading a selection, renaming a transcript, moving one to another
+  Space, sorting, the stats, the Layout tab, the data folder and the
+  right-click Copy with bold. Renaming and moving a transcript could be
+  added later; the owner decides.
+- Looked at in screenshots: Light, and Dark with OpenDyslexic, at 1280
+  wide.
 - Run here: `npm run check` and all browser tests in Google Chrome. Not
   run: Firefox, WebKit.
 
