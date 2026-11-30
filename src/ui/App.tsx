@@ -267,9 +267,9 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
   // Light, Dark or System, put on the page. The colours that follow the theme
   // (a transcript's reading colours that were not picked by hand, and the
   // guide marks) are given the theme's colours once the saved library is
-  // there, and again whenever the theme or the Defaults change. The desktop
-  // does this only when it starts. The page changes at once, so its reading
-  // colours do too.
+  // there, and again when the theme changes, which on the desktop is the next
+  // launch. Changing the Defaults colours does not do it again: the desktop
+  // brings them in only when it starts, so they wait for the next visit.
   const isDark = useTheme(preferences.appearanceMode);
   useFontSet(preferences.dyslexiaFontEnabled);
 
@@ -304,10 +304,25 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
     highlight: themeHighlight,
     background: themeBackground,
   } = themeReadingColors(isDark, lightDefaults);
+  // What the theme gives right now. The effect below reads it when it runs and
+  // does not run again when it changes, so a new Defaults colour waits.
+  const themeColors = useRef({
+    font: themeFont,
+    highlight: themeHighlight,
+    background: themeBackground,
+  });
+  useEffect(() => {
+    themeColors.current = {
+      font: themeFont,
+      highlight: themeHighlight,
+      background: themeBackground,
+    };
+  });
   useEffect(() => {
     if (!ready) return;
-    store.resyncDefaultReadingColors(themeFont, themeHighlight, themeBackground);
-  }, [store, ready, themeFont, themeHighlight, themeBackground]);
+    const colors = themeColors.current;
+    store.resyncDefaultReadingColors(colors.font, colors.highlight, colors.background);
+  }, [store, ready, isDark]);
   useEffect(() => {
     settings.resyncGuideMarkColorDefault(themeGuideMarkColor(isDark));
   }, [settings, isDark]);

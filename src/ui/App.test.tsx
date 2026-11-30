@@ -1473,6 +1473,31 @@ describe('the theme', () => {
     });
   });
 
+  // The desktop brings the Defaults colours in when it starts. Until then, a
+  // transcript that follows them keeps the colours it has.
+  test('new Defaults colours wait for the next visit, and a new transcript has them at once', () => {
+    const { store } = render_({
+      ...EMPTY_LIBRARY,
+      nextId: 2,
+      transcripts: [{ ...TRANSCRIPT_DEFAULTS, id: 1, title: 'follows', space: 'General' }],
+    });
+    const fontOf = (title: string) =>
+      store.getSnapshot().transcripts.find((t) => t.title === title)?.fontColor;
+    openSettings();
+    fireEvent.change(screen.getByLabelText('Font colour'), { target: { value: '#112233' } });
+    press('Apply');
+    expect(fontOf('follows')).toBe(LIGHT_READING.fontColor);
+    addTranscript('Fresh');
+    expect(fontOf('Fresh')).toBe('#112233');
+    cleanup();
+    render(<App store={store} settings={savedSettings()} flashNote={answeredNote()} />);
+    expect(fontOf('follows')).toBe('#112233');
+    expect(store.getSnapshot().transcripts.find((t) => t.title === 'follows')).toMatchObject({
+      highlightColor: LIGHT_READING.highlightColor,
+      backgroundColor: LIGHT_READING.backgroundColor,
+    });
+  });
+
   test('a new transcript gets the dark reading colours in Dark', () => {
     const { store } = render_();
     pickAppearance('dark');

@@ -874,9 +874,9 @@ the component tests, jsdom, has no `showModal()`, checked by running it.
   - The surrounding words are one before and two after, at half the size
     (`readerEngine.ts`, `guideMarks.ts`).
   - In the Light theme, changing the default colours on the Defaults tab
-    also changes the transcripts whose colours still follow the defaults
-    (`resyncDefaultReadingColors` runs when they change). The page says
-    so under Questions.
+    also changed the transcripts whose colours still follow the defaults
+    (`resyncDefaultReadingColors` ran when they changed). Changed on
+    2026-11-30, see "Defaults colours wait for the next visit" below.
 - From the desktop's FAQ, kept where they apply: the theme and colours,
   one transcript or all new ones, the guide marks, the profile questions,
   the speaker cue questions, and the version. Left out: installing, Python,
@@ -893,6 +893,25 @@ the component tests, jsdom, has no `showModal()`, checked by running it.
   wide.
 - Run here: `npm run check` and all browser tests in Google Chrome. Not
   run: Firefox, WebKit.
+
+### Defaults colours wait for the next visit (2026-11-30)
+
+- The owner said the Defaults colours should work as on the desktop. Read
+  at `33269d5`: `gui/app.py` runs `_resync_theme_default_colors()` once, at
+  startup, and the settings window says the reading colours "change the
+  next time you launch the app". So the desktop does give a changed
+  Defaults colour to transcripts that follow it, but only at the next
+  launch. New transcripts get it at once.
+- The web did it at once, when the Defaults changed. That was the phase 4
+  decision "owner can reverse it". It is reversed for the Defaults. The
+  theme itself still changes at once, so the resync still runs when the
+  theme changes, as well as when the saved library is first there.
+- `App.tsx`: the resync effect depends on `isDark` and no longer on the
+  three colours. It reads them from a ref when it runs.
+- New App test `new Defaults colours wait for the next visit, and a new
+transcript has them at once`. With the old code it fails with
+  `expected '#112233' to be '#3B2E27'`.
+- The help page says so in the reader section and under Questions.
 
 ## Carried over from earlier phases
 
