@@ -2,7 +2,8 @@
 // speaker starts, taken from the desktop's gui/components/reader_display.py.
 // That file draws with tkinter and cannot be run here, so these were copied
 // from the code and checked by hand, not by a fixture, as in guideMarks.ts.
-// The drawing itself is in src/ui/WordDisplay.tsx.
+// The drawing itself is in src/ui/WordDisplay.tsx. FlashGap is the web app's
+// own, and not on the desktop.
 import { blendColors } from './colors';
 import { GUIDE_MARK_MIN_GAP_PX, PERIPHERAL_CONTEXT_DIM } from './guideMarks';
 import { pyRound } from './pythonText';
@@ -25,6 +26,36 @@ export const SPEAKER_FLASH_MS = 330;
 
 /** How far the background moves toward the highlight colour during the flash: 0 none, 1 all the way. */
 export const SPEAKER_FLASH_WARMTH = 0.18;
+
+/**
+ * The least time from the start of one flash to the start of the next, ms.
+ * Not on the desktop, which flashes at every new speaker. There, short turns
+ * at 1,000 words a minute gave three flashes in one second in the Light
+ * colours, measured in the browser: the most the accessibility guidelines
+ * allow for a flash that size (WCAG 2.3.1, three flashes or below
+ * threshold). The web app flashes at most once a second instead, the
+ * owner's choice in phase 7. The name tag and the chime still follow every
+ * new speaker.
+ */
+export const MIN_FLASH_GAP_MS = 1000;
+
+/**
+ * Says whether a flash may start now: not if one started less than
+ * MIN_FLASH_GAP_MS ago. Only a flash that is let through counts as the last
+ * one. A clock that went back lets it through, as ChimeGap does.
+ */
+export class FlashGap {
+  private lastMs: number | null = null;
+
+  allow(nowMs: number): boolean {
+    if (this.lastMs !== null) {
+      const since = nowMs - this.lastMs;
+      if (since >= 0 && since < MIN_FLASH_GAP_MS) return false;
+    }
+    this.lastMs = nowMs;
+    return true;
+  }
+}
 
 /** The tag's font size, never under 8 px, as for the surrounding words. */
 export function speakerTagSize(fontSize: number): number {

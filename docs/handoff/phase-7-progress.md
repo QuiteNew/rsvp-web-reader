@@ -11,7 +11,7 @@ day and ends with `v1.6.0`.
 | 2. App icon, manifest and favicon   | Done, for the owner to confirm |
 | 3. Offline: the service worker      | Done, for the owner to confirm |
 | 4. Accessibility                    | Done, for the owner to confirm |
-| 5. The seizure and flashing note    | Not started                    |
+| 5. The seizure and flashing note    | Started: the cue flash limited |
 | 6. Licences in the built site       | Not started                    |
 | 7. The help page                    | Not started                    |
 | 8. Housekeeping                     | Not started                    |
@@ -498,6 +498,88 @@ the component tests, jsdom, has no `showModal()`, checked by running it.
   not reached before.
 - Run here: `npm run check` (2,014 tests) and all 100 browser tests in
   Google Chrome. Not run: a real screen reader.
+
+## Step 5: the seizure and flashing note
+
+### What was found first (2026-11-30)
+
+- The desktop has nothing to copy. `docs/faq.md` and `docs/technique.md`,
+  read in full at `eccfc89` and at `33269d5`, never mention seizures,
+  epilepsy or photosensitivity; the code neither. `technique.md` says only
+  that comprehension slips and visual fatigue climb as the speed goes up.
+- The yardstick: WCAG 2.2, success criterion 2.3.1 (Three Flashes or Below
+  Threshold), from W3C's Understanding page. A flash is a pair of opposing
+  changes in relative luminance of 0.10 or more where the darker state is
+  below 0.80. Content passes if it has no more than three flashes in any one
+  second, or if the flashing covers no more than 25% of any 10 degree field,
+  taken as 341 by 256 CSS pixels. It is judged at the largest size a user can
+  view, and the page says that people who sit closer or zoom in may be
+  affected by areas that pass.
+- The research, from the Epilepsy Society and Epilepsy Action: about 1 in
+  100 people has epilepsy, and about 3% of them photosensitive epilepsy.
+  Flashing at 3 to 30 a second is the range most likely to set off a
+  seizure, though some react outside it. Flashing can make anyone feel
+  disorientated or unwell. Covering one eye completely with a hand can lessen
+  the effect. The reader shows 100 to 1,000 words a minute, about 2 to 17 a
+  second, so it is in that range from about 180 words a minute up.
+
+### Measured in the built site, in Google Chrome (2026-11-30)
+
+- The words. They change far more than three times a second, so only the
+  area counts. Screenshots of the reading area while reading, at the largest
+  word size (96), 1440 by 900 window, about 30 word changes each; for each
+  change, every pixel whose luminance changed by 0.10 or more with the darker
+  state below 0.80 was counted, and the largest share of any 341 by 256
+  window taken. That counts more than the guideline does, never less. The
+  worst share: a single word 14.1% (Light) and 13.8% (Dark); groups of five,
+  drawn smaller to fit, 8.7%, and 7.7% with Large letter spacing; the
+  surrounding words on, 20.4%; OpenDyslexic alone 14.1%, with the
+  surrounding words 20.5%, and with the surrounding words and the speaker
+  name above the word 22.8% (Light) and 20.4% (Dark). The browser was
+  checked to have drawn OpenDyslexic. So under 25% at normal zoom in this
+  sample, close at the largest settings, and over it when zoomed in, since
+  the area grows with the square of the zoom (22.8% at 110% is about 28%).
+- The speaker cue flash: the whole reading area, warmed 18% towards the
+  highlight colour for 330 ms at each new speaker. Speaker cues are off by
+  default; the flash has its own switch and is left out when the browser
+  asks for less motion. With the default Light colours the luminance changes
+  by 0.124 with the darker state at 0.744, so it is a flash by the
+  guideline; with the default Dark colours by 0.014, so it is not. Colours a
+  person picks can make it as large as 0.36. At 1,000 words a minute with
+  short turns ("Interviewer: Right, yes." and "Guest: No, not really."), the
+  background changed six times in one second: three flashes, the most the
+  guideline allows. With very short turns ("A: Yes.") the flash never ended,
+  since each new speaker came within its 330 ms. The desktop does the same;
+  it was not changed, only told to the owner.
+
+### The owner's choices (2026-11-30)
+
+- The note is shown the first time reading starts in this browser, by
+  button or key: "Start reading" goes on and is remembered, "Not now" goes
+  back without reading. Also in the README, and later on the help page.
+- The speaker cue flash comes at most once a second in the web app.
+- The full wording, as shown to the owner.
+- Decided by the assistant, unless the owner objects: the note's answer is
+  kept under its own key in the browser, not in Settings, which mirror the
+  desktop's file, drop keys they do not know and go into exports.
+
+### The speaker cue flash, at most once a second (2026-11-30)
+
+- `FlashGap` in `src/core/speakerCueDisplay.ts`, the web app's own: a flash
+  may start only when the last one that started is at least
+  `MIN_FLASH_GAP_MS` (1,000 ms) ago. `useSpeakerCues.ts` asks it before each
+  flash. A new speaker sooner than that changes the name tag and plays the
+  chime as before, without the flash and without lighting the tag.
+- Tests: four for `FlashGap`; two component tests with very short and short
+  turns at 1,000 words a minute, where flashes still come, the speakers
+  change more than twice as often, and no two flashes start less than a
+  second apart; and a browser test with the page's clock stepped 20 ms at a
+  time, where the background changes at most three times in any second.
+  Without the limit, the component tests failed (one flash that never ended,
+  and 19 flashes for 19 speaker changes) and the browser test saw six
+  changes in one second.
+- Run here: `npm run check` and all browser tests in Google Chrome. Not
+  run: Firefox, WebKit.
 
 ## Carried over from earlier phases
 

@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
+  FlashGap,
+  MIN_FLASH_GAP_MS,
   SPEAKER_FLASH_MS,
   SPEAKER_FLASH_WARMTH,
   SPEAKER_TAG_BOTTOM_MARGIN_PX,
@@ -94,5 +96,34 @@ describe('flashBackground', () => {
 
   test('leaves the background as it is when the colours cannot be blended', () => {
     expect(flashBackground('#F6EFE3', 'orange')).toBe('#F6EFE3');
+  });
+});
+
+// The web app's own rule, not the desktop's: at most one flash a second.
+describe('FlashGap', () => {
+  test('is a second', () => {
+    expect(MIN_FLASH_GAP_MS).toBe(1000);
+  });
+
+  test('lets the first flash through, then none for a second', () => {
+    const gap = new FlashGap();
+    expect(gap.allow(5000)).toBe(true);
+    expect(gap.allow(5000)).toBe(false);
+    expect(gap.allow(5999)).toBe(false);
+    expect(gap.allow(6000)).toBe(true);
+  });
+
+  test('counts from the last flash let through, not from one held back', () => {
+    const gap = new FlashGap();
+    expect(gap.allow(0)).toBe(true);
+    expect(gap.allow(900)).toBe(false);
+    // 1,000 ms after the first, though only 100 after the one held back.
+    expect(gap.allow(1000)).toBe(true);
+  });
+
+  test('lets a flash through when the clock went back', () => {
+    const gap = new FlashGap();
+    expect(gap.allow(10_000)).toBe(true);
+    expect(gap.allow(9_000)).toBe(true);
   });
 });

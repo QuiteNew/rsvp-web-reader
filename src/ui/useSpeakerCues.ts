@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 
 import { ChimeGap, chimeLengthMs, chimeNotes, speakerPatterns } from '../core/chime';
 import type { Settings, SpeakerCustom } from '../core/models';
-import { SPEAKER_FLASH_MS } from '../core/speakerCueDisplay';
+import { FlashGap, SPEAKER_FLASH_MS } from '../core/speakerCueDisplay';
 import type { Clock, ReaderEngine, TimerHandle } from '../engine/contract';
 import type { ChimePlayer } from './chimePlayer';
 
@@ -95,6 +95,7 @@ export function useSpeakerCues({
   const [flashing, setFlashing] = useState(false);
   const flashTimer = useRef<TimerHandle | null>(null);
   const [gap] = useState(() => new ChimeGap());
+  const [flashGap] = useState(() => new FlashGap());
 
   function endFlash() {
     if (flashTimer.current !== null) clock.clearTimer(flashTimer.current);
@@ -104,6 +105,9 @@ export function useSpeakerCues({
 
   function startFlash() {
     if (!flashEnabled || reducedMotion()) return;
+    // At most one flash a second (FlashGap in speakerCueDisplay.ts). A new
+    // speaker sooner than that keeps the tag and the chime, without a flash.
+    if (!flashGap.allow(clock.now())) return;
     if (flashTimer.current !== null) clock.clearTimer(flashTimer.current);
     setFlashing(true);
     flashTimer.current = clock.setTimer(() => {

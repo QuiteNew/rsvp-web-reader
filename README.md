@@ -91,7 +91,8 @@ project.
   switch
 - Speaker cues for transcripts with names at the start of their lines, like
   "Interviewer:": a name tag with who is speaking, a brief flash when the
-  speaker changes (left out when your browser asks for less motion), and a
+  speaker changes (at most once a second, and left out when your browser asks
+  for less motion), and a
   soft chime, one for any change or one for each speaker, in four styles.
   Off by default, and set in their own window, where you can also rename the
   speakers of the open transcript, switch one off, or merge two
@@ -154,6 +155,8 @@ What the site does:
   hover included
 - When the browser asks for less motion, the speaker cue flash and the sliding
   switch are left out
+- The speaker cue flash comes at most once a second, well under the three a
+  second the guidelines allow for flashing
 
 How it is checked: axe-core, the usual automated checker, runs over every
 screen and window of the site, in both themes, with every browser test run. In

@@ -3203,6 +3203,36 @@ describe('speaker cues', () => {
     expect(tag()?.style.color).not.toBe(highlightColorAsRgb(highlightColor));
   });
 
+  // Turns at the fastest speed, a new speaker every few hundred ms. With the
+  // short ones the desktop's flash never got to end; with the longer ones it
+  // went on and off about three times a second, measured in the browser.
+  test.each([
+    ['very short turns', ['Alice: yes', 'Bob: no']],
+    ['short turns', ['Alice: right, yes.', 'Bob: no, not really.']],
+  ])('at most one flash a second, however fast the speakers change: %s', (_kind, turns) => {
+    const text = Array.from({ length: 30 }, (_, turn) => turns[turn % 2]).join('\n');
+    const { page, store } = readTalk({ default_wpm: 1000 }, text);
+    const { warm } = colours(store);
+    const flashStarts: number[] = [];
+    let speakerChanges = 0;
+    let wasWarm = background() === warm;
+    let lastName = tag()?.textContent;
+    for (let ms = 10; ms <= 8000; ms += 10) {
+      wait(page, 10);
+      const isWarm = background() === warm;
+      if (isWarm && !wasWarm) flashStarts.push(ms);
+      wasWarm = isWarm;
+      const name = tag()?.textContent;
+      if (name !== undefined && name !== lastName) speakerChanges += 1;
+      lastName = name;
+    }
+    // The speakers change faster than the flashes come, and flashes still come.
+    expect(speakerChanges).toBeGreaterThan(flashStarts.length * 2);
+    expect(flashStarts.length).toBeGreaterThan(2);
+    const gaps = flashStarts.slice(1).map((start, index) => start - (flashStarts[index] ?? 0));
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(1000);
+  });
+
   test('no flash with the flash switched off, or when the browser asks for less motion', () => {
     const first = readTalk({ speaker_cue_flash_enabled: false });
     wait(first.page, FIRST_TURN_MS);

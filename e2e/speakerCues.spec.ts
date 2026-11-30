@@ -42,7 +42,7 @@ const RECORD_CHIMES = `
   };
 `;
 
-async function readTalk(page: Page, saved: object = {}): Promise<void> {
+async function readTalk(page: Page, saved: object = {}, text = TALK): Promise<void> {
   const settings = JSON.stringify({ speaker_cues_enabled: true, ...saved });
   await page.addInitScript(
     `localStorage.setItem('rsvp-web-reader.settings', ${JSON.stringify(settings)});`,
@@ -54,7 +54,7 @@ async function readTalk(page: Page, saved: object = {}): Promise<void> {
   await page.getByRole('button', { name: 'Blank transcript' }).click();
   await page.getByLabel('Transcript title').fill('Talk');
   await page.getByRole('button', { name: 'Create' }).click();
-  await page.getByLabel('Transcript text').fill(TALK);
+  await page.getByLabel('Transcript text').fill(text);
   const now = await page.evaluate(() => Date.now());
   await page.clock.pauseAt(now + 1000);
   await page.getByRole('button', { name: 'Start reading' }).click();
@@ -140,6 +140,31 @@ test('a new speaker: the tag changes, the area warms for 330 ms, and the chime p
   // change chime in the bell style: one note, 450 ms at 44100 a second.
   expect(await page.evaluate('window.chimesPlayed')).toEqual([{ length: 19845, rate: 44100 }]);
   expect(await page.evaluate('window.audioContextsMade')).toBe(1);
+});
+
+// Short turns at 1,000 words a minute. Without a limit the area went warm and
+// back about three times a second here, the most the accessibility guidelines
+// allow (WCAG 2.3.1). The web app flashes at most once a second
+// (MIN_FLASH_GAP_MS in src/core/speakerCueDisplay.ts).
+test('at the fastest speed, the area flashes at most once a second', async ({ page }) => {
+  const turns = ['Alice: right, yes.', 'Bob: no, not really.'];
+  const text = Array.from({ length: 30 }, (_, turn) => turns[turn % 2]).join('\n');
+  await readTalk(page, { default_wpm: 1000 }, text);
+  const changes: number[] = [];
+  let last = await background(page);
+  for (let ms = 20; ms <= 6000; ms += 20) {
+    await page.clock.runFor(20);
+    const now = await background(page);
+    if (now !== last) changes.push(ms);
+    last = now;
+  }
+  // Flashes still come: each one is two changes, on and off.
+  expect(changes.length).toBeGreaterThan(4);
+  // In any one second, at most one flash and the start of the next.
+  const most = Math.max(
+    ...changes.map((start) => changes.filter((at) => at >= start && at < start + 1000).length),
+  );
+  expect(most).toBeLessThanOrEqual(3);
 });
 
 test('no flash when the browser asks for less motion, and the tag still changes', async ({
