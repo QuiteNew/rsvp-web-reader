@@ -93,6 +93,10 @@ for (const theme of ['Light', 'Dark'] as const) {
       );
       await page.reload();
     }
+    // Scan only once the app has drawn itself. WebKit says the page has loaded
+    // a moment before React has put the heading on it, and axe then finds no
+    // level-one heading (seen 2026-11-30, every run).
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await check(page, 'the empty page', found, browserName);
 
     await page.getByRole('button', { name: 'Add transcript' }).click();
