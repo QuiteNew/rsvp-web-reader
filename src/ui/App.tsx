@@ -27,6 +27,7 @@ import { WPM_KEY_STEP } from '../core/wpmStep';
 import { browserClock } from '../engine/browserClock';
 import type { ReaderEvents } from '../engine/contract';
 import type { ChunkingChoice, StorageHealth } from '../store/contract';
+import type { FlashNoteStore } from '../store/flashNoteStore';
 import type { SavedLibraryStore } from '../store/libraryStore';
 import type { SavedSettingsStore } from '../store/settingsStore';
 import styles from './App.module.css';
@@ -37,6 +38,7 @@ import { BookmarksDialog } from './BookmarksDialog';
 import { ChimePlayer } from './chimePlayer';
 import { ChunkingDialog } from './ChunkingDialog';
 import { IMPORT_ACCEPT, largeImportWarning, readPickedFile } from './fileImport';
+import { FlashNoteDialog } from './FlashNoteDialog';
 import {
   BoldStartsIcon,
   BookmarkIcon,
@@ -131,7 +133,13 @@ type OpenDialog =
   | { readonly kind: 'spaces' }
   | { readonly kind: 'settings' }
   | { readonly kind: 'bookmarks' }
-  | { readonly kind: 'deleteTranscript'; readonly transcript: Transcript };
+  | { readonly kind: 'deleteTranscript'; readonly transcript: Transcript }
+  // The note about flashing, and what to do after Start reading in it.
+  | { readonly kind: 'flashNote'; readonly then: ReadingStart };
+
+// The three ways the words can start moving, from the text box, a pause or
+// the end: the Start reading button, Play (or Space) and Restart (or R).
+type ReadingStart = 'start' | 'play' | 'restart';
 
 const NO_DIALOG: OpenDialog = { kind: 'none' };
 
@@ -181,6 +189,9 @@ export interface AppProps extends ReaderEngineParts {
   readonly settings: SavedSettingsStore;
   // Asked to keep the data once there is something worth keeping.
   readonly health?: StorageHealth;
+  // Whether the note about flashing was answered in this browser. main.tsx
+  // passes the one kept in the browser.
+  readonly flashNote: FlashNoteStore;
   // Plays the speaker cue chimes. Tests hand in one with a stand-in for
   // Web Audio. Left out, the page makes its own. null is no sound at all.
   readonly chimePlayer?: ChimePlayer | null;
@@ -196,7 +207,7 @@ export const READING_NOTE =
 //
 // The library is saved in the browser by the store. Until the store has
 // read what was saved, the page shows nothing that could be changed.
-export function App({ store, settings, health, chimePlayer, ...parts }: AppProps) {
+export function App({ store, settings, health, flashNote, chimePlayer, ...parts }: AppProps) {
   const ready = useSyncExternalStore(store.subscribe, store.isReady);
   const damagedNotice = useSyncExternalStore(store.subscribe, store.damagedNotice);
   const saveProblem = useSyncExternalStore(store.subscribe, store.saveProblem);
@@ -478,6 +489,25 @@ export function App({ store, settings, health, chimePlayer, ...parts }: AppProps
     store.setPaused(last.id, true);
   }, [ready, store, settings, engine]);
 
+  // The first time reading starts in this browser, the note about flashing
+  // comes first: the owner's choice in phase 7. Each way of starting asks
+  // here, and does nothing more when the note is shown. After Start reading
+  // in the note, the same way of starting is taken again (goOn), with the
+  // page as it is then. Pausing, skipping and the rest never ask: they do
+  // not start the words moving.
+  function askAboutFlashing(then: ReadingStart): boolean {
+    if (flashNote.seen()) return false;
+    setDialog({ kind: 'flashNote', then });
+    return true;
+  }
+
+  function goOn(then: ReadingStart) {
+    if (selected === null) return;
+    if (then === 'start') startReading(selected);
+    else if (then === 'play') togglePause();
+    else restart();
+  }
+
   function startReading(transcript: Transcript) {
     const session = sessionFor(transcript, settings.getSnapshot());
     if (session === null) {
@@ -485,6 +515,7 @@ export function App({ store, settings, health, chimePlayer, ...parts }: AppProps
       setProblem('There are no words to read in that text.');
       return;
     }
+    if (askAboutFlashing('start')) return;
     setProblem('');
     store.setStopped(transcript.id, false);
     store.setPaused(transcript.id, false);
@@ -517,9 +548,16 @@ export function App({ store, settings, health, chimePlayer, ...parts }: AppProps
 
   function togglePause() {
     if (snapshot.status === 'finished') return;
+    if (snapshot.status === 'paused' && askAboutFlashing('play')) return;
     engine.togglePause();
     // Saved, so the transcript comes back the way it was left.
     if (selected !== null) store.setPaused(selected.id, snapshot.status === 'playing');
+  }
+
+  // Restart leaves reading going, even from a pause or the end.
+  function restart() {
+    if (snapshot.status !== 'playing' && askAboutFlashing('restart')) return;
+    engine.restart();
   }
 
   function stopReading() {
@@ -566,7 +604,7 @@ export function App({ store, settings, health, chimePlayer, ...parts }: AppProps
     if (action === 'togglePause') togglePause();
     else if (action === 'skipBack') skip(-skipWords);
     else if (action === 'skipForward') skip(skipWords);
-    else if (action === 'restart') engine.restart();
+    else if (action === 'restart') restart();
     else if (action === 'stop') stopReading();
     else if (action === 'centerPan') setPan(0);
     else toggleBookmarkHere();
@@ -760,7 +798,7 @@ export function App({ store, settings, health, chimePlayer, ...parts }: AppProps
               title="Restart (R)"
               aria-disabled={!isReading}
               onClick={() => {
-                if (isReading) engine.restart();
+                if (isReading) restart();
               }}
             >
               <RestartIcon />
@@ -1214,6 +1252,17 @@ export function App({ store, settings, health, chimePlayer, ...parts }: AppProps
             </button>
           </div>
         </Dialog>
+      )}
+
+      {dialog.kind === 'flashNote' && (
+        <FlashNoteDialog
+          onClose={closeDialog}
+          onStart={() => {
+            flashNote.markSeen();
+            closeDialog();
+            goOn(dialog.then);
+          }}
+        />
       )}
 
       {dialog.kind === 'bookmarks' && selected !== null && isReading && (

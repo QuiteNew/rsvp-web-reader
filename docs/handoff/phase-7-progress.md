@@ -11,7 +11,7 @@ day and ends with `v1.6.0`.
 | 2. App icon, manifest and favicon   | Done, for the owner to confirm |
 | 3. Offline: the service worker      | Done, for the owner to confirm |
 | 4. Accessibility                    | Done, for the owner to confirm |
-| 5. The seizure and flashing note    | Started: the cue flash limited |
+| 5. The seizure and flashing note    | Done, for the owner to confirm |
 | 6. Licences in the built site       | Not started                    |
 | 7. The help page                    | Not started                    |
 | 8. Housekeeping                     | Not started                    |
@@ -496,6 +496,12 @@ the component tests, jsdom, has no `showModal()`, checked by running it.
 - Then the owner's run of `e2e/accessibility.spec.ts` in Firefox: all 3
   passed, the screens after the title window included, which Firefox had
   not reached before.
+- On 2026-11-30, in the owner's full run with four workers, both axe tests
+  ran out of their 60 seconds in Firefox, part way through. Not a crash
+  this time: the traces show every step finishing, and each look taking 5
+  to 10 seconds in Firefox, most of it axe opening a blank page to put its
+  results together. Chrome takes about 40 seconds for the whole test and
+  WebKit about 30. The test was given five minutes, in its own commit.
 - Run here: `npm run check` (2,014 tests) and all 100 browser tests in
   Google Chrome. Not run: a real screen reader.
 
@@ -579,7 +585,52 @@ the component tests, jsdom, has no `showModal()`, checked by running it.
   and 19 flashes for 19 speaker changes) and the browser test saw six
   changes in one second.
 - Run here: `npm run check` and all browser tests in Google Chrome. Not
-  run: Firefox, WebKit.
+  run: Firefox, WebKit. The owner then ran all three browsers: all passed.
+
+### The note (2026-11-30)
+
+- `FlashNoteDialog.tsx` shows the owner's wording, title "Before you
+  start", with Not now and Start reading. The README has the same words
+  under "Flashing and seizures", checked by a script to match the app's
+  text word for word.
+- `FlashNoteStore` in `src/store/flashNoteStore.ts` keeps the answer under
+  `rsvp-web-reader.flash-note-seen` in localStorage. It is read each time
+  reading starts, so an answer given in another tab counts. If the browser
+  will not save it, it is kept for the visit, so the note shows once a
+  visit and not before every start. `main.tsx` makes it, as it does the
+  settings.
+- Where it asks: `askAboutFlashing` in `App.tsx`, from every way the words
+  can start moving. Start reading (button, or Enter on it); Play or Space
+  from a pause, as when a transcript comes back after a reload; Restart or
+  R from a pause or from the end, since Restart always reads on. After
+  Start reading in the note, the same way of starting is taken again with
+  the page as it is then. Pausing, skipping, the slider and a bookmark
+  never start the words (the slider reads on only if reading was going
+  before the drag), so they never ask. A text with no words says so, and
+  no note comes first.
+- Not now, Escape, the close button and a click beside the window all go
+  back without reading, and the note shows again next time.
+- The window takes the focus as it opens, not a button, so a key pressed
+  out of habit starts nothing. The note describes the window
+  (`aria-describedby`, a new `describedBy` on `Dialog`), so a screen reader
+  reads it after the title.
+- Tests: six for the store; seven component tests (the note and its words,
+  Not now, Escape, Start reading and remembering, Play from a pause, Space
+  and Restart from a pause, a text with no words); three browser tests (the
+  first start, a reload, Space and Escape from a pause); and axe now looks
+  at the note too, in Light and Dark. The other tests start with the note
+  answered: `answeredNote()` in `App.test.tsx`, and `storageState` in
+  `playwright.config.ts`.
+- Taken out on purpose: without the three checks in `App.tsx`, five
+  component tests failed; the Escape test failed too once it checked that
+  the note was there before Escape. Without only the Restart check, the
+  Space and Restart test failed.
+- Looked at in screenshots, Light at 1280 by 800 and Dark at 390 wide. On
+  the narrow screen the note is taller than the window, which scrolls to
+  the buttons, as the other windows do. For step 9, on a real phone.
+- Run here: `npm run check` (2,033 tests) and all 104 browser tests in
+  Google Chrome. Not run: Firefox, WebKit.
+- Left for step 7: the same words on the help page.
 
 ## Carried over from earlier phases
 

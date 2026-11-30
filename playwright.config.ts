@@ -31,6 +31,18 @@ export default defineConfig({
     baseURL: SITE,
     // Keeps a recording of a failed test, to look at afterwards.
     trace: 'retain-on-failure',
+    // Every test starts in a browser where the note about flashing was
+    // answered, so a test about something else never meets it. The note's
+    // own tests, in e2e/flashNote.spec.ts, start without this.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: `http://localhost:${PORT}`,
+          localStorage: [{ name: 'rsvp-web-reader.flash-note-seen', value: 'yes' }],
+        },
+      ],
+    },
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },

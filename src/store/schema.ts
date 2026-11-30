@@ -24,6 +24,13 @@ export const LIBRARY_KEY = 'current';
 export const SETTINGS_KEY = 'rsvp-web-reader.settings';
 
 /**
+ * The localStorage key that says the note about flashing was answered with
+ * Start reading in this browser. Any value counts. Not in the settings, for
+ * the reasons in flashNoteStore.ts.
+ */
+export const FLASH_NOTE_KEY = 'rsvp-web-reader.flash-note-seen';
+
+/**
  * The number in LibraryRecord.format. Raise it only when the record can no
  * longer be read by the code before the change. A new field with a default
  * does not raise it.

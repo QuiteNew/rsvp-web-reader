@@ -8,6 +8,9 @@ interface DialogProps {
   readonly children: ReactNode;
   // A wider window, for Settings.
   readonly wide?: boolean;
+  // The id of the text that says what the window is about, read out by a
+  // screen reader after the title. For a window that is mostly a message.
+  readonly describedBy?: string;
 }
 
 // The dialogs open now, the newest last. A dialog can open over another
@@ -54,7 +57,7 @@ function whereToReturn(): readonly HTMLElement[] {
 // Escape and a click beside it both close it. While it is open the keyboard
 // stays in it: it moves in when the window opens, Tab and Shift+Tab go round
 // inside it, and it goes back where it was when the window closes.
-export function Dialog({ title, onClose, children, wide = false }: DialogProps) {
+export function Dialog({ title, onClose, children, wide = false, describedBy }: DialogProps) {
   const titleId = useId();
   const windowRef = useRef<HTMLDivElement>(null);
   // Read once, while the window is drawn for the first time, so before
@@ -131,6 +134,7 @@ export function Dialog({ title, onClose, children, wide = false }: DialogProps) 
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        aria-describedby={describedBy}
         // So the window itself can take the focus as it opens, but is never
         // a stop on the way round with Tab.
         tabIndex={-1}

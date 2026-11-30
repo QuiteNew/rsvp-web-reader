@@ -42,6 +42,7 @@ project.
 - [Features](#features)
 - [The RSVP Technique](#the-rsvp-technique)
 - [Accessibility](#accessibility)
+- [Flashing and seizures](#flashing-and-seizures)
 - [Installation](#installation)
 - [Usage](#usage)
 - [Project Structure](#project-structure)
@@ -173,7 +174,41 @@ What an automated check cannot find, and has not been checked by a person yet:
   the page
 - How it works zoomed in a long way, or on a small phone screen with large text
 - Anything about the flashing itself, which is what RSVP is: words shown one
-  after another, quickly, at one spot
+  after another, quickly, at one spot. What was measured is under
+  [Flashing and seizures](#flashing-and-seizures)
+
+## Flashing and seizures
+
+The first time reading starts in a browser, the site shows the note below,
+and the words start only after Start reading in it. Not now goes back without
+reading. The answer is kept in that browser only, so the note shows again in
+another browser, or after the site's data in the browser is cleared.
+
+> **Before you start**
+>
+> This reader shows words one after another in the same spot, about 2 to 17
+> times a second depending on the speed. Flashing at 3 to 30 times a second is
+> what most often sets off seizures in people with photosensitive epilepsy.
+>
+> The words cover only a small part of the screen. At normal zoom they stayed
+> under the limit the accessibility guidelines set for flashing, but at the
+> largest word size, with the surrounding words on, they come close, and
+> zooming in can take them over it.
+>
+> If you have epilepsy, or flashing lights have made you unwell before, ask
+> your doctor whether this is right for you. Stop straight away if you feel
+> dizzy, disorientated or unwell. Covering one eye completely with your hand
+> can help.
+>
+> To make it gentler: a lower speed, a smaller word size, the surrounding
+> words off, and the speaker cue flash off in Speaker cues.
+
+The speaker cue flash, which warms the whole reading area when a new speaker
+starts, comes at most once a second. How the words and the flash were
+measured against the guidelines (WCAG 2.2, success criterion 2.3.1), and the
+sources for the numbers in the note, are in
+[docs/handoff/phase-7-progress.md](docs/handoff/phase-7-progress.md), under
+step 5.
 
 ## Installation
 
@@ -322,6 +357,7 @@ rsvp-web-reader/
 │   │   ├── indexedDbLibrary.ts  # Saves and loads the library in IndexedDB
 │   │   ├── libraryStore.ts      # The library in memory, saved on a throttle and flushed when a session ends
 │   │   ├── settingsStore.ts     # The settings, kept in localStorage
+│   │   ├── flashNoteStore.ts    # Whether the note about flashing was answered, kept in localStorage
 │   │   ├── storageHealth.ts     # Asks the browser not to clear this site's data
 │   │   └── memoryPersistence.ts # A stand-in that keeps data in memory, for tests
 │   ├── importers/           # Reading a picked file into text, in the browser. Loaded only when a file is picked
@@ -340,6 +376,7 @@ rsvp-web-reader/
 │   │   ├── SettingsDialog.tsx   # Settings: Defaults, Appearance and Data
 │   │   ├── ChunkingDialog.tsx   # The chunking window
 │   │   ├── BookmarksDialog.tsx  # The bookmarks list
+│   │   ├── FlashNoteDialog.tsx  # The note about flashing, shown before reading starts the first time
 │   │   ├── DataSettings.tsx     # Export and import
 │   │   ├── fileImport.ts        # Adding a transcript from a file: the picker, the heads-up
 │   │   └── fonts/               # Bundled Fredoka, Quicksand and OpenDyslexic font files, with their licenses

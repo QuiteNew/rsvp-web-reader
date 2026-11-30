@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { FlashNoteStore } from './store/flashNoteStore';
 import { IndexedDbLibrary } from './store/indexedDbLibrary';
 import { SavedLibraryStore } from './store/libraryStore';
 import { browserSettingsStorage, SavedSettingsStore } from './store/settingsStore';
@@ -17,9 +18,10 @@ if (!root) {
 // and the saved settings once.
 const store = new SavedLibraryStore(new IndexedDbLibrary());
 const settings = new SavedSettingsStore(browserSettingsStorage());
+const flashNote = new FlashNoteStore(browserSettingsStorage());
 
 createRoot(root).render(
   <StrictMode>
-    <App store={store} settings={settings} health={browserStorageHealth} />
+    <App store={store} settings={settings} health={browserStorageHealth} flashNote={flashNote} />
   </StrictMode>,
 );

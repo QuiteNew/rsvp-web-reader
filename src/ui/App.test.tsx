@@ -13,10 +13,12 @@ import { DEFAULT_SAVED_SETTINGS } from '../core/settings';
 import { SavedLibraryStore } from '../store/libraryStore';
 import { MemoryPersistence } from '../store/memoryPersistence';
 import { SETTINGS_KEY } from '../store/schema';
+import { FlashNoteStore } from '../store/flashNoteStore';
 import { SavedSettingsStore } from '../store/settingsStore';
 import { App, READING_NOTE } from './App';
 import { ChimePlayer, chimeFloats, type ChimeBackend } from './chimePlayer';
 import { DataSettings } from './DataSettings';
+import { FLASH_NOTE_TEXT, FLASH_NOTE_TITLE } from './FlashNoteDialog';
 
 // The page remembers the open transcript in localStorage. Each test starts
 // with none.
@@ -40,13 +42,30 @@ function renderPage(library: Library = EMPTY_LIBRARY): Page {
   const persistence = new MemoryPersistence<Library>();
   const store = SavedLibraryStore.ready(persistence, library);
   // Read from localStorage as the page opens, the way main.tsx does it.
-  render(<App store={store} settings={savedSettings()} clock={clock} visibility={visibility} />);
+  render(
+    <App
+      store={store}
+      settings={savedSettings()}
+      flashNote={answeredNote()}
+      clock={clock}
+      visibility={visibility}
+    />,
+  );
   return { clock, visibility, store, persistence };
 }
 
 // The settings as the page finds them when it opens.
 function savedSettings(): SavedSettingsStore {
   return new SavedSettingsStore(window.localStorage);
+}
+
+// A browser where the note about flashing was answered long ago, so a test
+// that is not about the note never meets it. The note's own tests are in
+// "the note about flashing" below.
+function answeredNote(): FlashNoteStore {
+  const note = new FlashNoteStore(null);
+  note.markSeen();
+  return note;
 }
 
 function press(name: string): void {
@@ -522,6 +541,163 @@ describe('the note for screen readers', () => {
   });
 });
 
+describe('the note about flashing', () => {
+  // A page in a browser where the note was never answered.
+  function renderFresh(library: Library = EMPTY_LIBRARY): {
+    page: Page;
+    flashNote: FlashNoteStore;
+  } {
+    const clock = new FakeClock();
+    const visibility = new FakeVisibility();
+    const persistence = new MemoryPersistence<Library>();
+    const store = SavedLibraryStore.ready(persistence, library);
+    const flashNote = new FlashNoteStore(null);
+    render(
+      <App
+        store={store}
+        settings={savedSettings()}
+        flashNote={flashNote}
+        clock={clock}
+        visibility={visibility}
+      />,
+    );
+    return { page: { clock, visibility, store, persistence }, flashNote };
+  }
+
+  // A transcript that was left in the reader, so opening it shows it paused.
+  const LEFT_READING: Library = {
+    ...EMPTY_LIBRARY,
+    nextId: 2,
+    transcripts: [
+      {
+        ...TRANSCRIPT_DEFAULTS,
+        id: 1,
+        title: 'Kept',
+        space: 'General',
+        rawText: 'one two three four five',
+        isStopped: false,
+      },
+    ],
+  };
+
+  function note(): HTMLElement | null {
+    return screen.queryByRole('dialog', { name: FLASH_NOTE_TITLE });
+  }
+
+  // The note has a Start reading button of its own, and so has the page
+  // behind it, so the buttons are looked for inside the note.
+  function answer(button: 'Not now' | 'Start reading'): void {
+    const shown = note();
+    if (shown === null) throw new Error('The note is not shown');
+    fireEvent.click(within(shown).getByRole('button', { name: button }));
+  }
+
+  test("the first Start reading shows the note, in the owner's words, and reading waits", () => {
+    const { page, flashNote } = renderFresh();
+    addTranscript('Notes');
+    paste('one two three four five');
+    press('Start reading');
+    const shown = note();
+    expect(shown).not.toBeNull();
+    for (const paragraph of FLASH_NOTE_TEXT) expect(shown).toHaveTextContent(paragraph);
+    // A screen reader reads the note out with the title, the paragraphs
+    // one after another.
+    expect(shown).toHaveAccessibleDescription(FLASH_NOTE_TEXT.join(' '));
+    // The window has the focus, not a button that would start the reading.
+    expect(document.activeElement).toBe(shown);
+    wait(page, 5 * WORD_MS);
+    expect(screen.queryByTestId('word')).toBeNull();
+    expect(flashNote.seen()).toBe(false);
+  });
+
+  test('Not now goes back to the text, and the note shows again next time', () => {
+    const { flashNote } = renderFresh();
+    addTranscript('Notes');
+    paste('one two three four five');
+    press('Start reading');
+    answer('Not now');
+    expect(note()).toBeNull();
+    expect((screen.getByLabelText('Transcript text') as HTMLTextAreaElement).value).toBe(
+      'one two three four five',
+    );
+    expect(screen.queryByTestId('word')).toBeNull();
+    expect(flashNote.seen()).toBe(false);
+    press('Start reading');
+    expect(note()).not.toBeNull();
+  });
+
+  test('Escape is Not now', () => {
+    renderFresh();
+    addTranscript('Notes');
+    paste('one two three four five');
+    press('Start reading');
+    expect(note()).not.toBeNull();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(note()).toBeNull();
+    expect(screen.getByLabelText('Transcript text')).toBeInTheDocument();
+    expect(screen.queryByTestId('word')).toBeNull();
+  });
+
+  test('Start reading in the note reads, and is remembered', () => {
+    const { page, flashNote } = renderFresh();
+    addTranscript('Notes');
+    paste('one two three four five');
+    press('Start reading');
+    answer('Start reading');
+    expect(note()).toBeNull();
+    expect(flashNote.seen()).toBe(true);
+    expect(word()).toBe('one');
+    wait(page, WORD_MS);
+    expect(word()).toBe('two');
+    press('Stop reading');
+    press('Start reading');
+    expect(note()).toBeNull();
+    expect(word()).toBe('two');
+  });
+
+  test('from a pause, Play asks first, and goes on after Start reading', () => {
+    const { page } = renderFresh(LEFT_READING);
+    press('Kept');
+    expect(word()).toBe('one');
+    press('Play');
+    expect(note()).not.toBeNull();
+    wait(page, 5 * WORD_MS);
+    expect(word()).toBe('one');
+    answer('Start reading');
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+    wait(page, WORD_MS);
+    expect(word()).toBe('two');
+  });
+
+  test('from a pause, the Space key and Restart ask first too', () => {
+    const { page } = renderFresh(LEFT_READING);
+    press('Kept');
+    fireEvent.keyDown(document.body, { key: ' ' });
+    expect(note()).not.toBeNull();
+    answer('Not now');
+    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
+    fireEvent.keyDown(document.body, { key: 'r' });
+    expect(note()).not.toBeNull();
+    answer('Not now');
+    press('Restart');
+    expect(note()).not.toBeNull();
+    answer('Start reading');
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+    expect(word()).toBe('one');
+    wait(page, WORD_MS);
+    expect(word()).toBe('two');
+  });
+
+  test('a text with no words to read says so, without the note', () => {
+    renderFresh();
+    addTranscript('Notes');
+    paste('[00:01] [00:02]');
+    press('Start reading');
+    expect(note()).toBeNull();
+    expect(screen.getByRole('alert')).toHaveTextContent('There are no words to read');
+  });
+});
+
 describe('stopping and coming back', () => {
   test('Stop brings the text box back with the text still in it', () => {
     const page = startReading('keep this text');
@@ -588,6 +764,7 @@ describe('under React strict mode', () => {
         <App
           store={SavedLibraryStore.ready(new MemoryPersistence<Library>())}
           settings={savedSettings()}
+          flashNote={answeredNote()}
           clock={clock}
           visibility={visibility}
         />
@@ -642,7 +819,7 @@ describe('saving', () => {
     const store = new SavedLibraryStore(
       new MemoryPersistence<Library>({ kind: 'ok', value: SAVED }),
     );
-    render(<App store={store} settings={savedSettings()} />);
+    render(<App store={store} settings={savedSettings()} flashNote={answeredNote()} />);
     expect(screen.getByRole('status').textContent).toContain('Opening your library');
     expect(screen.queryByRole('button', { name: 'Add transcript' })).toBeNull();
     expect(await screen.findByRole('button', { name: 'Kept' })).toBeTruthy();
@@ -719,7 +896,7 @@ describe('saving', () => {
         keptAs: 'library.damaged-20261116-101500',
       }),
     );
-    render(<App store={store} settings={savedSettings()} />);
+    render(<App store={store} settings={savedSettings()} flashNote={answeredNote()} />);
     const notice = await screen.findByRole('alert');
     expect(notice.textContent).toContain('library.damaged-20261116-101500');
     fireEvent.click(within(notice).getByRole('button', { name: 'OK' }));
@@ -731,7 +908,7 @@ describe('saving', () => {
       read: () => Promise.reject(new Error('blocked')),
       write: () => Promise.reject(new Error('blocked')),
     });
-    render(<App store={store} settings={savedSettings()} />);
+    render(<App store={store} settings={savedSettings()} flashNote={answeredNote()} />);
     expect((await screen.findByRole('alert')).textContent).toContain('not letting the app save');
     press('Add transcript');
     press('Blank transcript');
@@ -745,6 +922,7 @@ describe('saving', () => {
       <App
         store={SavedLibraryStore.ready(new MemoryPersistence<Library>())}
         settings={savedSettings()}
+        flashNote={answeredNote()}
         health={{ requestPersistence }}
       />,
     );
@@ -946,7 +1124,15 @@ describe('coming back after a reload', () => {
     const store = new SavedLibraryStore(persistence);
     const clock = new FakeClock();
     const visibility = new FakeVisibility();
-    render(<App store={store} settings={savedSettings()} clock={clock} visibility={visibility} />);
+    render(
+      <App
+        store={store}
+        settings={savedSettings()}
+        flashNote={answeredNote()}
+        clock={clock}
+        visibility={visibility}
+      />,
+    );
     await screen.findByRole('heading', { level: 2 });
     return { clock, visibility, store, persistence };
   }
@@ -957,7 +1143,13 @@ describe('coming back after a reload', () => {
     const persistence = new MemoryPersistence<Library>();
     const store = SavedLibraryStore.ready(persistence, library);
     const { unmount } = render(
-      <App store={store} settings={savedSettings()} clock={clock} visibility={visibility} />,
+      <App
+        store={store}
+        settings={savedSettings()}
+        flashNote={answeredNote()}
+        clock={clock}
+        visibility={visibility}
+      />,
     );
     return { page: { clock, visibility, store, persistence }, unmount };
   }
@@ -1147,6 +1339,7 @@ describe('coming back after a reload', () => {
             new SavedLibraryStore(new MemoryPersistence<Library>({ kind: 'ok', value: saved }))
           }
           settings={savedSettings()}
+          flashNote={answeredNote()}
           clock={clock}
           visibility={new FakeVisibility()}
         />
@@ -1178,7 +1371,7 @@ describe('the theme', () => {
   function render_(library: Library = EMPTY_LIBRARY) {
     const store = SavedLibraryStore.ready(new MemoryPersistence<Library>(), library);
     const settings = savedSettings();
-    render(<App store={store} settings={settings} />);
+    render(<App store={store} settings={settings} flashNote={answeredNote()} />);
     return { store, settings };
   }
 
@@ -3128,6 +3321,7 @@ describe('speaker cues', () => {
       <App
         store={store}
         settings={settings}
+        flashNote={answeredNote()}
         clock={clock}
         visibility={visibility}
         chimePlayer={player}

@@ -113,7 +113,17 @@ for (const theme of ['Light', 'Dark'] as const) {
     await check(page, 'bold word starts', found, browserName);
     await page.getByRole('button', { name: 'Bold word starts' }).click();
 
+    // The note about flashing. This browser has answered it already
+    // (playwright.config.ts), so the answer is forgotten for this one look.
+    await page.evaluate(() => {
+      localStorage.removeItem('rsvp-web-reader.flash-note-seen');
+    });
     await page.getByRole('button', { name: 'Start reading' }).click();
+    await check(page, 'the note about flashing', found, browserName);
+    await page
+      .getByRole('dialog', { name: 'Before you start' })
+      .getByRole('button', { name: 'Start reading' })
+      .click();
     await page.getByRole('button', { name: 'Pause' }).click();
     await check(page, 'reading, paused', found, browserName);
     await page.getByRole('button', { name: 'Bookmarks' }).click();
