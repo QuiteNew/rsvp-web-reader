@@ -135,6 +135,11 @@ for (const theme of ['Light', 'Dark'] as const) {
       await page.getByRole('tab', { name: tab }).click();
       await check(page, `Settings, ${tab}`, found, browserName);
     }
+    // From the Data tab, with one licence opened, so its text is looked at too.
+    await page.getByRole('button', { name: 'Licences' }).click();
+    await page.getByText('MIT License', { exact: true }).click();
+    await check(page, 'Licences', found, browserName);
+    await page.keyboard.press('Escape');
     await page.getByRole('tab', { name: 'Defaults' }).click();
     await page.getByRole('button', { name: 'Configure chunking…' }).click();
     await check(page, 'Chunking', found, browserName);

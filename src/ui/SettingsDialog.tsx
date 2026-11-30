@@ -28,6 +28,7 @@ import type { SavedLibraryStore } from '../store/libraryStore';
 import type { SavedSettingsStore } from '../store/settingsStore';
 import { DataSettings } from './DataSettings';
 import { Dialog } from './Dialog';
+import { LicencesDialog } from './LicencesDialog';
 import { ProfilesTab } from './ProfilesTab';
 import appStyles from './App.module.css';
 import styles from './Dialog.module.css';
@@ -81,6 +82,8 @@ export function SettingsDialog({
   // The profile selected on the Profiles tab. Kept here and not in the tab,
   // so it is still selected after a visit to another tab.
   const [profileChosen, setProfileChosen] = useState<string | null>(null);
+  // The Licences window, opened from the Data tab over Settings.
+  const [licencesOpen, setLicencesOpen] = useState(false);
   const boxes = useRef(new Map<FormProblem['field'], HTMLInputElement>());
 
   // After a failed Apply, the box with the problem gets the cursor, with
@@ -502,8 +505,24 @@ export function SettingsDialog({
             onImported={onImported}
           />
           <p className={quiet}>
-            {APP_NAME}, version {APP_VERSION}. <a href={REPO_URL}>Source on GitHub</a>
+            {APP_NAME}, version {APP_VERSION}. <a href={REPO_URL}>Source on GitHub</a>.{' '}
+            <button
+              type="button"
+              className={styles.textButton}
+              onClick={() => {
+                setLicencesOpen(true);
+              }}
+            >
+              Licences
+            </button>
           </p>
+          {licencesOpen && (
+            <LicencesDialog
+              onClose={() => {
+                setLicencesOpen(false);
+              }}
+            />
+          )}
         </div>
       )}
 

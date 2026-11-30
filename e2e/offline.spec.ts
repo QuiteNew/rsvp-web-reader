@@ -92,6 +92,19 @@ test('with the network cut, the OpenDyslexic font still loads', async ({ page, c
   await expect.poll(() => page.evaluate<string>(faces)).toBe('400 loaded, 700 loaded');
 });
 
+test('with the network cut, the Licences window shows every licence', async ({ page, context }) => {
+  await openOffline(page, context);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('tab', { name: 'Data' }).click();
+  await page.getByRole('button', { name: 'Licences' }).click();
+  const window = page.getByRole('dialog', { name: 'Licences' });
+  // The app's and the fonts' come from the app's code, the libraries' from
+  // the file the build writes. Both from the copy.
+  await expect(window.getByText('OpenDyslexic: SIL Open Font License 1.1')).toBeVisible();
+  await expect(window.getByText(/^pdfjs-dist /)).toBeVisible();
+  await expect(window.getByText('These could not be loaded.')).toHaveCount(0);
+});
+
 test('a new version waits for every tab of the site to close', async ({ request }) => {
   // The worker that vite-plugin-pwa writes takes over at once only if it is
   // told to: skipWaiting() when it installs, and clientsClaim() when it

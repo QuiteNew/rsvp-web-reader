@@ -12,7 +12,7 @@ day and ends with `v1.6.0`.
 | 3. Offline: the service worker      | Done, for the owner to confirm |
 | 4. Accessibility                    | Done, for the owner to confirm |
 | 5. The seizure and flashing note    | Done, for the owner to confirm |
-| 6. Licences in the built site       | Not started                    |
+| 6. Licences in the built site       | Done, for the owner to confirm |
 | 7. The help page                    | Not started                    |
 | 8. Housekeeping                     | Not started                    |
 | 9. Browser checks, and a real phone | Not started                    |
@@ -632,6 +632,94 @@ the component tests, jsdom, has no `showModal()`, checked by running it.
   Google Chrome. Not run: Firefox, WebKit.
 - Left for step 7: the same words on the help page.
 
+## Step 6: licences in the built site
+
+### What was found first (2026-11-30)
+
+- The built site had one licence file, `third-party-licenses.md`, written
+  by Vite (`build.license`). It listed pdf.js, React, react-dom and
+  scheduler, the libraries in the page's own code.
+- Missing from the built site: the app's MIT licence; the three OFL texts,
+  which sat next to the fonts in the repository only; and Workbox, Google's
+  MIT-licensed code that the service worker of step 3 is built from. Vite
+  does not list it, since vite-plugin-pwa builds the worker next to the
+  site, outside the page's code. Its file in the built site
+  (`workbox-*.js`) has no notice of its own.
+- Whether every browser shows a `.md` file from GitHub Pages, or downloads
+  it, was not known. The live site could not be fetched from here to check.
+- The desktop's `THIRD_PARTY_NOTICES.md` and `licenses/` at `33269d5`, read
+  with the owner's leave, in the scratch clone, nothing changed. They list
+  Python and its packages, CustomTkinter's Roboto, and the same three fonts
+  under the OFL. Nothing the web app took from the desktop needs more: the
+  icon is drawn by the desktop's own script, and the chimes are
+  synthesised by code (`core/chime.py`, ported as `src/core/chime.ts`),
+  with no recorded sounds.
+
+### The owner's choices (2026-11-30)
+
+- A Licences window, opened from the Data tab in Settings, and not links to
+  plain files.
+- Read the desktop's notices first (above).
+
+### What was built
+
+- `LicencesDialog.tsx`: an introduction, then three parts, each licence
+  closed until opened: the app (MIT), the fonts (Fredoka, Quicksand,
+  OpenDyslexic, each OFL 1.1), and code by others (pdf.js, React,
+  react-dom, scheduler, then Workbox). Opened from **Licences** on the Data
+  tab, next to the version and the link to the source, over Settings:
+  Escape closes it and Settings stays.
+- The texts load when the window opens, and are not in the page's own code.
+  The app's and the fonts' come from `licenceTexts.ts`, a module loaded
+  then (15.8 kB, 2.7 kB gzipped). The libraries' come from
+  `third-party-licenses.json`.
+- Vite now writes that file as JSON, `third-party-licenses.json` instead of
+  `.md`. JSON is the other form Vite offers, and gives the window each
+  library's name, version, licence and text without reading Markdown. It
+  is still an ordinary file next to the site, as pdf.js's Apache licence
+  asks.
+- Workbox's version and text are read from `workbox-core` when the site is
+  built (`vite.config.ts`, `define`). Importing them in the page's code
+  would make Vite list `workbox-core` itself, and it would show twice
+  (tried). `workbox-core` comes with `vite-plugin-pwa` through
+  `workbox-build`, which pins every Workbox package to one exact version,
+  7.4.1 today, and all of them carry the same licence text.
+- The service worker keeps a copy of the JSON file too (`json` in
+  `globPatterns`, in place of `md`), so the window works offline.
+- Not listed, as too small to count as a copy of anyone's work: the
+  one-line `registerSW.js` that `vite-plugin-pwa` writes, and the few lines
+  of Vite's own loading code in the page.
+
+### How it was checked
+
+- Component tests: reading the build's list (names, versions, missing
+  parts, anything that is not a list); the window showing every licence in
+  order, each text equal to its file (the app's `LICENSE`, the three OFL
+  files, Workbox's from `node_modules`), each closed at first; the
+  libraries not loading (it says so, and the rest still shows); and, in
+  `App.test.tsx`, Licences on the Data tab opening over Settings.
+- Browser tests: the build's file lists exactly pdf.js, React, react-dom
+  and scheduler, each with a full text; the window asks for the file under
+  the base path, shows every title in order, and opens pdf.js's and the
+  app's texts; with the network cut, the window shows the fonts and the
+  libraries from the copy; and axe looks at the window with a licence
+  open, in Light and Dark.
+- Taken out on purpose: without `json` in `globPatterns`, the offline test
+  failed; without Workbox in the window, two component tests and the
+  browser test failed.
+- Looked at in screenshots, Light and Dark, closed and with a licence open.
+- Run here: `npm run check` and all browser tests in Google Chrome. Not
+  run: Firefox, WebKit.
+- The owner's run of all three browsers: everything passed but one check
+  in Firefox, which expected the licences file to come back with a 200 and
+  got a 304. Not a fault: the trace shows Vite's preview server sending
+  `Cache-Control: no-cache` with an ETag, and the service worker had
+  already fetched the file on that first visit, so Firefox asked whether
+  it had changed. The page still gets the file, and the Firefox offline
+  test, which opens the same window, passed. The test now checks that the
+  file is asked for under the base path, not the status. Taken out on
+  purpose, with a wrong address, it failed.
+
 ## Carried over from earlier phases
 
 Each one is listed where it was left, so nothing is lost:
@@ -640,8 +728,9 @@ Each one is listed where it was left, so nothing is lost:
   first release"). Done in step 3, see above.
 - The OpenDyslexic files cached for offline use, and the OFL licence texts
   in the built site (phase-6-progress.md, the font). The caching is done in
-  step 3; the licence texts are step 6.
+  step 3, the licence texts in step 6.
 - A link to `third-party-licenses.md` from Settings (phase 5, question 5).
+  Done in step 6, as the Licences window.
 - An icon: the browser asks for `/favicon.ico` and gets a 404 (STATUS.md,
   phase 2). Done in step 2, see above.
 - Dialogs keep the keyboard focus inside them and give it back when they
@@ -651,7 +740,7 @@ Each one is listed where it was left, so nothing is lost:
   flashing word is kept out of announcements (phase-2-rest.md). Settled in
   step 4: the text box is the plain text view, and a note says so.
 - The note for people with a seizure or photosensitivity condition
-  (STATUS.md, "The first release").
+  (STATUS.md, "The first release"). Done in step 5.
 - A change made in the same instant as a reload can be lost, because the
   browser's database finishes writing a moment later
   (phase-4-progress.md). Suggested hardening: do not queue behind an older

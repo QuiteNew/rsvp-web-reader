@@ -150,6 +150,21 @@ describe('the empty page', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
   });
+
+  test('Licences, next to the version, opens over Settings, and Escape closes only it', () => {
+    // The window asks the site for the libraries' licences. Not answered
+    // here: LicencesDialog.test.tsx is about what it shows.
+    vi.stubGlobal('fetch', () => new Promise(() => undefined));
+    renderPage();
+    openSettings('Data');
+    const settingsWindow = screen.getByRole('dialog', { name: 'Settings' });
+    fireEvent.click(within(settingsWindow).getByRole('button', { name: 'Licences' }));
+    expect(screen.getByRole('dialog', { name: 'Licences' })).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Licences' })).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
 });
 
 describe('transcripts', () => {

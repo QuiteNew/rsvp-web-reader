@@ -377,6 +377,8 @@ rsvp-web-reader/
 │   │   ├── ChunkingDialog.tsx   # The chunking window
 │   │   ├── BookmarksDialog.tsx  # The bookmarks list
 │   │   ├── FlashNoteDialog.tsx  # The note about flashing, shown before reading starts the first time
+│   │   ├── LicencesDialog.tsx   # The Licences window, from the Data tab in Settings
+│   │   ├── licenceTexts.ts      # The app's, the fonts' and Workbox's license texts, loaded by that window
 │   │   ├── DataSettings.tsx     # Export and import
 │   │   ├── fileImport.ts        # Adding a transcript from a file: the picker, the heads-up
 │   │   └── fonts/               # Bundled Fredoka, Quicksand and OpenDyslexic font files, with their licenses
@@ -431,7 +433,9 @@ Settings are organized into four tabs, and changes take effect when you press **
   Settings
 - **Data** - export everything (transcripts, Spaces and settings) to a file, or
   import one, choosing whether to replace what's here or add to it. The version,
-  the license and a link to the source are at the bottom
+  a link to the source and **Licences** are at the bottom. Licences opens a
+  window with the license of the app, of each font and of each library built
+  into it, in full
 
 ## Roadmap
 
@@ -452,9 +456,12 @@ The bundled Fredoka, Quicksand and OpenDyslexic fonts are each released under
 the SIL Open Font License, not the MIT license. A copy of each font's license
 sits next to the font files in [src/ui/fonts](src/ui/fonts), and the fonts are
 credited under Acknowledgments. pdf.js is released by Mozilla under the Apache
-License 2.0. The build writes the licenses of every library built into the
-site to `third-party-licenses.md`, next to the site's own files. The MIT
-license covers the project's own code.
+License 2.0, React by Meta under the MIT License, and the service worker that
+keeps the site working offline is built from Google's Workbox, also under the
+MIT License. The build writes the licenses of the libraries built into the
+site's code to `third-party-licenses.json`, next to the site's own files. In
+the app, **Licences** on the **Data** tab in Settings shows all of these in
+full, offline too. The MIT license covers the project's own code.
 
 The bold word starts look is similar to the one sold as Bionic Reading, a
 trademark of BRCG Casutt GmbH. This project is not affiliated with or endorsed by

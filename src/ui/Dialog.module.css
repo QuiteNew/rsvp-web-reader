@@ -198,6 +198,37 @@
   opacity: 0.8;
 }
 
+/* A button that reads as a link in a line of text: Licences on the Data
+   tab, next to the link to the source. */
+.textButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* One licence in the Licences window: its title, and the text below it
+   once opened. */
+.licence {
+  margin: 0 0 0.5rem;
+}
+
+.licence summary {
+  cursor: pointer;
+}
+
+/* The text as it was written, line breaks and indents kept, but long lines
+   wrapped, so the window never scrolls sideways. */
+.licenceText {
+  margin: 0.5rem 0 1rem;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* The rows of a group, evenly apart. */
 .stack {
   display: grid;
