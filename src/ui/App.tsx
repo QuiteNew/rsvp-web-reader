@@ -23,7 +23,7 @@ import { flashBackground, speakerTagColor, speakerTagName } from '../core/speake
 import { themeGuideMarkColor, themeReadingColors } from '../core/theme';
 import { CHUNK_SIZE_RANGE, FONT_SIZE_RANGE, WPM_RANGE } from '../core/settings';
 import { formatDuration } from '../core/timing';
-import { WPM_KEY_STEP } from '../core/wpmStep';
+import { WPM_KEY_STEP, stepWpm } from '../core/wpmStep';
 import { browserClock } from '../engine/browserClock';
 import type { ReaderEvents } from '../engine/contract';
 import type { ChunkingChoice, StorageHealth } from '../store/contract';
@@ -531,6 +531,14 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
     engine.setWpm(wpm);
   }
 
+  // Up and Down: one step faster or slower, the same as moving the speed
+  // slider by one notch. Nothing at either end of the range.
+  function stepSpeed(direction: number) {
+    if (selected === null) return;
+    const wpm = stepWpm(selected.wpm, direction);
+    if (wpm !== selected.wpm) changeWpm(selected, wpm);
+  }
+
   // A change to the open transcript's chunking: saved, and the words on
   // screen are grouped again at once. The reader keeps its word and snaps to
   // the start of the group that holds it.
@@ -604,6 +612,8 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
     if (action === 'togglePause') togglePause();
     else if (action === 'skipBack') skip(-skipWords);
     else if (action === 'skipForward') skip(skipWords);
+    else if (action === 'speedUp') stepSpeed(1);
+    else if (action === 'speedDown') stepSpeed(-1);
     else if (action === 'restart') restart();
     else if (action === 'stop') stopReading();
     else if (action === 'centerPan') setPan(0);

@@ -1953,8 +1953,8 @@ describe('chunking', () => {
 });
 
 describe('keyboard shortcuts', () => {
-  function startReading() {
-    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ skip_word_count: 3 }));
+  function startReading(saved: object = {}) {
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ skip_word_count: 3, ...saved }));
     const page = renderPage();
     addTranscript('Notes');
     paste('a b c d e f g h');
@@ -1985,6 +1985,39 @@ describe('keyboard shortcuts', () => {
     expect(word()).toBe('g');
     key('ArrowLeft');
     expect(word()).toBe('d');
+  });
+
+  test('Up and Down change the speed by 10 WPM, as the slider does, and it is saved', () => {
+    const { store } = startReading({ default_wpm: 300 });
+    key(' ');
+    const speed = screen.getByRole('slider', { name: 'Speed' });
+    key('ArrowUp');
+    expect(speed).toHaveValue('310');
+    expect(store.getSnapshot().transcripts[0]?.wpm).toBe(310);
+    key('ArrowDown');
+    key('ArrowDown', document.body, { repeat: true });
+    expect(speed).toHaveValue('290');
+    expect(store.getSnapshot().transcripts[0]?.wpm).toBe(290);
+    // The speed only: the place in the text stays.
+    expect(word()).toBe('a');
+  });
+
+  test('at the top of the range Up leaves the speed as it is', () => {
+    const { store } = startReading({ default_wpm: 1000 });
+    expect(key('ArrowUp')).toBe(false);
+    expect(store.getSnapshot().transcripts[0]?.wpm).toBe(1000);
+  });
+
+  test('at the bottom of the range Down leaves the speed as it is', () => {
+    const { store } = startReading({ default_wpm: 100 });
+    key('ArrowDown');
+    expect(store.getSnapshot().transcripts[0]?.wpm).toBe(100);
+  });
+
+  test("Up and Down on the speed slider are the slider's", () => {
+    const { store } = startReading({ default_wpm: 300 });
+    expect(key('ArrowUp', screen.getByRole('slider', { name: 'Speed' }))).toBe(true);
+    expect(store.getSnapshot().transcripts[0]?.wpm).toBe(300);
   });
 
   test('R starts again and B bookmarks the word, then takes it off', () => {

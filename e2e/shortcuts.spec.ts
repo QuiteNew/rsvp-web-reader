@@ -19,7 +19,9 @@ async function startReading(page: Page): Promise<void> {
   await expect(page.getByTestId('word')).toBeVisible();
 }
 
-test('read with the keyboard only: pause, skip, bookmark, restart, stop', async ({ page }) => {
+test('read with the keyboard only: pause, skip, speed, bookmark, restart, stop', async ({
+  page,
+}) => {
   await startReading(page);
   await page.keyboard.press('Space');
   await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
@@ -41,6 +43,14 @@ test('read with the keyboard only: pause, skip, bookmark, restart, stop', async 
   await expect(page.getByTestId('word')).toHaveText('w10');
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByTestId('word')).toHaveText('w0');
+  // Up and Down: 10 WPM faster or slower, and the speed slider follows.
+  const speed = page.getByRole('slider', { name: 'Speed' });
+  await expect(speed).toHaveValue('300');
+  await page.keyboard.press('ArrowUp');
+  await expect(speed).toHaveValue('310');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(speed).toHaveValue('290');
   await page.keyboard.press('Escape');
   await expect(page.getByLabel('Transcript text')).toBeVisible();
 });
@@ -53,6 +63,18 @@ test('Space on a focused button presses the button and nothing more', async ({ p
   await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
   await page.waitForTimeout(300);
   await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+});
+
+test("Up and Down on the position slider are the slider's, not the speed's", async ({ page }) => {
+  await startReading(page);
+  await page.keyboard.press('Space');
+  const position = page.getByRole('slider', { name: 'Position' });
+  await position.focus();
+  await page.keyboard.press('Home');
+  await expect(page.getByTestId('word')).toHaveText('w0');
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByTestId('word')).toHaveText('w1');
+  await expect(page.getByRole('slider', { name: 'Speed' })).toHaveValue('300');
 });
 
 test('typing in the text box is left alone', async ({ page }) => {

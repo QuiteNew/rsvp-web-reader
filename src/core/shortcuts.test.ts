@@ -10,6 +10,8 @@ describe('shortcutFor', () => {
     expect(shortcutFor(press(' '), 'other')).toBe('togglePause');
     expect(shortcutFor(press('ArrowLeft'), 'other')).toBe('skipBack');
     expect(shortcutFor(press('ArrowRight'), 'other')).toBe('skipForward');
+    expect(shortcutFor(press('ArrowUp'), 'other')).toBe('speedUp');
+    expect(shortcutFor(press('ArrowDown'), 'other')).toBe('speedDown');
     expect(shortcutFor(press('r'), 'other')).toBe('restart');
     expect(shortcutFor(press('R'), 'other')).toBe('restart');
     expect(shortcutFor(press('Escape'), 'other')).toBe('stop');
@@ -33,7 +35,7 @@ describe('shortcutFor', () => {
   });
 
   test('while typing nothing fires', () => {
-    for (const key of [' ', 'ArrowLeft', 'r', 'b', 'Escape']) {
+    for (const key of [' ', 'ArrowLeft', 'ArrowUp', 'r', 'b', 'Escape']) {
       expect(shortcutFor(press(key), 'text')).toBeNull();
     }
   });
@@ -46,8 +48,13 @@ describe('shortcutFor', () => {
 
   test('the arrows are left to a slider, a radio button and a dropdown', () => {
     const kinds: FocusKind[] = ['slider', 'toggle', 'choice'];
-    for (const kind of kinds) expect(shortcutFor(press('ArrowRight'), kind)).toBeNull();
+    for (const kind of kinds) {
+      for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown']) {
+        expect(shortcutFor(press(key), kind)).toBeNull();
+      }
+    }
     expect(shortcutFor(press('ArrowRight'), 'button')).toBe('skipForward');
+    expect(shortcutFor(press('ArrowUp'), 'button')).toBe('speedUp');
   });
 
   test('letters and Escape work from a button or a slider', () => {
@@ -58,6 +65,7 @@ describe('shortcutFor', () => {
 
   test('a held key repeats for the arrows only', () => {
     expect(shortcutFor(press('ArrowRight', { repeat: true }), 'other')).toBe('skipForward');
+    expect(shortcutFor(press('ArrowDown', { repeat: true }), 'other')).toBe('speedDown');
     expect(shortcutFor(press(' ', { repeat: true }), 'other')).toBeNull();
     expect(shortcutFor(press('r', { repeat: true }), 'other')).toBeNull();
     expect(shortcutFor(press('b', { repeat: true }), 'other')).toBeNull();

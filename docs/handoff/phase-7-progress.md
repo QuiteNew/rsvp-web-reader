@@ -13,7 +13,7 @@ day and ends with `v1.6.0`.
 | 4. Accessibility                    | Done, for the owner to confirm |
 | 5. The seizure and flashing note    | Done, for the owner to confirm |
 | 6. Licences in the built site       | Done, for the owner to confirm |
-| 7. The help page                    | Not started                    |
+| 7. The help page                    | Started                        |
 | 8. Housekeeping                     | Not started                    |
 | 9. Browser checks, and a real phone | Not started                    |
 | 10. Release `v1.6.0`                | Not started                    |
@@ -719,6 +719,56 @@ the component tests, jsdom, has no `showModal()`, checked by running it.
   test, which opens the same window, passed. The test now checks that the
   file is asked for under the base path, not the status. Taken out on
   purpose, with a wrong address, it failed.
+
+## Step 7: the help page
+
+### The owner's choices (2026-11-30)
+
+- Its own page, `help.html` next to the app, in the site's fonts and
+  colours, with a contents list. It opens in its own tab, can be searched,
+  linked to and printed, and works offline.
+- The full guide: everything in the desktop's `docs/usage.md` and
+  `docs/faq.md` (at `eccfc89`) that applies to the web, merged by topic,
+  with a privacy part and the note about flashing. In two or three commits.
+- A Help button in the header, next to Settings, opening the page in a new
+  tab.
+
+### What was read first (2026-11-30)
+
+- At `eccfc89`: `docs/usage.md` (about 7,900 words), `docs/faq.md` (about
+  4,500) and the short Usage in the README. At `33269d5`: `docs/privacy.md`.
+  The desktop has no help inside the app. Much of it is about Python,
+  Tkinter, fonts that change at the next start, the detached window, focus
+  mode, the storage folder and Windows-only sound, which the web does not
+  have.
+- The desktop's FAQ does not claim that OpenDyslexic, letter spacing or
+  bold word starts help anyone, and gives the studies instead. The help
+  page keeps that.
+
+### Up and Down change the speed (2026-11-30)
+
+- Found while checking the help page's facts: the README has said since
+  `v1.0.0` (commit `aebce68`) that Up and Down change the speed by 10 WPM,
+  as on the desktop, but the web app never had those keys.
+  `src/core/wpmStep.ts` was ported and tested in phase 3 and nothing used
+  it. The owner chose to add the keys.
+- `core/shortcuts.ts` has `speedUp` and `speedDown` for ArrowUp and
+  ArrowDown, under the same rule as the other arrows: left to a focused
+  slider, radio button or dropdown, and repeating while held. `App.tsx`
+  steps the open transcript's speed with `stepWpm`, the way the slider
+  does, and saves it. At either end of the range nothing changes.
+- One difference from the desktop, as with every reading key here: they
+  work while reading, not while the text box is shown. On the desktop they
+  also work there when the box does not have the keyboard.
+- Tests: the rule in `shortcuts.test.ts`; in `App.test.tsx` Up and Down
+  with the slider and the saved speed following, both ends of the range,
+  and the speed slider keeping its own arrows; in the browser, real key
+  presses, and Up on the focused position slider moving the position and
+  not the speed. Without the keys in `App.tsx` the component test failed,
+  and with Up and Down taken out of the arrows' rule the browser test and
+  two unit tests failed.
+- Run here: `npm run check` and all browser tests in Google Chrome. Not
+  run: Firefox, WebKit.
 
 ## Carried over from earlier phases
 

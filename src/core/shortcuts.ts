@@ -1,12 +1,22 @@
 // The reading shortcuts and when a key press is one. The keys are the
-// desktop's (its keyboard-shortcuts design note): Space, the arrows, R, Esc,
-// B, and C, which centres a flash panned with the scrollbar. The rule for when they fire is the web's version of the desktop's
+// desktop's (its keyboard-shortcuts design note, and its gui/app.py): Space,
+// the arrows, R, Esc, B, and C, which centres a flash panned with the
+// scrollbar. Up and Down make the transcript 10 WPM faster or slower, the
+// step in wpmStep.ts. The rule for when they fire is the web's version of the desktop's
 // guard, which only had to keep typing safe. A page also has to leave the
 // browser's own keys alone, and keys that already do something to the
 // control that has focus.
 
 export type ShortcutAction =
-  'togglePause' | 'skipBack' | 'skipForward' | 'restart' | 'stop' | 'toggleBookmark' | 'centerPan';
+  | 'togglePause'
+  | 'skipBack'
+  | 'skipForward'
+  | 'speedUp'
+  | 'speedDown'
+  | 'restart'
+  | 'stop'
+  | 'toggleBookmark'
+  | 'centerPan';
 
 /** A key press, as much of it as the rule needs. */
 export interface KeyPress {
@@ -36,6 +46,8 @@ const KEYS: ReadonlyMap<string, ShortcutAction> = new Map([
   [' ', 'togglePause'],
   ['ArrowLeft', 'skipBack'],
   ['ArrowRight', 'skipForward'],
+  ['ArrowUp', 'speedUp'],
+  ['ArrowDown', 'speedDown'],
   ['r', 'restart'],
   ['R', 'restart'],
   ['Escape', 'stop'],
@@ -62,7 +74,11 @@ export function shortcutFor(press: KeyPress, focus: FocusKind): ShortcutAction |
   if (focus === 'text') return null;
   const action = KEYS.get(press.key);
   if (action === undefined) return null;
-  const isArrow = action === 'skipBack' || action === 'skipForward';
+  const isArrow =
+    action === 'skipBack' ||
+    action === 'skipForward' ||
+    action === 'speedUp' ||
+    action === 'speedDown';
   if (press.repeat && !isArrow) return null;
   if (
     action === 'togglePause' &&
