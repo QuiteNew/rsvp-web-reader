@@ -241,7 +241,8 @@ in Settings on the **Data** tab.
 
 ### Running it yourself
 
-You need [Node.js](https://nodejs.org/) 24 and npm.
+You need [Node.js](https://nodejs.org/) 24.15 or newer (22.22.2 or newer also works) and npm.
+On an older Node, `npm ci` stops with a message that says so.
 
 ```bash
 npm ci            # install the exact versions from package-lock.json
