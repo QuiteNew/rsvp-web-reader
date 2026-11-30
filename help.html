@@ -54,6 +54,10 @@
         <ol>
           <li><a href="#getting-started">Getting started</a></li>
           <li><a href="#flashing">Flashing and seizures</a></li>
+          <li><a href="#how-it-works">How the reading works</a></li>
+          <li><a href="#spaces">Spaces</a></li>
+          <li><a href="#transcripts">Transcripts</a></li>
+          <li><a href="#bold-starts">Bold word starts and copying with bold</a></li>
           <li><a href="#keyboard">Keyboard shortcuts</a></li>
           <li><a href="#your-data">Your data</a></li>
           <li><a href="#offline">Offline and installing</a></li>
@@ -131,6 +135,287 @@
         <p>
           The speaker cue flash, which warms the reading area when a new speaker starts, comes at
           most once a second, and not at all when your browser or system asks for less motion.
+        </p>
+      </section>
+
+      <section aria-labelledby="how-it-works">
+        <h2 id="how-it-works">How the reading works</h2>
+        <p>
+          RSVP, short for Rapid Serial Visual Presentation, shows text one word at a time in one
+          fixed spot, so your eyes do not travel along lines. In every word one letter is in the
+          highlight colour: the Optimal Recognition Point, about where the eye lands to take the
+          word in.
+        </p>
+        <ul>
+          <li>
+            <b>The highlighted letter</b> sits a little left of the middle of the word: the first
+            letter of a one-letter word, the second in words of up to five letters, the third up to
+            nine, the fourth up to thirteen, and the fifth after that. Its middle is on the same
+            point of the screen for every word, so your eyes can stay in one place.
+          </li>
+          <li>
+            <b>Guide marks</b> are the two short lines above and below that letter. They show only
+            while the words are moving and go when you pause, stop or reach the end. Their length,
+            thickness and colour are in Settings, on the <b>Defaults</b> tab, with a switch for
+            faint horizontal lines across them.
+          </li>
+          <li>
+            <b>The pace</b> starts from the speed in words a minute: at 300 a word gets 200 ms. A
+            word that ends a sentence stays two and a half times as long, and one that ends with a
+            comma, colon or semicolon one and a half times. With <b>Slow down for long words</b> on,
+            a word of 6 to 9 letters gets 1.2 times its time, 10 to 13 letters 1.45 times, and 14 or
+            more 1.7 times. The two never add up: a word gets the longer of its two pauses.
+          </li>
+          <li>
+            <b>Ease in at the start of reading</b>, off at first, starts at about half speed and
+            comes up to your speed over the first twenty words. <b>Restart</b> starts it over;
+            skipping and the position slider do not.
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="spaces">
+        <h2 id="spaces">Spaces</h2>
+        <p>
+          Spaces are named groups of transcripts, so that the ones that belong together stay
+          together. The list shows the transcripts of one Space at a time. There is always at least
+          one, called <b>General</b> at first. The band at the bottom of the list shows the Space
+          you are in, with <b>v</b> on its left and <b>+</b> on its right.
+        </p>
+        <ul>
+          <li>
+            <b>A new Space:</b> click <b>+</b> in that band, type a name and click <b>Create</b>.
+            You are then in the new Space. A name that is already a Space's is refused.
+          </li>
+          <li>
+            <b>Another Space:</b> click <b>v</b> and pick it from the list. The one you are in is
+            marked.
+          </li>
+          <li>
+            <b>Renaming:</b> in the same list, click the pencil beside a Space, type the new name
+            and press <kbd>Enter</kbd>. Its transcripts move with it. Clicking elsewhere leaves the
+            old name, and so does an empty name or one that is taken.
+          </li>
+          <li>
+            <b>Deleting:</b> click the <b>X</b> beside a Space. Only an empty Space can be deleted,
+            and never the last one, so move or delete its transcripts first. An empty Space goes at
+            once, with nothing to confirm.
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="transcripts">
+        <h2 id="transcripts">Transcripts</h2>
+
+        <h3>Adding one</h3>
+        <p>
+          Click <b>+</b> at the top of the list. <b>Blank transcript</b> asks for a title and makes
+          an empty transcript, ready for text to be pasted in. <b>Add from file…</b> opens your
+          device's file picker. Either way the transcript goes into the Space you are in. Two
+          transcripts may have the same title.
+        </p>
+
+        <h3>Importing from a file</h3>
+        <p>
+          These files can be read: plain text (<code>.txt</code>), subtitles (<code>.srt</code>,
+          <code>.vtt</code>), Markdown (<code>.md</code>, <code>.markdown</code>), web pages
+          (<code>.html</code>, <code>.htm</code>), Word (<code>.docx</code>) and PDF
+          (<code>.pdf</code>). The file is read in your browser and never uploaded. While it is
+          read, an <b>Importing</b> notice shows, and a large file can take a moment. Then the title
+          is asked for, filled in with the file's name.
+        </p>
+        <p>The text is cleaned up for reading on the way in:</p>
+        <ul>
+          <li>
+            <b>Timestamps go:</b> subtitle timing lines, times in brackets or parentheses, full
+            hour, minute and second times, and minute and second times alone on a line, as YouTube
+            writes them. A time inside a sentence, as in "we met at 10:30", stays.
+          </li>
+          <li>
+            <b>The layout is kept</b> for the text box: line breaks stay, runs of empty lines become
+            one, and each line is trimmed. What belongs to the format goes, such as subtitle
+            numbers, Markdown marks, and the tags and scripts of a web page. A PDF is read page by
+            page, and the usual damage of taking text out of a PDF, such as split ligatures, is
+            mended.
+          </li>
+        </ul>
+        <p>
+          A PDF that is locked only against printing or copying is read as usual. One that needs a
+          password to open cannot be imported, and neither can a scan, which is pictures of text
+          with no text in it. An older Word file (<code>.doc</code>) cannot be read either; save it
+          as <code>.docx</code> first. When a file cannot be read, a
+          <b>Couldn't add that file</b> message says why.
+        </p>
+        <p>
+          A file of more than about 30,000 words brings a heads-up that very large transcripts have
+          been known to crash the app, with the advice to split the file. It is a warning, and the
+          transcript can still be added. The text lands in the text box, as pasted text does, and
+          nothing starts on its own.
+        </p>
+
+        <h3>Opening, reading and editing</h3>
+        <p>
+          Click a transcript in the list to open it. One that was being read opens in the reader,
+          paused on the word where it was left. One that is new, or was stopped, opens as text.
+          <b>Start reading</b> goes on from the word where reading stopped, or from the first word
+          after the text was changed or read to the end.
+        </p>
+        <p>
+          To change the text of a transcript you are reading, click <b>Stop reading</b> or press
+          <kbd>Esc</kbd>. That brings the text box back, with the text in it. Everything you type is
+          saved as you go.
+        </p>
+
+        <h3>Normalize</h3>
+        <p>
+          The first button under the text box tidies the layout of the text: it takes out list marks
+          and page numbers, takes out any timestamps that were left, joins lines broken in the
+          middle of a sentence, and mends damage from PDFs. Click it again to put the text back as
+          it was, as long as you have not changed the text in between. When there is nothing to tidy
+          it says <b>Nothing to change</b>. It changes only how the text is laid out, never which
+          words are read.
+        </p>
+        <p>
+          With <b>Split long paragraphs when normalizing</b> on in Settings, it also breaks a long
+          wall of text into paragraphs at the ends of sentences.
+        </p>
+
+        <h3>Finding and deleting</h3>
+        <p>
+          The <b>Search...</b> box above the list shows the transcripts of the Space whose titles
+          contain what you type, in capitals or not. It looks at titles only, not at the text. To
+          delete a transcript, click the <b>X</b> beside it and confirm. It cannot be undone.
+        </p>
+
+        <h3>Picking up where you left off</h3>
+        <p>
+          When you open the site again, the transcript you last had open opens again, in its Space.
+          One that was being read comes back paused on the same word, so nothing starts on its own,
+          and one that was text comes back as text. If it has been deleted since, nothing opens. To
+          start with nothing open, turn off
+          <b>Reopen the last transcript at launch</b> in Settings, on the <b>Defaults</b> tab.
+        </p>
+      </section>
+
+      <section aria-labelledby="bold-starts">
+        <h2 id="bold-starts">Bold word starts and copying with bold</h2>
+        <p>
+          The second button under the text box makes the start of every word bold, so each word
+          begins with a stronger edge. Click it again to turn it off. It is off at first, and it is
+          remembered in this browser. It is a look for the text box only: the reader and the
+          surrounding words never show it, and it is not part of a reading profile. It works with
+          the OpenDyslexic font too.
+        </p>
+        <p>
+          The words themselves never change. While the look is on, the text box can be read,
+          selected and copied, but not typed in, so turn it off to type or paste.
+        </p>
+
+        <h3>Where the bold goes</h3>
+        <p>
+          A word is a run of letters of the Latin, Cyrillic or Greek alphabet. How much of it is
+          bold depends on its length:
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Letters in the word</th>
+              <th scope="col">Letters in bold</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1 or 2</td>
+              <td>1</td>
+            </tr>
+            <tr>
+              <td>3 or 4</td>
+              <td>2</td>
+            </tr>
+            <tr>
+              <td>5 or 6</td>
+              <td>3</td>
+            </tr>
+            <tr>
+              <td>7 to 10</td>
+              <td>4</td>
+            </tr>
+            <tr>
+              <td>11 to 14</td>
+              <td>5</td>
+            </tr>
+            <tr>
+              <td>15 or more</td>
+              <td>6</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          In a word of seven letters or more the cut can move by up to two letters, to fall between
+          a vowel and a consonant. "hello world" shows as <b>hel</b>lo <b>wor</b>ld.
+        </p>
+        <ul>
+          <li>
+            A hyphen, dash, slash, digit or other punctuation ends a word, so each part of
+            "well-known" gets its own bold: <b>we</b>ll-<b>kno</b>wn. An apostrophe between letters
+            stays inside the word, as in "don't".
+          </li>
+          <li>
+            A word with a digit against it (3rd, H2O, mp3) stays plain, and so do web addresses,
+            email addresses and letters of other scripts.
+          </li>
+          <li>A word in capitals, or in CamelCase, counts as one word.</li>
+        </ul>
+
+        <h3>Copying with bold</h3>
+        <p>
+          With the look on, select text in the text box and press <kbd>Ctrl</kbd>+<kbd>C</kbd>
+          (<kbd>Cmd</kbd>+<kbd>C</kbd> on a Mac). Paste it into Word or an email and the bold comes
+          along. <kbd>Ctrl</kbd>+<kbd>A</kbd> selects all of the text. A program that takes only
+          plain text, such as Notepad, gets the same words without the bold, since plain text has no
+          way to hold it. With the look off, a copy is an ordinary one.
+        </p>
+
+        <h3 id="does-bold-help">Does it help?</h3>
+        <p>
+          The app does not claim that it does. It is a look you can try, off unless you turn it on.
+          The studies so far found no gain in reading speed or understanding, and none of them
+          tested reading one word at a time. Three that used eye trackers, as the desktop app's FAQ
+          lists them:
+        </p>
+        <ul>
+          <li>
+            Beelders, <i>Journal of Eye Movement Research</i>, 2025 (<a
+              href="https://doi.org/10.3390/jemr18050049"
+              >doi:10.3390/jemr18050049</a
+            >): 53 adults read at 131.1 words a minute in plain text and at 130.8 with bold word
+            starts, and their eyes did not move toward the word starts.
+          </li>
+          <li>
+            Možina and others, <i>Sage Open</i>, 2025 (<a
+              href="https://doi.org/10.1177/21582440251376158"
+              >doi:10.1177/21582440251376158</a
+            >): 114 adults. On screen the bold text took slightly longer to read (37.6 against 36.6
+            seconds a text), and understanding did not differ overall.
+          </li>
+          <li>
+            Parker and others, <i>Royal Society Open Science</i>, 2026, a registered report with 90
+            skilled readers reading single sentences: the bold drew the first look toward the start
+            of long words, but reading time and understanding did not change, and the readers rated
+            plain text as easier to read.
+          </li>
+        </ul>
+        <p>
+          None of them tested readers with dyslexia or ADHD, so what it does for them is not known.
+          Try it by eye, and keep it only if it feels comfortable.
+        </p>
+
+        <h3 id="bionic-reading">Is this the same as Bionic Reading?</h3>
+        <p>
+          It is a similar look, but this app is not made by, connected with or endorsed by the
+          people behind Bionic Reading, a trademark of BRCG Casutt GmbH. The app has its own rules
+          for where the bold goes and does not use that company's software or name, which is why it
+          is called bold word starts. This is not legal advice.
         </p>
       </section>
 

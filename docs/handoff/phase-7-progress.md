@@ -819,6 +819,39 @@ the component tests, jsdom, has no `showModal()`, checked by running it.
   flashes, letter spacing and the font, speaker cues, Settings and
   profiles.
 
+### How the reading works, Spaces, transcripts, bold word starts (2026-11-30)
+
+- Four sections after the note: How the reading works, Spaces,
+  Transcripts (adding, importing, opening and editing, Normalize, finding
+  and deleting, picking up where you left off), and Bold word starts and
+  copying with bold, with the desktop FAQ's answers to "Does it help?" and
+  "Is this the same as Bionic Reading?".
+- Checked against the web app's code, and written as the web does it where
+  it differs from the desktop's Usage:
+  - The title is the only question when a transcript is added; it goes
+    into the Space you are in. The desktop also asks for the Space.
+  - Renaming a Space: Enter keeps the new name, clicking elsewhere keeps
+    the old one. On the desktop clicking away keeps the new one.
+  - An empty Space is deleted with nothing to confirm. The desktop asks.
+  - Bold word starts: the text box is read only while the look is on, and
+    there is no limit on long lines (the desktop's limit is about its text
+    box and was not ported). A copy goes with bold from the keyboard,
+    there is no right-click menu.
+  - Start reading goes on from the word where reading stopped, or from the
+    first word after the text was changed or read to the end.
+- Left out, because the web app does not have them: reading a selection,
+  the detached window, renaming a transcript, moving one to another Space,
+  the sort button and the reading stats. A section saying what the web
+  version does not have comes with the last help commit.
+- The pacing numbers (2.5 and 1.5, 1.2, 1.45 and 1.7, half speed over 20
+  words) and the bold table were checked against `core/timing.ts` and
+  `core/boldStarts.ts`, which are tested against the desktop's fixtures.
+  The three studies under "Does it help?" are the desktop FAQ's, at
+  `eccfc89`, and were not looked up again here.
+- Looked at in screenshots, at 1280 wide.
+- Run here: `npm run check` and all browser tests in Google Chrome. Not
+  run: Firefox, WebKit.
+
 ## Carried over from earlier phases
 
 Each one is listed where it was left, so nothing is lost:
