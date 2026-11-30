@@ -79,6 +79,12 @@ async function check(
 
 for (const theme of ['Light', 'Dark'] as const) {
   test(`axe finds nothing on any screen or window, ${theme}`, async ({ page, browserName }) => {
+    // Every screen and window gets its own look, and in Firefox each look
+    // takes 5 to 10 seconds, most of it axe opening a blank page to put its
+    // results together. In the full run with four workers this test was cut
+    // off at the usual 60 seconds there, part way through, on 2026-11-30.
+    // Five minutes leaves room, and a real hang still ends the test.
+    test.setTimeout(300_000);
     const found: string[] = [];
     await page.goto('./');
     if (theme === 'Dark') {
