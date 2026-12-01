@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
+import type { Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 
@@ -27,6 +29,70 @@ const WORKBOX_LICENCE = {
   text: readFileSync(join(WORKBOX_CORE, 'LICENSE'), 'utf8'),
 };
 
+// The Content-Security-Policy: a list of what a page may load and run, which
+// the browser enforces. A page that has one cannot be made to run a script
+// from somewhere else, even if some text is put into it by mistake.
+//
+// GitHub Pages cannot send it as an HTTP header, so it goes into each built
+// page as a <meta> tag. A <meta> policy cannot hold frame-ancestors, report-uri
+// or sandbox, and none of those matter for a site with no server and no
+// frames. It is added to the built pages only: `npm run dev` needs inline
+// scripts and a socket for hot reload, which this policy would block.
+//
+// What the site loads, which is all the policy has to allow: its own scripts,
+// styles and fonts, files fetched from itself (the service worker, the
+// licences), the pdf.js worker, the manifest and the icons. Everything else
+// is closed by default-src 'none': no other site, no eval, no plugins, no
+// frames, no forms sent anywhere. Styles set from code (the reader's colours
+// and sizes) go through the browser's style object, which a style policy does
+// not count as inline style, and e2e/csp.spec.ts goes through the app to
+// check that nothing is blocked.
+//
+// The one inline script in each page is the theme script in the head, the same
+// text in index.html and help.html. A script with no src is allowed only by
+// its hash, which is worked out here from the text in the built page, so
+// changing the script cannot leave an old hash behind. e2e/csp.spec.ts checks
+// that every inline script in the built pages has its hash in the policy.
+function contentSecurityPolicy(): Plugin {
+  return {
+    name: 'rsvp-content-security-policy',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const hashes: string[] = [];
+        for (const found of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
+          const [, attributes = '', code = ''] = found;
+          if (/\bsrc\s*=/.test(attributes)) continue;
+          const hash = createHash('sha256').update(code, 'utf8').digest('base64');
+          if (!hashes.includes(hash)) hashes.push(hash);
+        }
+        const scripts = ["'self'", ...hashes.map((hash) => `'sha256-${hash}'`)];
+        const policy = [
+          "default-src 'none'",
+          `script-src ${scripts.join(' ')}`,
+          "style-src 'self'",
+          "img-src 'self'",
+          "font-src 'self'",
+          "connect-src 'self'",
+          "worker-src 'self'",
+          "manifest-src 'self'",
+          "base-uri 'self'",
+          "form-action 'none'",
+        ].join('; ');
+        // Right after the charset line, ahead of every script. A policy only
+        // covers what comes after it.
+        const charset = '<meta charset="UTF-8" />';
+        if (!html.includes(charset)) throw new Error('No charset line to put the policy after');
+        return html.replace(
+          charset,
+          `${charset}\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`,
+        );
+      },
+    },
+  };
+}
+
 export default defineConfig({
   base: BASE_PATH,
   define: {
@@ -34,6 +100,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    contentSecurityPolicy(),
     // The service worker, so the site works with no network. It keeps a copy
     // of every file of the built site, made in the background on the first
     // visit, and answers from that copy from then on. Only in the built site:
@@ -51,7 +118,7 @@ export default defineConfig({
       registerType: 'prompt',
       // A small registerSW.js file next to index.html, loaded by a script tag
       // the plugin adds. A file and not an inline script, so the
-      // Content-Security-Policy planned for step 8 does not need its hash.
+      // Content-Security-Policy (above) does not need its hash.
       injectRegister: 'script',
       // The manifest is written by hand, public/manifest.webmanifest, and
       // index.html already links it. The plugin would write its own instead.

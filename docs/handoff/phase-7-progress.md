@@ -915,8 +915,7 @@ transcript has them at once`. With the old code it fails with
 
 ## Step 8: housekeeping
 
-Done so far, in small commits. Still to do: the Content-Security-Policy
-and the save on leaving the page.
+Done so far, in small commits. Still to do: the save on leaving the page.
 
 ### The Node versions (2026-12-01, `fc52af6`)
 
@@ -959,6 +958,75 @@ and the save on leaving the page.
   looks at them. Security updates are a setting of the repository on
   GitHub, not of this file.
 
+### The note about flashing: Do not show again (2026-12-01)
+
+- The owner asked for a Do not show again button in the middle of the note,
+  and a way in Settings to turn the note back on.
+- Asked first what Start reading should do now. The owner chose: it keeps
+  the note away for this visit only. Only Do not show again turns it off
+  for good. This changes the phase 7 choice that the note shows the first
+  time only.
+- The buttons are Not now, Do not show again, Start reading. Do not show
+  again turns the note off and goes back without reading, like Not now, so
+  flashing words never start from a button that was not Start reading.
+  This was not asked, it is the safer reading, and it is one line to change
+  (`onTurnOff` in `App.tsx`).
+- The switch is "Show the note about flashing before reading starts" on the
+  Appearance tab. It waits for Apply, like the rest of Settings. It is not
+  part of the settings, a profile or an export: it stays in
+  `FlashNoteStore`.
+- `FlashNoteStore`: the localStorage key now means "turned off". It keeps
+  its old name, `rsvp-web-reader.flash-note-seen`, so a browser that
+  answered the note before keeps it off, as that person had been told.
+  Start reading is remembered in memory only. `isOff()`, `turnOff()` and
+  `turnOn()` are new.
+- Tests: the store's own tests, five App tests, and the note's browser
+  tests, which now check that Start reading leaves nothing in
+  localStorage, that Do not show again does, and that Settings takes it
+  back.
+- The help page and the README say so.
+
+### The Content-Security-Policy (2026-12-01)
+
+- A `<meta>` tag in each built page, added by a small plugin in
+  `vite.config.ts`. GitHub Pages cannot send headers. `npm run dev` has
+  none, because hot reload needs inline script and a socket.
+- It starts closed (`default-src 'none'`) and opens only `'self'` for
+  scripts, styles, images, fonts, requests, workers and the manifest, plus
+  `base-uri 'self'` and no form target. No `unsafe-inline`, no
+  `unsafe-eval`, no other site, no `data:` or `blob:`.
+- The one inline script in each page is the theme script. Its hash is
+  worked out at build time from the text in the built page, so the two
+  pages get the same one and an edit to the script cannot leave an old hash
+  behind.
+- Looked at first, in `src`: the only fetch is the licences file, pdf.js's
+  worker is a file of the site (`?url`), exports use a Blob link for a
+  download, the chimes are Web Audio with no address, and there is no
+  `eval`, `new Function`, `innerHTML` or style attribute. Styles set from
+  code go through the style object, which a style policy does not count as
+  inline style.
+- `e2e/csp.spec.ts`: the built pages carry the policy and name every
+  inline script; a tour (read, a PDF and a Word file, every Settings tab,
+  an export, the licences, the help page) collects the browser's
+  violation reports and expects none; and an inline script, a script from
+  another site, `new Function` and a request to another site are each
+  blocked and reported.
+- Broken on purpose, to see the tests notice: no hash, `unsafe-inline`
+  and `unsafe-eval` added, and each of `font-src`, `style-src`,
+  `connect-src` and `img-src` removed. All were caught. Two were not:
+  removing `worker-src` changes nothing, because a worker falls back to
+  `script-src 'self'` (kept written out), and removing `manifest-src`,
+  because Chromium did not fetch the manifest during the test. That line
+  is what installing needs, and is not proved by a test.
+- The full Chrome run showed the chime tests failing: they add their lab
+  script to the page as inline code, which the policy refuses. They now
+  run with `bypassCSP`, since they test sound and not the policy.
+- Not run here: Firefox and WebKit, so whether `bypassCSP` works for the
+  chime tests there, and that nothing is blocked there, is for the
+  owner's three-browser run. The installed app was not tried either.
+- A `<meta>` policy cannot hold `frame-ancestors`, so another site could
+  still put this one in a frame. It cannot report violations either.
+
 ## Carried over from earlier phases
 
 Each one is listed where it was left, so nothing is lost:
@@ -986,9 +1054,8 @@ Each one is listed where it was left, so nothing is lost:
   write when the page is being left.
 - The `npm audit` findings and Dependabot's pull requests (STATUS.md,
   phase 0). Looked at in step 8, see below.
-- No Content-Security-Policy yet. If one is added, the small theme script
-  in `index.html` needs a hash or has to move (phase-4-progress.md). The
-  owner chose to add one, at step 8.
+- A Content-Security-Policy, which needed a hash for the small theme script
+  (phase-4-progress.md). Done in step 8, see below.
 - STATUS.md's Decisions table has a row "Who writes files": from 2026-11-15
   the owner lets the assistant write into the web repository. On 2026-11-29
   the owner said again to write files straight into the folder where they

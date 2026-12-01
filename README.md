@@ -280,6 +280,13 @@ The service worker that makes the site work offline is only in the built site,
 so try offline use with `npm run build` and `npm run preview`, not with
 `npm run dev`.
 
+Each built page carries a Content-Security-Policy, a `<meta>` tag that tells the
+browser to load scripts, styles, fonts and files only from the site itself, and to
+send nothing to any other site. GitHub Pages cannot send it as a header. A small
+plugin in `vite.config.ts` adds it when the site is built, with the hash of the
+theme script in the head worked out from the page, so it cannot go stale. It is
+not in `npm run dev`, which needs inline scripts. `e2e/csp.spec.ts` checks it.
+
 ## Usage
 
 1. Click **+** in the sidebar and choose **Blank transcript**, or **Add from
@@ -399,7 +406,7 @@ rsvp-web-reader/
 │       └── generate.py      # Draws the icons with the desktop app's own icon script
 ├── index.html               # The app's page
 ├── help.html                # The help page, opened from Help in the header
-├── vite.config.ts           # Also holds the base path GitHub Pages needs
+├── vite.config.ts           # Also holds the base path GitHub Pages needs, and the Content-Security-Policy
 ├── playwright.config.ts
 ├── eslint.config.js         # Holds the layer rule
 ├── WEB_PORT_BRIEF.md        # The plan and the reasons behind it

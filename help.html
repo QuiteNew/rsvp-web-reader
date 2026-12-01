@@ -950,8 +950,10 @@ Speaker 2: In a garage, believe it or not.</pre>
             >GitHub Privacy Statement</a
           >. After that the page asks for nothing from anywhere else: the fonts, pdf.js and
           everything else come from the site itself, and the speaker cue chimes are made in the
-          browser. The <b>Source on GitHub</b> link in Settings, and the links on this page, open
-          other websites only when you click them.
+          browser. Each page also carries a rule, a Content-Security-Policy, that tells the browser
+          to refuse any script, font or request from another site, so it could not ask elsewhere
+          even by mistake. The <b>Source on GitHub</b> link in Settings, and the links on this page,
+          open other websites only when you click them.
         </p>
       </section>
 

@@ -33,6 +33,12 @@ const CASES: ChimeCase[] = fixture.functions.chime_wav
     return { args: args as [number[], string?], sha256, frames };
   });
 
+// The lab script below is put into the page as inline code, which the site's
+// Content-Security-Policy (vite.config.ts) rightly refuses. These tests check
+// sound, not the policy, so they run with it off. e2e/csp.spec.ts checks the
+// policy on the real site.
+test.use({ bypassCSP: true });
+
 let bundle = '';
 
 test.beforeAll(async () => {

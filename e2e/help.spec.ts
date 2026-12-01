@@ -13,8 +13,8 @@ function themeScript(file: string): string {
 }
 
 test('the help page sets the theme with the same script as the app', () => {
-  // One text in two files. The Content-Security-Policy planned for step 8
-  // can then allow it with one hash, and the two pages never disagree.
+  // One text in two files. The Content-Security-Policy (vite.config.ts) can
+  // then allow it with one hash, and the two pages never disagree.
   expect(themeScript('help.html')).toBe(themeScript('index.html'));
 });
 
