@@ -915,7 +915,7 @@ transcript has them at once`. With the old code it fails with
 
 ## Step 8: housekeeping
 
-Done so far, in small commits. Still to do: the save on leaving the page.
+Done, in small commits. Each part is below.
 
 ### The Node versions (2026-12-01, `fc52af6`)
 
@@ -1027,6 +1027,52 @@ Done so far, in small commits. Still to do: the save on leaving the page.
 - A `<meta>` policy cannot hold `frame-ancestors`, so another site could
   still put this one in a frame. It cannot report violations either.
 
+### Saving when the page is left (2026-12-01)
+
+- The hole was written down in phase 4: a change, then a reload or a
+  closed tab within a few milliseconds, can be lost, because a write to
+  IndexedDB is not finished when the call returns.
+- Measured first, in Chrome, with a test that changes the text box twice
+  and reloads in the same turn of the page, 40 rounds: the last change
+  survived in 13, only the first change in 9, and neither in 18. A
+  trace of the database's own events showed the page's writes still
+  unfinished when it went, and the result was that they were gone. So the
+  cause is not the queue, but the write not being done in time. That the
+  browser drops them is read from this, not from its source.
+- The hardening suggested in phase 4, handing the newest write over at
+  once instead of behind the one under way, was tried. The same 40
+  rounds gave 15, 12 and 13. No help, so it was taken out again.
+- The owner chose a kept copy. `flushBeforeLeaving()` in the store does
+  what `flush()` does, and if a write is still under way after that it
+  also calls `Persistence.keepNow()`. `IndexedDbLibrary` puts the library
+  in `localStorage` under `rsvp-web-reader.library-on-leave`, in the
+  same record shape as the database's, which is written before the call
+  returns. `visibilitychange` (hidden) and `pagehide` use it. Other
+  flushes (a pause, a stop) do not.
+- On the next visit `read()` takes the kept copy if it is newer than the
+  saved record's `savedAt` or if nothing is saved, writes it into the
+  database, and deletes it. An older one is deleted without being used.
+  A saved record that cannot be read is put aside as before and the kept
+  copy is not used over it. If the page stays (hidden, then shown), the
+  copy is deleted when the writes are done, and not after a failed write.
+- Where it stops: a full or refusing `localStorage` keeps no copy and
+  nothing is said, which is as it was. Two tabs: the later `savedAt` wins,
+  as the later write already did. A page killed with no `pagehide` at all
+  (a phone's browser closed from the app list, a crash) is not covered by
+  anything.
+- Tests: five store tests (nothing kept when nothing is waiting, kept at
+  once, the newest one kept, a failed write keeps it, a store with no
+  such method), two App tests for `pagehide` and `visibilitychange`, and
+  four browser tests: the same-moment reload (8 rounds, and 15 runs of
+  it passed), a newer copy used, an older one ignored, and nothing left
+  after ordinary use. Broken on purpose, each browser test failed:
+  nothing kept, an older copy used, the copy never deleted, the copy
+  never read.
+- The help page, the README and `src/store/README.md` say so.
+- Not run here: Firefox and WebKit. `localStorage` is written before the
+  call returns in all of them, but how soon each drops an unfinished
+  database write was only seen in Chrome.
+
 ## Carried over from earlier phases
 
 Each one is listed where it was left, so nothing is lost:
@@ -1050,8 +1096,9 @@ Each one is listed where it was left, so nothing is lost:
   (STATUS.md, "The first release"). Done in step 5.
 - A change made in the same instant as a reload can be lost, because the
   browser's database finishes writing a moment later
-  (phase-4-progress.md). Suggested hardening: do not queue behind an older
-  write when the page is being left.
+  (phase-4-progress.md). Done in step 8, see below. The hardening
+  suggested there, not queueing behind an older write, did not help, and
+  a kept copy was added instead.
 - The `npm audit` findings and Dependabot's pull requests (STATUS.md,
   phase 0). Looked at in step 8, see below.
 - A Content-Security-Policy, which needed a hash for the small theme script

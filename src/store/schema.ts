@@ -31,6 +31,17 @@ export const SETTINGS_KEY = 'rsvp-web-reader.settings';
 export const FLASH_NOTE_KEY = 'rsvp-web-reader.flash-note-seen';
 
 /**
+ * The localStorage key for a copy of the library kept as the page is left,
+ * as JSON text in the same shape as the record under LIBRARY_KEY.
+ * localStorage is written at once, while a write to IndexedDB can still be
+ * under way when the page goes away, and then it is lost. The copy is used
+ * on the next visit if it is newer than the saved record, and deleted
+ * after. It is only there for the moment between leaving and the next
+ * visit, and when nothing was waiting there is none.
+ */
+export const KEPT_LIBRARY_KEY = 'rsvp-web-reader.library-on-leave';
+
+/**
  * The number in LibraryRecord.format. Raise it only when the record can no
  * longer be read by the code before the change. A new field with a default
  * does not raise it.

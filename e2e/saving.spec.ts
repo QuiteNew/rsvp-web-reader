@@ -241,3 +241,103 @@ test('with reopening switched off in Settings, a reload opens nothing', async ({
     page.getByRole('checkbox', { name: /Reopen the last transcript/ }),
   ).not.toBeChecked();
 });
+
+// ---- Leaving the page while a save is under way ----
+//
+// A write to IndexedDB is not finished when the page is closed a moment
+// later, and the browser drops it. So as the page is left, and a write is
+// still under way, the app also keeps a copy of the library in localStorage,
+// which is written at once. The next visit uses it if it is newer than what
+// is saved, and deletes it. These tests need a real browser for both.
+
+const KEPT_KEY = 'rsvp-web-reader.library-on-leave';
+
+// Changes the text box twice and reloads the page, all in one turn of the
+// page. No person is that quick, but a test has to be to catch the moment: a
+// save is begun by each change and none of them is finished when the page
+// goes. The script is text because it runs in the page, not here.
+function changeThenReload(first: string, second: string): string {
+  return `(() => {
+    const box = document.querySelector('textarea');
+    const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+    set.call(box, ${JSON.stringify(first)});
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    set.call(box, ${JSON.stringify(second)});
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    location.reload();
+  })()`;
+}
+
+// Puts a copy of the saved library, with this text in its first transcript
+// and this time as its savedAt, where the app keeps a copy for leaving.
+function keepCopy(text: string, savedAt: string): string {
+  return `new Promise((resolve, reject) => {
+    const open = indexedDB.open('rsvp-web-reader');
+    open.onsuccess = () => {
+      const get = open.result.transaction('library').objectStore('library').get('current');
+      get.onsuccess = () => {
+        open.result.close();
+        const record = get.result;
+        record.data.transcripts[0].raw_text = ${JSON.stringify(text)};
+        record.savedAt = ${JSON.stringify(savedAt)};
+        localStorage.setItem(${JSON.stringify(KEPT_KEY)}, JSON.stringify(record));
+        resolve(true);
+      };
+      get.onerror = () => reject(get.error);
+    };
+    open.onerror = () => reject(open.error);
+  })`;
+}
+
+function keptCopy(page: Page): Promise<string | null> {
+  return page.evaluate<string | null>(`localStorage.getItem(${JSON.stringify(KEPT_KEY)})`);
+}
+
+test('a change made in the same moment as a reload is not lost', async ({ page }) => {
+  await page.goto('./');
+  await addTranscript(page, 'Kept', 'start');
+  await waitUntilSaved(page, 'Kept', { raw_text: 'start' });
+  // Without the kept copy this lost the last change in most rounds, and in
+  // some the one before it as well. Several rounds, so one lucky one is no
+  // proof.
+  for (let round = 1; round <= 8; round += 1) {
+    await page.evaluate(changeThenReload(`first ${round}`, `last ${round}`));
+    await expect(page.getByLabel('Transcript text')).toHaveValue(`last ${round}`);
+    await waitUntilSaved(page, 'Kept', { raw_text: `last ${round}` });
+    // Used, so it is gone.
+    await expect.poll(() => keptCopy(page)).toBeNull();
+  }
+});
+
+test('a kept copy newer than the saved library is used, and deleted', async ({ page }) => {
+  await page.goto('./');
+  await addTranscript(page, 'Kept', 'saved text');
+  await waitUntilSaved(page, 'Kept', { raw_text: 'saved text' });
+  await page.evaluate(keepCopy('kept text', new Date(Date.now() + 60_000).toISOString()));
+  await page.reload();
+  await expect(page.getByLabel('Transcript text')).toHaveValue('kept text');
+  // It is in the database now, not only in memory.
+  await waitUntilSaved(page, 'Kept', { raw_text: 'kept text' });
+  await expect.poll(() => keptCopy(page)).toBeNull();
+});
+
+test('a kept copy older than the saved library is ignored, and deleted', async ({ page }) => {
+  await page.goto('./');
+  await addTranscript(page, 'Kept', 'saved text');
+  await waitUntilSaved(page, 'Kept', { raw_text: 'saved text' });
+  await page.evaluate(keepCopy('old kept text', '2000-01-01T00:00:00.000Z'));
+  await page.reload();
+  await expect(page.getByLabel('Transcript text')).toHaveValue('saved text');
+  await expect.poll(() => keptCopy(page)).toBeNull();
+});
+
+test('nothing is kept after ordinary use, so no second copy sits in the browser', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await addTranscript(page, 'Kept', 'some words');
+  await waitUntilSaved(page, 'Kept', { raw_text: 'some words' });
+  await page.reload();
+  await expect(page.getByLabel('Transcript text')).toHaveValue('some words');
+  expect(await keptCopy(page)).toBeNull();
+});

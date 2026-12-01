@@ -16,7 +16,7 @@ if (!root) {
 // One store for the page, made here so that React's StrictMode, which
 // mounts everything twice while developing, still reads the saved library
 // and the saved settings once.
-const store = new SavedLibraryStore(new IndexedDbLibrary());
+const store = new SavedLibraryStore(new IndexedDbLibrary(browserSettingsStorage()));
 const settings = new SavedSettingsStore(browserSettingsStorage());
 const flashNote = new FlashNoteStore(browserSettingsStorage());
 

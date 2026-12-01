@@ -982,6 +982,46 @@ describe('saving', () => {
     expect(persistence.writes.at(-1)?.transcripts[0]?.position).toBe(3);
   });
 
+  test('leaving the page keeps a copy at once, and drops it when the write is done', async () => {
+    const { store, persistence } = renderPage(SAVED);
+    await act(() => store.flush());
+    store.setPosition(1, 3);
+    await act(async () => {
+      window.dispatchEvent(new Event('pagehide'));
+      // Before any write has had a turn: the copy is already there.
+      expect(persistence.kept?.transcripts[0]?.position).toBe(3);
+      await Promise.resolve();
+    });
+    await act(() => store.flush());
+    expect(persistence.writes.at(-1)?.transcripts[0]?.position).toBe(3);
+    expect(persistence.kept).toBeNull();
+  });
+
+  test('hiding the page from view keeps a copy too, but showing it does not', async () => {
+    const { store, persistence } = renderPage(SAVED);
+    // The first position is written at once and starts the second's wait, so
+    // the next one is held back, as in the test above.
+    store.setPosition(1, 1);
+    await act(() => store.flush());
+    store.setPosition(1, 2);
+    let shown = 'visible';
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => shown });
+    try {
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      expect(persistence.kept).toBeNull();
+      shown = 'hidden';
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'));
+        expect(persistence.kept?.transcripts[0]?.position).toBe(2);
+      });
+    } finally {
+      // Back to the property jsdom has on the document's prototype.
+      Reflect.deleteProperty(document, 'visibilityState');
+    }
+  });
+
   test('a damaged save is announced once and can be dismissed', async () => {
     const store = new SavedLibraryStore(
       new MemoryPersistence<Library>({

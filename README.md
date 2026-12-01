@@ -121,6 +121,9 @@ project.
   app itself has not been tried yet
 - A save that can't be read is kept aside in the browser before anything is
   saved over it, and the page tells you
+- Closing or reloading the page in the instant after a change loses nothing:
+  the browser's database may not have finished writing, so a copy is also kept
+  in local storage at once, used on the next visit if it is newer, and deleted
 - Asks the browser to keep your data instead of clearing it when space runs low
 
 ## The RSVP Technique

@@ -24,6 +24,13 @@ import type { SavedSettings } from '../core/savedShapes';
 export interface Persistence<T> {
   read(): Promise<ReadResult<T>>;
   write(value: T): Promise<void>;
+  // Optional, for a place whose write() is not finished when the page is
+  // closed a moment later (IndexedDB). keepNow() puts a copy somewhere that
+  // is written before it returns, and read() gives that copy back on the
+  // next visit if it is newer than what write() saved. dropKept() deletes
+  // the copy once a write has finished.
+  keepNow?(value: T): void;
+  dropKept?(): void;
 }
 
 // 'ok'       the saved value, checked and cleaned.
@@ -78,9 +85,14 @@ export interface LibraryStore {
   // notice once and then calls clearDamagedNotice().
   damagedNotice(): string | null;
   clearDamagedNotice(): void;
-  // Writes anything still waiting. Call when a session ends and when the
-  // page is being hidden or closed.
+  // Writes anything still waiting. Call when a session ends.
   flush(): Promise<void>;
+  // The same, for when the page is being hidden or closed. A write that is
+  // still under way may not finish before the page goes, so the newest
+  // library is also kept where it is written at once (Persistence.keepNow),
+  // and the next visit picks it up. When no write is waiting or under way,
+  // nothing is kept.
+  flushBeforeLeaving(): Promise<void>;
 
   // Spaces are known by their name alone.
   //

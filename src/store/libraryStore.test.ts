@@ -338,3 +338,101 @@ describe('writing', () => {
     expect(store.saveProblem()).toBeNull();
   });
 });
+
+describe('leaving the page', () => {
+  /** Writes that finish only when the test says so, and a copy kept on leaving. */
+  function slowKeeping() {
+    const waiting: (() => void)[] = [];
+    const events: string[] = [];
+    const persistence: Persistence<Library> = {
+      read: () => Promise.resolve<ReadResult<Library>>({ kind: 'missing' }),
+      write: (library) =>
+        new Promise<void>((resolve) => {
+          waiting.push(() => {
+            events.push(`wrote ${library.transcripts[0]?.title}`);
+            resolve();
+          });
+        }),
+      keepNow: (library) => {
+        events.push(`kept ${library.transcripts[0]?.title}`);
+      },
+      dropKept: () => {
+        events.push('dropped');
+      },
+    };
+    return {
+      persistence,
+      events,
+      finishOne: async () => {
+        waiting.shift()?.();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      },
+    };
+  }
+
+  test('with nothing waiting and nothing under way, nothing is kept', async () => {
+    const { persistence, events } = slowKeeping();
+    const store = SavedLibraryStore.ready(persistence, ONE);
+    await store.flushBeforeLeaving();
+    expect(events).toEqual([]);
+  });
+
+  test('a change just made is kept at once, and dropped when its write finishes', async () => {
+    const { persistence, events, finishOne } = slowKeeping();
+    const store = SavedLibraryStore.ready(persistence, ONE);
+    store.setTitle(1, 'a');
+    const left = store.flushBeforeLeaving();
+    // Kept before the write is done, which is the point.
+    expect(events).toEqual(['kept a']);
+    await finishOne();
+    await left;
+    expect(events).toEqual(['kept a', 'wrote a', 'dropped']);
+  });
+
+  test('the kept copy is the newest, not the write that is under way', async () => {
+    const { persistence, events, finishOne } = slowKeeping();
+    const store = SavedLibraryStore.ready(persistence, ONE);
+    store.setTitle(1, 'a');
+    store.setTitle(1, 'b');
+    void store.flushBeforeLeaving();
+    expect(events).toEqual(['kept b']);
+    await finishOne();
+    await finishOne();
+    // Dropped once, after the last write, and not between the two.
+    expect(events).toEqual(['kept b', 'wrote a', 'wrote b', 'dropped']);
+  });
+
+  test('a write that fails leaves the kept copy, which is then all there is', async () => {
+    const events: string[] = [];
+    const persistence: Persistence<Library> = {
+      read: () => Promise.resolve<ReadResult<Library>>({ kind: 'missing' }),
+      write: () => Promise.reject(new Error('full')),
+      keepNow: () => {
+        events.push('kept');
+      },
+      dropKept: () => {
+        events.push('dropped');
+      },
+    };
+    const store = SavedLibraryStore.ready(persistence, ONE);
+    store.setTitle(1, 'a');
+    await store.flushBeforeLeaving();
+    expect(events).toEqual(['kept']);
+    expect(store.saveProblem()).not.toBeNull();
+  });
+
+  test('a persistence with no way to keep a copy is flushed all the same', async () => {
+    const written: string[] = [];
+    const persistence: Persistence<Library> = {
+      read: () => Promise.resolve<ReadResult<Library>>({ kind: 'missing' }),
+      write: (library) => {
+        written.push(library.transcripts[0]?.title ?? '');
+        return Promise.resolve();
+      },
+    };
+    const store = SavedLibraryStore.ready(persistence, ONE);
+    store.setTitle(1, 'a');
+    await store.flushBeforeLeaving();
+    expect(written).toEqual(['a']);
+  });
+});

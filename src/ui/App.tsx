@@ -385,14 +385,15 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
   }, [store]);
 
   // A tab can be closed or put away with no warning. Write what is still
-  // waiting whenever the page is hidden. "pagehide" covers the cases where
-  // "visibilitychange" does not fire.
+  // waiting whenever the page is hidden, and keep a copy where it is written
+  // at once, because a write to the database may not finish before the page
+  // goes. "pagehide" covers the cases where "visibilitychange" does not fire.
   useEffect(() => {
     const save = () => {
-      if (document.visibilityState === 'hidden') void store.flush();
+      if (document.visibilityState === 'hidden') void store.flushBeforeLeaving();
     };
     const leave = () => {
-      void store.flush();
+      void store.flushBeforeLeaving();
     };
     document.addEventListener('visibilitychange', save);
     window.addEventListener('pagehide', leave);

@@ -53,6 +53,9 @@ export class SavedLibraryStore implements LibraryStore {
   private timer: unknown = null;
   private queued: Library | null = null;
   private writing: Promise<void> | null = null;
+  // True while a copy made by flushBeforeLeaving() is kept and no write has
+  // finished since.
+  private kept = false;
 
   private readonly persistence: Persistence<Library>;
   private readonly clock: StoreClock;
@@ -136,6 +139,23 @@ export class SavedLibraryStore implements LibraryStore {
   flush(): Promise<void> {
     if (this.unsaved) this.saveNow();
     return this.writing ?? Promise.resolve();
+  }
+
+  /**
+   * flush(), for when the page is hidden or being closed. If a write is
+   * still under way after that (a change just made always is), the newest
+   * library is also kept where it is written at once. IndexedDB can lose a
+   * write that is still under way when the page goes, and the next visit
+   * puts the kept copy back. If the page stays, the copy is deleted when
+   * the writes are done.
+   */
+  flushBeforeLeaving(): Promise<void> {
+    const done = this.flush();
+    if (this.writing !== null) {
+      this.persistence.keepNow?.(this.library);
+      this.kept = true;
+    }
+    return done;
   }
 
   // ---- Spaces ----
@@ -343,6 +363,12 @@ export class SavedLibraryStore implements LibraryStore {
       }
     }
     this.writing = null;
+    // Everything is written, so a copy kept for leaving is not needed. Not
+    // after a failed write: then the kept copy is all there is.
+    if (this.kept && this.problem === null) {
+      this.kept = false;
+      this.persistence.dropKept?.();
+    }
   }
 
   private tell(): void {

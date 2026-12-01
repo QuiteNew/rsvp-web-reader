@@ -11,6 +11,7 @@ import {
   DAMAGED_STORE,
   DATABASE_NAME,
   DATABASE_VERSION,
+  KEPT_LIBRARY_KEY,
   LIBRARY_KEY,
   LIBRARY_RECORD_FORMAT,
   LIBRARY_STORE,
@@ -75,8 +76,31 @@ function readLibrary(found: unknown): Library | null {
   return parseData(record.data);
 }
 
+/** The part of localStorage the kept copy needs. null when the browser gives none. */
+export type KeptStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+/** A kept copy that was read, with the time it was made. */
+interface Kept {
+  readonly library: Library;
+  readonly savedAt: string;
+}
+
+function savedAtOf(found: unknown): string {
+  const savedAt = (found as { savedAt?: unknown } | null)?.savedAt;
+  return typeof savedAt === 'string' ? savedAt : '';
+}
+
 export class IndexedDbLibrary implements Persistence<Library> {
   private database: Promise<IDBDatabase> | null = null;
+  private readonly keptStorage: KeptStorage | null;
+
+  /**
+   * keptStorage is where a copy is kept as the page is left (keepNow), and
+   * read back on the next visit. Without it there is no such copy.
+   */
+  constructor(keptStorage: KeptStorage | null = null) {
+    this.keptStorage = keptStorage;
+  }
 
   private open(): Promise<IDBDatabase> {
     this.database ??= openDatabase();
@@ -88,10 +112,66 @@ export class IndexedDbLibrary implements Persistence<Library> {
     const found: unknown = await done(
       database.transaction(LIBRARY_STORE).objectStore(LIBRARY_STORE).get(LIBRARY_KEY),
     );
-    if (found === undefined) return { kind: 'missing' };
-    const library = readLibrary(found);
-    if (library !== null) return { kind: 'ok', value: library };
-    return { kind: 'damaged', keptAs: await this.keepDamaged(database, found) };
+    // A saved record that cannot be read is put aside as before, and a
+    // copy kept on leaving is not used over it: the app starts empty and
+    // says so, and the next write drops what is left.
+    const library = found === undefined ? null : readLibrary(found);
+    if (found !== undefined && library === null) {
+      return { kind: 'damaged', keptAs: await this.keepDamaged(database, found) };
+    }
+    const kept = this.readKept();
+    // The kept copy is newer when the last write did not finish before the
+    // page went. It goes into the database now, and then it is not needed.
+    if (kept !== null && (found === undefined || kept.savedAt > savedAtOf(found))) {
+      try {
+        await this.write(kept.library);
+        this.dropKept();
+      } catch {
+        // The copy stays, for the next visit.
+      }
+      return { kind: 'ok', value: kept.library };
+    }
+    this.dropKept();
+    if (library === null) return { kind: 'missing' };
+    return { kind: 'ok', value: library };
+  }
+
+  /**
+   * Keep a copy of the library where it is written before this returns.
+   * Called as the page is left, when a write to the database may not finish
+   * in time. Never throws: a full or refusing localStorage just keeps none.
+   */
+  keepNow(library: Library): void {
+    try {
+      const record: LibraryRecord = {
+        format: LIBRARY_RECORD_FORMAT,
+        savedAt: new Date().toISOString(),
+        data: toSavedData(library),
+      };
+      this.keptStorage?.setItem(KEPT_LIBRARY_KEY, JSON.stringify(record));
+    } catch {
+      // Nothing more can be done in the last moment.
+    }
+  }
+
+  dropKept(): void {
+    try {
+      this.keptStorage?.removeItem(KEPT_LIBRARY_KEY);
+    } catch {
+      // The same.
+    }
+  }
+
+  private readKept(): Kept | null {
+    try {
+      const text = this.keptStorage?.getItem(KEPT_LIBRARY_KEY);
+      if (text === null || text === undefined) return null;
+      const found: unknown = JSON.parse(text);
+      const library = readLibrary(found);
+      return library === null ? null : { library, savedAt: savedAtOf(found) };
+    } catch {
+      return null;
+    }
   }
 
   async write(library: Library): Promise<void> {
