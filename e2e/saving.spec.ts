@@ -301,7 +301,14 @@ test('a change made in the same moment as a reload is not lost', async ({ page }
   // some the one before it as well. Several rounds, so one lucky one is no
   // proof.
   for (let round = 1; round <= 8; round += 1) {
-    await page.evaluate(changeThenReload(`first ${round}`, `last ${round}`));
+    // A mark on the page that is there now, so that its going away shows the
+    // reload is done. The old page still has the last text in its box until
+    // then, and WebKit is slower to leave it than Chrome.
+    await page.evaluate('window.oldPage = true');
+    // The reload can end this call before it answers, which is no failure:
+    // if the script did not run, the mark stays and the next line times out.
+    await page.evaluate(changeThenReload(`first ${round}`, `last ${round}`)).catch(() => undefined);
+    await page.waitForFunction('window.oldPage === undefined');
     await expect(page.getByLabel('Transcript text')).toHaveValue(`last ${round}`);
     await waitUntilSaved(page, 'Kept', { raw_text: `last ${round}` });
     // Used, so it is gone.
