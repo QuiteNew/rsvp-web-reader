@@ -26,18 +26,22 @@ export const FLASH_NOTE_TEXT: readonly string[] = [
 ];
 
 interface FlashNoteDialogProps {
-  // Start reading: the answer is remembered and the reading starts.
+  // Start reading: the reading starts, and the note stays away for the rest
+  // of this visit.
   readonly onStart: () => void;
+  // Do not show again: the note is turned off, back to where it was, without
+  // reading. Settings turns it on again.
+  readonly onTurnOff: () => void;
   // Not now, Escape, the close button or a click beside the window: back to
   // where it was, without reading.
   readonly onClose: () => void;
 }
 
-// The note shown the first time reading starts in this browser (App.tsx,
+// The note shown before reading starts, until it is turned off (App.tsx,
 // askAboutFlashing). No button has the focus as it opens: the window does,
 // so a key pressed out of habit starts nothing, and a screen reader reads
 // the title and then the note itself, which describes the window.
-export function FlashNoteDialog({ onStart, onClose }: FlashNoteDialogProps) {
+export function FlashNoteDialog({ onStart, onTurnOff, onClose }: FlashNoteDialogProps) {
   const textId = useId();
   return (
     <Dialog title={FLASH_NOTE_TITLE} onClose={onClose} describedBy={textId}>
@@ -51,6 +55,9 @@ export function FlashNoteDialog({ onStart, onClose }: FlashNoteDialogProps) {
       <div className={styles.buttons}>
         <button type="button" className={styles.action} onClick={onClose}>
           Not now
+        </button>
+        <button type="button" className={styles.action} onClick={onTurnOff}>
+          Do not show again
         </button>
         <button type="button" className={styles.action} onClick={onStart}>
           Start reading

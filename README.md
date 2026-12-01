@@ -179,10 +179,14 @@ What an automated check cannot find, and has not been checked by a person yet:
 
 ## Flashing and seizures
 
-The first time reading starts in a browser, the site shows the note below,
-and the words start only after Start reading in it. Not now goes back without
-reading. The answer is kept in that browser only, so the note shows again in
-another browser, or after the site's data in the browser is cleared.
+Before reading starts, the site shows the note below, and the words start only
+after Start reading in it. Not now goes back without reading. Do not show
+again turns the note off in that browser and goes back without reading. Start
+reading keeps the note away until the page is opened again. The switch "Show
+the note about flashing before reading starts", on the Appearance tab in
+Settings, turns it back on. Whether it is off is kept in that browser only, so
+the note shows in another browser, or after the site's data in the browser is
+cleared.
 
 > **Before you start**
 >
@@ -359,7 +363,7 @@ rsvp-web-reader/
 │   │   ├── indexedDbLibrary.ts  # Saves and loads the library in IndexedDB
 │   │   ├── libraryStore.ts      # The library in memory, saved on a throttle and flushed when a session ends
 │   │   ├── settingsStore.ts     # The settings, kept in localStorage
-│   │   ├── flashNoteStore.ts    # Whether the note about flashing was answered, kept in localStorage
+│   │   ├── flashNoteStore.ts    # Whether the note about flashing is turned off, kept in localStorage
 │   │   ├── storageHealth.ts     # Asks the browser not to clear this site's data
 │   │   └── memoryPersistence.ts # A stand-in that keeps data in memory, for tests
 │   ├── importers/           # Reading a picked file into text, in the browser. Loaded only when a file is picked
@@ -378,7 +382,7 @@ rsvp-web-reader/
 │   │   ├── SettingsDialog.tsx   # Settings: Defaults, Appearance and Data
 │   │   ├── ChunkingDialog.tsx   # The chunking window
 │   │   ├── BookmarksDialog.tsx  # The bookmarks list
-│   │   ├── FlashNoteDialog.tsx  # The note about flashing, shown before reading starts the first time
+│   │   ├── FlashNoteDialog.tsx  # The note about flashing, shown before reading starts until it is turned off
 │   │   ├── LicencesDialog.tsx   # The Licences window, from the Data tab in Settings
 │   │   ├── licenceTexts.ts      # The app's, the fonts' and Workbox's license texts, loaded by that window
 │   │   ├── DataSettings.tsx     # Export and import

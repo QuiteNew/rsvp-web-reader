@@ -24,9 +24,9 @@ export const LIBRARY_KEY = 'current';
 export const SETTINGS_KEY = 'rsvp-web-reader.settings';
 
 /**
- * The localStorage key that says the note about flashing was answered with
- * Start reading in this browser. Any value counts. Not in the settings, for
- * the reasons in flashNoteStore.ts.
+ * The localStorage key that says the note about flashing is turned off in
+ * this browser. Any value counts. Not in the settings, for the reasons in
+ * flashNoteStore.ts, which also says why it is still called "seen".
  */
 export const FLASH_NOTE_KEY = 'rsvp-web-reader.flash-note-seen';
 

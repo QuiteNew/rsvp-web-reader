@@ -609,7 +609,7 @@ describe('the note about flashing', () => {
 
   // The note has a Start reading button of its own, and so has the page
   // behind it, so the buttons are looked for inside the note.
-  function answer(button: 'Not now' | 'Start reading'): void {
+  function answer(button: 'Not now' | 'Do not show again' | 'Start reading'): void {
     const shown = note();
     if (shown === null) throw new Error('The note is not shown');
     fireEvent.click(within(shown).getByRole('button', { name: button }));
@@ -661,7 +661,7 @@ describe('the note about flashing', () => {
     expect(screen.queryByTestId('word')).toBeNull();
   });
 
-  test('Start reading in the note reads, and is remembered', () => {
+  test('Start reading in the note reads, and keeps the note away for this visit only', () => {
     const { page, flashNote } = renderFresh();
     addTranscript('Notes');
     paste('one two three four five');
@@ -669,6 +669,8 @@ describe('the note about flashing', () => {
     answer('Start reading');
     expect(note()).toBeNull();
     expect(flashNote.seen()).toBe(true);
+    // Not turned off: the next visit starts with the note again.
+    expect(flashNote.isOff()).toBe(false);
     expect(word()).toBe('one');
     wait(page, WORD_MS);
     expect(word()).toBe('two');
@@ -676,6 +678,74 @@ describe('the note about flashing', () => {
     press('Start reading');
     expect(note()).toBeNull();
     expect(word()).toBe('two');
+  });
+
+  test('Do not show again turns the note off and goes back, without reading', () => {
+    const { page, flashNote } = renderFresh();
+    addTranscript('Notes');
+    paste('one two three four five');
+    press('Start reading');
+    // In the middle, between Not now and Start reading.
+    const names = within(note() as HTMLElement)
+      .getAllByRole('button')
+      .map((button) => button.textContent);
+    expect(names.slice(-3)).toEqual(['Not now', 'Do not show again', 'Start reading']);
+    answer('Do not show again');
+    expect(note()).toBeNull();
+    expect(flashNote.isOff()).toBe(true);
+    expect(screen.queryByTestId('word')).toBeNull();
+    wait(page, 5 * WORD_MS);
+    expect(screen.getByLabelText('Transcript text')).toBeInTheDocument();
+    // From now on reading starts at once.
+    press('Start reading');
+    expect(note()).toBeNull();
+    expect(word()).toBe('one');
+  });
+
+  test('Settings holds a switch for the note, on until it was turned off', () => {
+    const { flashNote } = renderFresh();
+    openSettings('Appearance');
+    const box = screen.getByLabelText('Show the note about flashing before reading starts');
+    expect(box).toBeChecked();
+    fireEvent.click(box);
+    // Nothing happens before Apply.
+    expect(flashNote.isOff()).toBe(false);
+    press('Apply');
+    expect(flashNote.isOff()).toBe(true);
+    addTranscript('Notes');
+    paste('one two three four five');
+    press('Start reading');
+    expect(note()).toBeNull();
+    expect(word()).toBe('one');
+  });
+
+  test('after Do not show again, the switch is off, and turning it on brings the note back', () => {
+    const { flashNote } = renderFresh();
+    addTranscript('Notes');
+    paste('one two three four five');
+    press('Start reading');
+    answer('Do not show again');
+    openSettings('Appearance');
+    const box = screen.getByLabelText('Show the note about flashing before reading starts');
+    expect(box).not.toBeChecked();
+    fireEvent.click(box);
+    press('Apply');
+    expect(flashNote.isOff()).toBe(false);
+    press('Start reading');
+    expect(note()).not.toBeNull();
+    expect(screen.queryByTestId('word')).toBeNull();
+  });
+
+  test('closing Settings without Apply leaves the note as it was', () => {
+    const { flashNote } = renderFresh();
+    openSettings('Appearance');
+    fireEvent.click(screen.getByLabelText('Show the note about flashing before reading starts'));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(flashNote.isOff()).toBe(false);
+    openSettings('Appearance');
+    expect(
+      screen.getByLabelText('Show the note about flashing before reading starts'),
+    ).toBeChecked();
   });
 
   test('from a pause, Play asks first, and goes on after Start reading', () => {

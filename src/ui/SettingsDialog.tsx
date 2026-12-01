@@ -24,6 +24,7 @@ import {
   type SettingsForm,
 } from '../core/settingsView';
 import { LEVEL_NAMES } from '../core/letterSpacing';
+import type { FlashNoteStore } from '../store/flashNoteStore';
 import type { SavedLibraryStore } from '../store/libraryStore';
 import type { SavedSettingsStore } from '../store/settingsStore';
 import { DataSettings } from './DataSettings';
@@ -41,6 +42,9 @@ const TABS: readonly Tab[] = ['Defaults', 'Appearance', 'Profiles', 'Data'];
 const WPM_STEP = 10;
 
 interface SettingsDialogProps {
+  // Whether the note about flashing is turned off. Kept apart from the
+  // settings, see flashNoteStore.ts.
+  readonly flashNote: FlashNoteStore;
   readonly settings: SavedSettingsStore;
   readonly library: Library;
   readonly store: SavedLibraryStore;
@@ -65,6 +69,7 @@ interface SettingsDialogProps {
 // holds export and import. On the Profiles tab Apply is hidden, as on the
 // desktop: saving or applying a profile applies the other tabs first.
 export function SettingsDialog({
+  flashNote,
   settings,
   library,
   store,
@@ -76,6 +81,9 @@ export function SettingsDialog({
 }: SettingsDialogProps) {
   const [tab, setTab] = useState<Tab>('Defaults');
   const [form, setForm] = useState<SettingsForm>(() => formFromSettings(settings.getSnapshot()));
+  // The switch for the note about flashing, on Appearance. Changed here and
+  // put to use by Apply with the rest.
+  const [showFlashNote, setShowFlashNote] = useState(() => !flashNote.isOff());
   const [query, setQuery] = useState('');
   const [inDescriptions, setInDescriptions] = useState(false);
   const [problem, setProblem] = useState<FormProblem | null>(null);
@@ -115,6 +123,8 @@ export function SettingsDialog({
     setProblem(null);
     settings.update(check.changes);
     settings.setGuideMarkColor(form.guideMarkColor);
+    if (showFlashNote && flashNote.isOff()) flashNote.turnOn();
+    else if (!showFlashNote && !flashNote.isOff()) flashNote.turnOff();
     return true;
   }
 
@@ -479,6 +489,14 @@ export function SettingsDialog({
             Apply. OpenDyslexic is a typeface made with dyslexia in mind. The research on whether it
             helps is mixed, and it was not done on words flashed one at a time, so this is a comfort
             setting to try, not a treatment.
+          </p>
+          {toggle('Show the note about flashing before reading starts', showFlashNote, (on) => {
+            setShowFlashNote(on);
+          })}
+          <p className={quiet}>
+            The note comes before reading starts, once each time you open the page. Do not show
+            again in the note turns it off in this browser, and this switch turns it back on. It
+            applies as soon as you press Apply. It is not saved in reading profiles or in an export.
           </p>
         </div>
       )}

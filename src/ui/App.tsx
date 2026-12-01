@@ -504,8 +504,9 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
     store.setPaused(last.id, true);
   }, [ready, store, settings, engine]);
 
-  // The first time reading starts in this browser, the note about flashing
-  // comes first: the owner's choice in phase 7. Each way of starting asks
+  // Before reading starts, the note about flashing comes first: the owner's
+  // choice in phase 7. It is shown until Start reading was pressed in it on
+  // this visit, or Do not show again turned it off. Each way of starting asks
   // here, and does nothing more when the note is shown. After Start reading
   // in the note, the same way of starting is taken again (goOn), with the
   // page as it is then. Pausing, skipping and the rest never ask: they do
@@ -1294,6 +1295,10 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
       {dialog.kind === 'flashNote' && (
         <FlashNoteDialog
           onClose={closeDialog}
+          onTurnOff={() => {
+            flashNote.turnOff();
+            closeDialog();
+          }}
           onStart={() => {
             flashNote.markSeen();
             closeDialog();
@@ -1330,6 +1335,7 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
       )}
       {dialog.kind === 'settings' && (
         <SettingsDialog
+          flashNote={flashNote}
           settings={settings}
           library={library}
           store={store}

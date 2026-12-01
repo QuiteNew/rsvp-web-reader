@@ -14,7 +14,7 @@ day and ends with `v1.6.0`.
 | 5. The seizure and flashing note    | Done, for the owner to confirm |
 | 6. Licences in the built site       | Done, for the owner to confirm |
 | 7. The help page                    | Done, for the owner to confirm |
-| 8. Housekeeping                     | Not started                    |
+| 8. Housekeeping                     | Started, see Step 8 below      |
 | 9. Browser checks, and a real phone | Not started                    |
 | 10. Release `v1.6.0`                | Not started                    |
 
@@ -913,6 +913,52 @@ transcript has them at once`. With the old code it fails with
   `expected '#112233' to be '#3B2E27'`.
 - The help page says so in the reader section and under Questions.
 
+## Step 8: housekeeping
+
+Done so far, in small commits. Still to do: the Content-Security-Policy
+and the save on leaving the page.
+
+### The Node versions (2026-12-01, `fc52af6`)
+
+- A new PC with Node 24.13 failed 7 tests: Windows-1252 text came out with
+  control characters where the quotes and dashes should be. The decoder is
+  Node's own `TextDecoder`. Run on real builds, `0x93` gives the wrong
+  answer on 22.13.0 and 24.13.0 and `201c` on 22.22.2 and 24.15.0.
+- `package.json` said `>=22.13.0`, which Node 24.13 passes, while jsdom
+  asks for `^22.22.2 || ^24.15.0 || >=26.0.0`. That range is now the
+  project's, in `package.json` and in the lock file, and a new `.npmrc`
+  sets `engine-strict` so `npm ci` stops on an older Node. Checked with
+  npm 10.9 in a copy: it stops with `EBADENGINE` when the root asks for
+  Node 99, and installs on a good Node. Not checked with npm 11.
+
+### npm audit (2026-12-01, `512a233`)
+
+- Today's list is 11 findings: 10 moderate and 1 critical. The critical
+  one, `cross-spawn` 7.0.6, is new since the last count.
+- All 11 are development tools. The packages in the built site are
+  `pdfjs-dist`, `react`, `react-dom` and `scheduler`, and
+  `npm audit --omit=dev` finds 0.
+- Fixed: `cross-spawn` to 7.1.2 and `typescript-eslint` to 8.74.0, pinned
+  like the rest. `npm run check` passes with both.
+- Left, 4 moderate: `glob`, `minimatch`, `workbox-build` and
+  `vite-plugin-pwa`, one chain. `workbox-build` 7.4.1 is the newest and
+  asks for `glob` 11. npm's suggested fix is `vite-plugin-pwa` 1.1.0, an
+  older version, so it was not taken. Nothing was forced with `overrides`.
+  Look again when `workbox-build` has a new version.
+
+### Dependabot (2026-12-01)
+
+- The file already ran monthly, grouped, with nothing merged by itself.
+  Now minor and patch updates are grouped, and each major version gets a
+  pull request of its own, for both npm and the actions.
+- The held back TypeScript 7 is still right: TypeScript is at 7.0.2 and
+  `typescript-eslint` 8.74.0 takes TypeScript `>=4.8.4 <6.1.0`.
+- The file was not checked against GitHub's schema, which could not be
+  reached from here. The keys are the ones in GitHub's options reference.
+- Dependabot's open pull requests could not be seen from here. The owner
+  looks at them. Security updates are a setting of the repository on
+  GitHub, not of this file.
+
 ## Carried over from earlier phases
 
 Each one is listed where it was left, so nothing is lost:
@@ -938,8 +984,8 @@ Each one is listed where it was left, so nothing is lost:
   browser's database finishes writing a moment later
   (phase-4-progress.md). Suggested hardening: do not queue behind an older
   write when the page is being left.
-- The 7 moderate `npm audit` findings, and Dependabot's pull requests
-  (STATUS.md, phase 0).
+- The `npm audit` findings and Dependabot's pull requests (STATUS.md,
+  phase 0). Looked at in step 8, see below.
 - No Content-Security-Policy yet. If one is added, the small theme script
   in `index.html` needs a hash or has to move (phase-4-progress.md). The
   owner chose to add one, at step 8.
