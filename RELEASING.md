@@ -144,8 +144,9 @@ Once it is public, fix forward with a new patch version instead.
 ## Dependency updates
 
 Once a month Dependabot opens pull requests for the actions the workflows use
-and the packages pinned in `package.json`. They are grouped, so there are only
-a few at a time. Each one runs CI before it can be merged. Merge one when CI is
+and the packages pinned in `package.json`. Minor and patch updates are grouped,
+and each new major version comes as a pull request of its own. Each one runs CI
+before it can be merged. Merge one when CI is
 green, or close it. A new version of Vite, React or Playwright can break the
 site without breaking a unit test, so after merging one of those, run
 `npm run e2e` before the next release.

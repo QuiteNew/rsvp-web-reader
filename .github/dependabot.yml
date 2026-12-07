@@ -1,6 +1,7 @@
-# Once a month, one pull request per group when something has a new version.
-# Nothing is merged on its own: each one runs CI and is merged or closed by
-# hand.
+# Once a month. Minor and patch updates come together in one pull request per
+# group. A new major version comes as a pull request of its own, so that one
+# that breaks something can be looked at, or closed, alone. Nothing is merged
+# on its own: each one runs CI and is merged or closed by hand.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -8,12 +9,19 @@ updates:
     schedule:
       interval: monthly
     groups:
-      npm-packages:
+      npm-minor-and-patch:
         patterns: ['*']
+        update-types: ['minor', 'patch']
     ignore:
-      # typescript-eslint does not support TypeScript 7 yet. Take this out
-      # once it does.
+      # typescript-eslint does not support TypeScript 7 yet (8.74.0 takes
+      # versions below 6.1). Take this out once it does.
       - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # @types/node has to match the Node that CI and the release run on,
+      # the one in .nvmrc. Types for a newer Node let the code use what that
+      # Node does not have. Move it by hand when .nvmrc moves. Minor and
+      # patch updates still come.
+      - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
@@ -21,5 +29,6 @@ updates:
     schedule:
       interval: monthly
     groups:
-      actions:
+      actions-minor-and-patch:
         patterns: ['*']
+        update-types: ['minor', 'patch']
