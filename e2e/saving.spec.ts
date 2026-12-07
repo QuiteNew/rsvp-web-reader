@@ -308,7 +308,9 @@ test('a change made in the same moment as a reload is not lost', async ({ page }
     // The reload can end this call before it answers, which is no failure:
     // if the script did not run, the mark stays and the next line times out.
     await page.evaluate(changeThenReload(`first ${round}`, `last ${round}`)).catch(() => undefined);
-    await page.waitForFunction('window.oldPage === undefined');
+    // A function and not a string: Firefox turns a string into code with
+    // eval, which the site's Content-Security-Policy refuses.
+    await page.waitForFunction(() => !('oldPage' in globalThis));
     await expect(page.getByLabel('Transcript text')).toHaveValue(`last ${round}`);
     await waitUntilSaved(page, 'Kept', { raw_text: `last ${round}` });
     // Used, so it is gone.

@@ -14,8 +14,8 @@ day and ends with `v1.6.0`.
 | 5. The seizure and flashing note    | Done, for the owner to confirm |
 | 6. Licences in the built site       | Done, for the owner to confirm |
 | 7. The help page                    | Done, for the owner to confirm |
-| 8. Housekeeping                     | Started, see Step 8 below      |
-| 9. Browser checks, and a real phone | Not started                    |
+| 8. Housekeeping                     | Done, confirmed by the owner   |
+| 9. Browser checks, and a real phone | Started, see Step 9 below      |
 | 10. Release `v1.6.0`                | Not started                    |
 
 ## Step 1: the owner's answers
@@ -954,9 +954,22 @@ Done, in small commits. Each part is below.
   `typescript-eslint` 8.74.0 takes TypeScript `>=4.8.4 <6.1.0`.
 - The file was not checked against GitHub's schema, which could not be
   reached from here. The keys are the ones in GitHub's options reference.
-- Dependabot's open pull requests could not be seen from here. The owner
-  looks at them. Security updates are a setting of the repository on
-  GitHub, not of this file.
+- Dependabot's open pull requests could not be seen from here, so the
+  owner looked (screenshots, 2026-12-01). One is open, #1, from two weeks
+  ago: "Bump @types/node from 24.19.2 to 26.6.6 in the npm-packages
+  group". None are closed. It was not merged: CI and the release run on
+  Node 24 (`.nvmrc`), and types for Node 26 would let the config files and
+  tests use things Node 24 does not have, with nothing to catch it. The
+  plan is to close it, and `dependabot.yml` now ignores new major
+  versions of `@types/node`, which move by hand with `.nvmrc`. Minor and
+  patch updates of it still come.
+- The repository's Security overview shows: security advisories and secret
+  scanning alerts enabled; Dependabot alerts disabled; private
+  vulnerability reporting disabled; no security policy; code scanning not
+  set up. Dependabot security updates need Dependabot alerts, so turning
+  alerts on is recommended. The rest is the owner's choice. This is a
+  setting of the repository on GitHub, not of any file here, and nothing
+  was changed from here.
 
 ### The note about flashing: Do not show again (2026-12-01)
 
@@ -1072,6 +1085,80 @@ Done, in small commits. Each part is below.
 - Not run here: Firefox and WebKit. `localStorage` is written before the
   call returns in all of them, but how soon each drops an unfinished
   database write was only seen in Chrome.
+
+## Step 9: browser checks, and phones
+
+### The three browsers
+
+The owner's run on 2026-12-01: every test passed in Chromium, Firefox and
+WebKit, except the same-moment reload test in WebKit, which was a race in
+the test and not in the app. It was fixed (`205c322`) and the owner's
+WebKit run of `e2e/saving.spec.ts` then passed, 9 of 9.
+
+The owner's full run on 2026-12-07, 395 tests with the phones: 391
+passed, 3 skipped by design, and that same test failed in Firefox. The fix
+in `205c322` waited with `page.waitForFunction` and a string, which Firefox
+turns into code with `eval`, and the site's Content-Security-Policy refused
+it ("call to eval() blocked by CSP"). Chromium and WebKit do not apply the
+policy there. The wait is now a function. Checked here in Chrome only (5
+runs, and it still fails with the kept copy switched off); Firefox is the
+owner's run.
+
+### Phones, by test (2026-12-07)
+
+- The owner asked for the phone checks to be automatic. Three ways were
+  looked at: Playwright's copies of phones, a real Android Chrome through
+  Playwright's experimental `_android` and an emulator on the owner's
+  machine, and real iPhones on BrowserStack, which has had Playwright on
+  real iOS Safari since June 2025 and a free plan for open-source
+  projects. The owner chose the first for now.
+- `playwright.config.ts` has two more projects, `phone-chromium` (Pixel 7)
+  and `phone-webkit` (iPhone SE, 3rd gen, 375 px wide, the narrowest
+  common iPhone). They run `e2e/phone.spec.ts` and nothing else, and the
+  desktop projects skip it. Firefox has no phone mode in Playwright.
+- What it checks, by touch: no screen or window is wider than the phone
+  and nothing slides sideways; while reading, the word, the guide marks
+  and their lines, the surrounding words, the speaker tag and the
+  scrollbar are all inside the reading area and none covers another (the
+  largest word size, a word too wide for the phone, and the tag in the
+  corner); each button of the note about flashing can be tapped; reading
+  starts, moves on and pauses by touch; and axe at phone size, which
+  includes the size of things to tap.
+- Looked at first, in screenshots at 412 and 375 px. Three things were
+  wrong, and each is fixed:
+  - Settings: the four tabs needed 391 px and the window had 343 (380 on
+    the Pixel). Tapping a tab slid the whole window sideways and cut the
+    text off at the left. The tabs now go onto a second row when they do
+    not fit.
+  - Reading on a small phone: the page grows to fit and scrolls on a
+    narrow screen, so the reading area was only as tall as the word's
+    line (38 px on the iPhone SE). The marks and the scrollbar were drawn
+    over the word. The display now keeps the room it needs above and below
+    its line as margins on a narrow screen (`--room`, worked out in
+    `WordDisplay.tsx` from the same numbers the marks, the tag and the
+    surrounding words use). The area is 204 px at the default size.
+  - The surrounding words started 0.3 times the word size too high,
+    because `--half` was `0.6em` and `em` inside the line is its own,
+    half-size font. At 32 px they began 1.6 px into the lower marks
+    instead of 8 px under them, at 96 px 20.8 px into them. On the
+    desktop layout too. `--half` is now in px, and the gap is 8.0 px at
+    both sizes. `e2e/marks.spec.ts` checks the 8 px now; its older test
+    only looked for the line under the word.
+- A rule letting the reading area grow on a narrow screen was tried and
+  taken out again: with it removed the area was the same 204 px, since
+  the page's grid row already grows to fit.
+- Broken on purpose: tabs that do not wrap, no `--room` margins, and
+  `--half` back in `em`. Each failed a test.
+- Run here: `npm run check` and the Chrome run of every desktop test, and
+  `e2e/phone.spec.ts` on the Pixel 7 in Chrome and on the iPhone SE's
+  screen in Chrome. Not run: `phone-webkit` in WebKit, and Firefox and
+  WebKit for the desktop tests changed here, which is the owner's run.
+- What only a real phone can show, still by hand: the icon on the home
+  screen, hearing the chime and the iPhone's silent switch, pasting bold
+  into another app, installing, an installed app with the network cut,
+  the iPhone's separate data for an installed app, and what the browser
+  does to reading when the tab goes to the background or the phone is
+  locked.
 
 ## Carried over from earlier phases
 
