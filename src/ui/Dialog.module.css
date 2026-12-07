@@ -368,8 +368,12 @@
   height: min(44rem, 90vh);
 }
 
+/* On a narrow screen the tabs go onto a second row. Without that the row
+   was wider than the window, and choosing a tab slid the whole window's
+   content sideways. */
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
   margin-bottom: 0.75rem;
   border-bottom: 2px solid var(--line);

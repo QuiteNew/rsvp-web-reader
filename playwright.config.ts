@@ -11,6 +11,8 @@ const PORT = 4173;
 // Must end with a slash, and must match `base` in vite.config.ts.
 const SITE = `http://localhost:${PORT}/rsvp-web-reader/`;
 const isCI = process.env.CI !== undefined;
+// The phone tests, run by the two phone projects and by no other.
+const PHONE = 'phone.spec.ts';
 
 export default defineConfig({
   testDir: 'e2e',
@@ -45,17 +47,30 @@ export default defineConfig({
     },
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: PHONE },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: PHONE },
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
+      testIgnore: PHONE,
       // One WebKit test at a time on the owner's machine. Playwright's WebKit
       // for Windows stopped drawing altogether for a minute when several of
       // its pages ran at once, even with no other browser running, and a
       // test waiting for a button to hold still then timed out. Its traces
       // show no frames at all after that moment and nothing on the page
       // moving. CI runs on Linux and keeps Playwright's default.
+      workers: isCI ? undefined : 1,
+    },
+    // Two phones, as Playwright copies them: screen size, touch and the
+    // phone's user agent, in the engine the phone uses. They run
+    // e2e/phone.spec.ts only, which is written for a small touch screen.
+    // Firefox has no phone mode in Playwright.
+    { name: 'phone-chromium', use: { ...devices['Pixel 7'] }, testMatch: PHONE },
+    {
+      name: 'phone-webkit',
+      use: { ...devices['iPhone SE (3rd gen)'] },
+      testMatch: PHONE,
+      // One at a time on the owner's machine, as for webkit above.
       workers: isCI ? undefined : 1,
     },
   ],

@@ -257,7 +257,9 @@ npm run dev       # start the dev server, then open the address it prints
 npm run check     # lint, formatting, types, tests and a production build
 ```
 
-The browser tests run the built site in Chromium, Firefox and WebKit. They
+The browser tests run the built site in Chromium, Firefox and WebKit, and
+`e2e/phone.spec.ts` runs it on two phones as Playwright copies them: a Pixel 7
+in Chromium and an iPhone SE in WebKit, with a phone's screen and touch. They
 are separate from `npm run check` because they need the browsers, which are
 a one-time download of a few hundred megabytes:
 
@@ -321,7 +323,7 @@ rsvp-web-reader/
 │   ├── STATUS.md            # What is done, what was checked, what was decided
 │   ├── PORTING.md           # The recipe for porting one desktop module, and the Python/JavaScript differences
 │   └── handoff/             # One spec per phase, and the progress notes of the phases built
-├── e2e/                     # Playwright tests: the built site in Chromium, Firefox and WebKit
+├── e2e/                     # Playwright tests: the built site in Chromium, Firefox and WebKit, and on two phone screens
 ├── fixtures/
 │   ├── core/                # Golden fixtures: what the desktop app's real code answered, as JSON
 │   └── files/               # Word and PDF files to import in the tests, all invented text

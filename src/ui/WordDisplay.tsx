@@ -2,7 +2,13 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 
 import type { ChunkText, PeripheralContext } from '../core/reader';
 import { FIT_SIDE_MARGIN_PX, fitRenderSize, requiredWidth } from '../core/fit';
-import { guideMarkLength, peripheralContextSize } from '../core/guideMarks';
+import {
+  GUIDE_MARK_HORIZONTAL_THICKNESS_PX,
+  GUIDE_MARK_MIN_GAP_PX,
+  PERIPHERAL_CONTEXT_TOP_MARGIN_PX,
+  guideMarkLength,
+  peripheralContextSize,
+} from '../core/guideMarks';
 import { wordSpacingEm } from '../core/letterSpacing';
 import { clampPan, panFromFraction, scrollbarFractions } from '../core/scroll';
 import {
@@ -62,6 +68,11 @@ interface WordDisplayProps {
 
 // The tag's line is this many times its font size, as for the word.
 const TAG_LINE_HEIGHT = 1.2;
+
+// The scrollbar along the bottom of the reading area and the centre button
+// above it: 12 px of track, 6 px, and the 20 px button
+// (HorizontalScrollbar.module.css and .centre in WordDisplay.module.css).
+const SCROLL_AREA_PX = 38;
 
 // How far one step of the scrollbar slides the flash (an arrow key or a
 // wheel notch), as on the desktop. A click on the track moves a whole row.
@@ -235,18 +246,47 @@ export function WordDisplay({
   const [first, last] = scrollbarFractions(usable, overflowLeft, overflowRight, shownPan);
 
   const hasFocus = (chunk?.focus ?? '') !== '';
+  // The room the display needs above and below its own line: the guide
+  // marks with their ticks, the speaker tag, the surrounding words and the
+  // scrollbar are drawn there, outside the line. The reading area usually
+  // has plenty. On a narrow screen it is only as tall as what is in it, so
+  // the display takes this room as margins there (WordDisplay.module.css)
+  // and nothing is drawn over the word. Worked out whether or not each part
+  // is showing, so the page does not jump when the marks come and go.
+  const markLength = guideMarkLength(fontSize, marks.lengthPercent);
+  const markReach = GUIDE_MARK_MIN_GAP_PX + Math.abs(offsetPx) + markLength;
+  const below =
+    markReach +
+    PERIPHERAL_CONTEXT_TOP_MARGIN_PX +
+    TAG_LINE_HEIGHT * peripheralContextSize(fontSize) +
+    SCROLL_AREA_PX;
+  let above = markReach + GUIDE_MARK_HORIZONTAL_THICKNESS_PX;
+  if (speakerTag != null) {
+    const tagLine = TAG_LINE_HEIGHT * speakerTagSize(fontSize);
+    const halfLine = 0.6 * fontSize;
+    const tagNeeds =
+      speakerTag.position === 'top_right'
+        ? above + SPEAKER_TAG_CORNER_MARGIN_PX + tagLine
+        : speakerTagRise(hasFocus ? halfLine : 0, offsetPx, markLength) + tagLine - halfLine;
+    above = Math.max(above, tagNeeds);
+  }
+  const room = Math.ceil(Math.max(above, below));
   const style = {
     '--size': `${fontSize}px`,
     '--offset': `${offsetPx}px`,
-    '--half': hasFocus ? '0.6em' : '0px',
+    // Half the word's line, in px. Not 0.6em: the surrounding words use it
+    // too, and there em is their own, smaller size, which drew the line
+    // over the lower marks instead of 8 px under them.
+    '--half': hasFocus ? `${0.6 * fontSize}px` : '0px',
     '--mark-thickness': `${marks.thicknessPx}px`,
-    '--mark-length': `${guideMarkLength(fontSize, marks.lengthPercent)}px`,
+    '--mark-length': `${markLength}px`,
     '--mark-color': marks.color,
     '--context-size': `${peripheralContextSize(fontSize)}px`,
     '--context-color': contextColor,
     '--pan': `${shownPan}px`,
     '--letter-gap': `${letterGap}em`,
     '--word-gap': `${wordGap}em`,
+    '--room': `${room}px`,
   } as CSSProperties;
   // The tag above the word sits over the highest point a guide mark can
   // reach, worked out in px from the fitted size, so that CSS can keep it
@@ -255,7 +295,6 @@ export function WordDisplay({
   let tagStyle: CSSProperties | undefined;
   if (speakerTag !== null) {
     const tagSize = speakerTagSize(fontSize);
-    const markLength = guideMarkLength(fontSize, marks.lengthPercent);
     const rise = speakerTagRise(hasFocus ? 0.6 * fontSize : 0, offsetPx, markLength);
     const tagTop = rise + TAG_LINE_HEIGHT * tagSize;
     tagStyle =

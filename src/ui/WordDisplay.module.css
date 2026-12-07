@@ -193,3 +193,15 @@
 .centre:hover {
   background: var(--ember-button-hover);
 }
+
+/* A narrow screen: the page grows to fit what is in it and scrolls, so the
+   reading area is only as tall as the display. Without room above and below
+   its line, the guide marks, the speaker tag, the surrounding words and the
+   scrollbar were drawn over the word. The display keeps that room as
+   margins (--room, worked out in WordDisplay.tsx). The same margin above
+   and below keeps the focus letter in the middle of the area. */
+@media (max-width: 720px) {
+  .display {
+    margin-block: var(--room, 0px);
+  }
+}

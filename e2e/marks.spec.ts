@@ -80,3 +80,34 @@ test('the surrounding words sit under the marks, with the middle word under the 
   expect(left.x + left.width).toBeLessThanOrEqual(middle.x + 0.5);
   expect(right.x).toBeGreaterThanOrEqual(middle.x + middle.width - 0.5);
 });
+
+// The surrounding words start 8 px under the lowest point of the guide
+// marks, as on the desktop (PERIPHERAL_CONTEXT_TOP_MARGIN_PX). They once
+// started too high by 0.3 times the word size, over the marks at a large
+// size, and the test above, which only looks for them under the word, did
+// not see it. The page's clock stands still after Start reading, so the
+// marks stay up to be measured.
+for (const size of [32, 96]) {
+  test(`the surrounding words start 8 px under the marks, at ${size} px`, async ({ page }) => {
+    await page.addInitScript(
+      `localStorage.setItem('rsvp-web-reader.settings', JSON.stringify({ peripheral_context_enabled: true, default_font_size: ${size} }))`,
+    );
+    await page.clock.install();
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Add transcript' }).click();
+    await page.getByRole('button', { name: 'Blank transcript' }).click();
+    await page.getByLabel('Transcript title').fill('Marks');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await page.getByLabel('Transcript text').fill(TEXT);
+    const now = await page.evaluate(() => Date.now());
+    await page.clock.pauseAt(now + 1000);
+    await page.getByRole('button', { name: 'Start reading' }).click();
+    const below = page.getByTestId('guide-marks').locator('span').nth(1);
+    const [mark, line] = await Promise.all([
+      below.boundingBox(),
+      page.getByTestId('context').boundingBox(),
+    ]);
+    if (!mark || !line) throw new Error('something is not on the page');
+    expect(Math.abs(line.y - (mark.y + mark.height) - 8)).toBeLessThan(1);
+  });
+}
