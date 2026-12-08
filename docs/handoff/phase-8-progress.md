@@ -9,8 +9,8 @@ ends with release 1.6.1.
 | ----------------------------------------------------- | ---------------------- |
 | 1. Re-pin to desktop `197e18d`, fixtures made again   | Done, see Step 1 below |
 | 2. R13: a long speaker name inside the reading area   | Done, see Step 2 below |
-| 3. C6: long bookmark names and Space names            | Not started            |
-| 4. The surrounding words when the mark length changes | Not started            |
+| 3. C6: long bookmark names and Space names            | Done, see Step 3 below |
+| 4. The surrounding words when the mark length changes | Done, see Step 4 below |
 | 5. Help page and notes, then release 1.6.1            | Not started            |
 
 ## Step 1: re-pin to `197e18d` (2026-12-08)
@@ -133,3 +133,90 @@ How it was checked:
 
 Not run: Firefox and WebKit, and Playwright's own WebKit phone (the owner's
 machine).
+
+## Step 3: C6, long bookmark names and Space names (2026-12-08)
+
+The question: can a long name push something out of sight in the Bookmarks list,
+the Select Space list or the Space band under the transcripts?
+
+A sweep in Chrome measured it before any test was written: bookmark names (a
+normal long one, 44 capital Ws, emoji, Cyrillic, a short one, none), Space names
+(a normal long one, 80 capital Ws, emoji), both fonts, and windows 320, 360, 390,
+600, 721, 900 and 1280 px wide, on a text of 120,000 words so that the position
+reads "word 120,000 of 120,000".
+
+- **Space names were fine** everywhere: cut with an ellipsis, the buttons in
+  place, nothing scrolling sideways. Nothing was changed for them.
+- **Bookmark names were not, on narrow screens.** The position never shrank, so
+  the name got what was left. At 320 px the position was clipped and the name had
+  no room at all, and the same at 360 px in OpenDyslexic. At 390 px in
+  OpenDyslexic the name was gone too. At 360 px in the standard font it had 24 px.
+
+The change is CSS only, in `src/ui/Dialog.module.css`. The name asks for 6rem at
+least. When that does not fit beside the position, the position goes under the
+name, and on the narrowest screens it may wrap itself rather than be cut. A
+shorter name takes only its own width, so the position still follows right after
+it. The desktop keeps both on one line, which it can, because its window has one
+width.
+
+What looks different from 1.6.0:
+
+- Phones: the position is under a long name.
+- OpenDyslexic, at any width: the position is under a long name, because beside
+  it the name had 56 px, which showed about three letters.
+- The standard font from 600 px up: no change.
+
+How it was checked:
+
+- 10 new browser tests in `e2e/longNames.spec.ts`. Before the change 6 failed.
+  The 4 that passed are the short bookmark name and the three Space name tests,
+  which guard what already worked.
+- Broken on purpose, eight ways, each put back: no wrapping on the row, the name
+  asking for its full width, no `max-width` on the name, no ellipsis on the
+  bookmark name, a position that may not wrap, no ellipsis in the Space list, a
+  Space name that may not shrink, no ellipsis in the Space band. Each made a test
+  fail. The `max-width` break passed at first: the test measured the gap from the
+  name's box, which had stretched. It measures from the letters now.
+- The help page says what happens to a long name, in the Spaces and the Bookmarks
+  parts.
+- `npm run check`: 2,061 tests, the same number, and a build.
+- Google Chrome: the whole desktop suite, 148 passed. `e2e/phone.spec.ts` as a
+  Pixel 7 in Chrome, 7 passed.
+
+Not run: Firefox and WebKit, and Playwright's own WebKit phone (the owner's
+machine). Not checked against the desktop on screen.
+
+Seen on the way, not changed:
+
+- While reading, in a window 721 to 726 px wide, the page scrolls sideways by up
+  to 6 px, because the Bookmarks button in the row sticks out. It happens with
+  any names.
+- The desktop has two commits after the pin `197e18d`: test fixes, and the next
+  word's timer cancelled when the reader is destroyed. Nothing a user sees.
+
+Written differences from the desktop: where a long name would get less than 6rem
+beside the position, on a phone or in OpenDyslexic, the position is under the
+name, not after it.
+
+## Step 4: the surrounding words when the mark length changes (2026-12-08)
+
+The desktop had two faults here until 4.4.0. A new mark length moved the marks
+but left the surrounding words where they were until the next word, and on a
+scaled display the words started part way down the marks.
+
+The web has neither, so nothing in `src/` changed. The words and the marks are
+placed from the same CSS value, in CSS pixels. What was missing was a test.
+
+- 3 new browser tests in `e2e/marks.spec.ts`, one each at 100%, 150% and 200%
+  display scale. With the ticks on and a 96 px word: read, pause, make Mark length
+  60% in Settings, and read on. The words move down 24 px while still paused, and
+  the longer marks then end 8 px above them.
+- They passed at once, so they were checked by breaking the code on purpose, each
+  put back: the words using a fixed length (the three failed, and one older test),
+  the words learning the new length only when the marks next show, which is the
+  desktop's fault (the three failed), the words moving up when the marks are
+  hidden (the three failed), and the length divided by the display scale (150% and
+  200% failed, 100% passed, as it should).
+- The help page needs nothing for this: nothing a user sees changed.
+- `npm run check`: 2,061 tests and a build. Google Chrome with the phone tests:
+  158 passed. Not run: Firefox and WebKit.

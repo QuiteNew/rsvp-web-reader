@@ -337,21 +337,32 @@
 
 .bookmarkName {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.75rem;
+  column-gap: 0.75rem;
   font-family: var(--font-body);
   font-size: 1rem;
   color: var(--ink);
 }
 
+/* A long name is cut with an ellipsis and the position stays whole after it,
+   as on the desktop. The desktop's window has one width and the page does
+   not, so the name asks for 6rem at least: when that does not fit beside the
+   position, the position goes under it. A shorter name takes only its own
+   width, so the position follows right after it. */
 .bookmarkText {
+  flex: 1 1 6rem;
   min-width: 0;
+  max-width: max-content;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+/* On the narrowest screens the position does not fit on a line of its own
+   either, so it may wrap rather than be cut. */
 .bookmarkPosition {
-  flex: none;
+  min-width: 0;
+  white-space: normal;
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
   opacity: 0.75;

@@ -6,7 +6,7 @@ were left out of the web version on purpose. This file lists what is the same,
 what is missing, and the order to build the rest in. It is updated at the end of
 every step, and the log at the bottom says what changed and when.
 
-Last updated: 2026-12-08, after the owner called phase 7 done.
+Last updated: 2026-12-08, after phase 8, step 4.
 
 Nothing here starts until the owner says so. As in the brief, one phase at a
 time, and the owner confirms each one before the next starts.
@@ -26,10 +26,9 @@ fixtures are made from `197e18d`.
   export file have the same names and defaults. Only the data folder path is
   left out, because a browser has no folder to choose.
 - **The screens are mostly the same.** Of the 52 things compared in section 3,
-  35 are done and behave as the desktop does, 5 are done with a
-  difference that was chosen and is written down, 1 is probably done but not
-  proved, 8 are missing, and 3 belong to a desktop window or a folder and are
-  not for the web.
+  36 are done and behave as the desktop does, 5 are done with a
+  difference that was chosen and is written down, 8 are missing, and 3 belong
+  to a desktop window or a folder and are not for the web.
 - **The site is not behind on logic since our pin.** In the 49 desktop commits
   since `eccfc89`, `core/` changed in two files: `app_info.py` (the version) and
   the new `wheel_scroll.py` (mouse wheel over a list in Tk, not for the web).
@@ -47,19 +46,19 @@ fixtures are made from `197e18d`.
 49 commits between `eccfc89` (4.1.1) and `197e18d` (4.4.0). Read from the
 desktop repository, read-only.
 
-| Desktop change                                                               | Matters for the web?                                                                                             |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 4.2.0: Microsoft Store package, icons at Store sizes                         | No. The web icons were drawn from `33269d5` already                                                              |
-| A privacy policy page, linked from the README and the About dialog           | Partly. The web Help page has a privacy part. There is no page of its own to link to                             |
-| Third-party licence texts inside every build                                 | Done. The Licences window on the Data tab                                                                        |
-| 4.3.0: one-window labels and switches, smoother Settings scrolling           | No. Tk only                                                                                                      |
-| 4.4.0: dialogs sized to their content, long names cut with an ellipsis       | Partly. The speaker tag is done (R13). Bookmark names (C6) and the Space lists are still to check, see section 4 |
-| The speaker name tag kept inside the reading area                            | Done in phase 8, step 2, see R13                                                                                 |
-| Context words kept clear of the guide marks on scaled displays               | Probably done. 1.6.0 fixed the same thing in pixels. A test for "change the mark length" is still to add         |
-| Three Settings notes reworded (the Word size note, a full stop, a capital S) | Done in phase 8, step 1. The web follows the desktop's new words                                                 |
-| Three unused colour names removed from the palettes                          | Done in phase 8, step 1                                                                                          |
-| Chunking and Speaker cues windows close on Apply                             | Done. The web closes both                                                                                        |
-| Test fixes for Windows handles, fonts and test order                         | No. Desktop test suite only                                                                                      |
+| Desktop change                                                               | Matters for the web?                                                                         |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 4.2.0: Microsoft Store package, icons at Store sizes                         | No. The web icons were drawn from `33269d5` already                                          |
+| A privacy policy page, linked from the README and the About dialog           | Partly. The web Help page has a privacy part. There is no page of its own to link to         |
+| Third-party licence texts inside every build                                 | Done. The Licences window on the Data tab                                                    |
+| 4.3.0: one-window labels and switches, smoother Settings scrolling           | No. Tk only                                                                                  |
+| 4.4.0: dialogs sized to their content, long names cut with an ellipsis       | Done in phase 8. The speaker tag (R13) and bookmark names (C6). Space names were cut already |
+| The speaker name tag kept inside the reading area                            | Done in phase 8, step 2, see R13                                                             |
+| Context words kept clear of the guide marks on scaled displays               | Done. 1.6.0 fixed the same thing in pixels. Phase 8, step 4 added the test                   |
+| Three Settings notes reworded (the Word size note, a full stop, a capital S) | Done in phase 8, step 1. The web follows the desktop's new words                             |
+| Three unused colour names removed from the palettes                          | Done in phase 8, step 1                                                                      |
+| Chunking and Speaker cues windows close on Apply                             | Done. The web closes both                                                                    |
+| Test fixes for Windows handles, fonts and test order                         | No. Desktop test suite only                                                                  |
 
 ## 3. Feature comparison
 
@@ -92,19 +91,19 @@ How to read the State column:
 
 ### Reader controls
 
-| #   | Feature                                                                      | State   | Note                                                                                |
-| --- | ---------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------- |
-| C1  | Play, pause, restart, stop                                                   | Done    |                                                                                     |
-| C2  | Skip back and forward, with the buttons and the arrow keys, pause after skip | Done    |                                                                                     |
-| C3  | Progress slider, word X of Y, time left, percent read                        | Done    |                                                                                     |
-| C4  | Pause after using the slider                                                 | Done    |                                                                                     |
-| C5  | Bookmarks: B key, ticks under the slider, the list, jump, rename, delete     | Differs | Rename is a pencil button. The desktop uses a double click                          |
-| C6  | A long bookmark name cut with an ellipsis, the position kept whole after it  | Check   | Desktop 4.4.0. The web cuts the snippet at 44 characters. A long name is not tested |
-| C7  | Word size buttons and the size of the step                                   | Done    |                                                                                     |
-| C8  | Keyboard shortcuts: Space, arrows, Up and Down, R, B, C, Esc                 | Done    | The F key is C9                                                                     |
-| C9  | Focus mode: hide the sidebar and the page, leave only the words (F key)      | Missing | Main window only on the desktop                                                     |
-| C10 | The detached window: a transcript in its own window, reading on its own      | Missing | "Not now" in the decisions table                                                    |
-| C11 | Read just a selection: right-click, Play or Detach                           | Missing | A phone has no right-click, so it needs another way in                              |
+| #   | Feature                                                                      | State   | Note                                                               |
+| --- | ---------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------ |
+| C1  | Play, pause, restart, stop                                                   | Done    |                                                                    |
+| C2  | Skip back and forward, with the buttons and the arrow keys, pause after skip | Done    |                                                                    |
+| C3  | Progress slider, word X of Y, time left, percent read                        | Done    |                                                                    |
+| C4  | Pause after using the slider                                                 | Done    |                                                                    |
+| C5  | Bookmarks: B key, ticks under the slider, the list, jump, rename, delete     | Differs | Rename is a pencil button. The desktop uses a double click         |
+| C6  | A long bookmark name cut with an ellipsis, the position kept whole after it  | Done    | Phase 8, step 3. With little room the position goes under the name |
+| C7  | Word size buttons and the size of the step                                   | Done    |                                                                    |
+| C8  | Keyboard shortcuts: Space, arrows, Up and Down, R, B, C, Esc                 | Done    | The F key is C9                                                    |
+| C9  | Focus mode: hide the sidebar and the page, leave only the words (F key)      | Missing | Main window only on the desktop                                    |
+| C10 | The detached window: a transcript in its own window, reading on its own      | Missing | "Not now" in the decisions table                                   |
+| C11 | Read just a selection: right-click, Play or Detach                           | Missing | A phone has no right-click, so it needs another way in             |
 
 ### Transcripts and Spaces
 
@@ -177,10 +176,8 @@ Things nobody has checked yet, from STATUS.md and the progress notes:
    and raise the CI e2e job's time limit if the slow browser install happens
    again (the limit is 15 minutes, the install took 9 and a half).
 
-Smaller things the desktop's 4.4.0 work showed, to check when phase 8 starts:
+Smaller things the desktop's 4.4.0 work showed:
 
-- Long Space names in the Select Space and Move to Space lists. The sidebar's
-  Space name already gets an ellipsis. The picker has not been looked at.
 - A privacy page of its own, so there is something to link to. Not needed to
   announce, since Help covers it.
 
@@ -224,10 +221,15 @@ what the 4.4.0 work showed.
    area: 50 of 108 combinations of name, font, window width and Word size. It now
    keeps 12 pixels from both sides and a long name ends with an ellipsis. Details
    in [handoff/phase-8-progress.md](handoff/phase-8-progress.md).
-3. **C6, bookmark names and Space names.** Test a long name in the Bookmarks list
-   and in the Select Space list. Cut with an ellipsis and keep "word X of Y" whole.
-4. **The surrounding words when the mark length changes.** Test that they move
-   with the marks while paused.
+3. **C6, bookmark names and Space names. Done on 2026-12-08.** Space names were
+   already cut with an ellipsis, in the list and under the transcripts. A long
+   bookmark name was not safe on a narrow screen: the position was clipped and
+   the name left with no room. With little room, the position now goes under the
+   name.
+   Details in [handoff/phase-8-progress.md](handoff/phase-8-progress.md).
+4. **The surrounding words when the mark length changes. Done on 2026-12-08.**
+   They already move with the marks while paused, at 100%, 150% and 200% display
+   scale. Three tests hold it. Nothing in the app changed.
 5. Update the help page and the notes where they change, then release 1.6.1.
 
 What I need from the owner: nothing. All of it is in the repositories.
@@ -240,6 +242,7 @@ What I need from the owner: nothing. All of it is in the repositories.
    fixtures from the desktop's `transcript_store`.
 2. **T10, move a transcript to another Space.** The same, with `moveTranscript`.
    The desktop tells you to create another Space first when you only have one.
+   A long Space name in its list ends with an ellipsis, as on the desktop.
 3. **T12, sort.** The six orders and the saved choice are already there. This is
    only a button and a menu.
 4. **S7, the Stats tab.** The totals are already recorded. This is a screen, and
@@ -311,6 +314,18 @@ open, "Upgrading the test suite 3.0", which changes nothing for users.
   it links nothing it does not have to.
 
 ## 9. Log
+
+- 2026-12-08: phase 8, step 4 done. The surrounding words already follow a new
+  mark length while paused. Run: 3 new browser tests at three display scales,
+  four deliberate breaks, `npm run check`, the whole Chrome suite, and the phone
+  tests as a Pixel 7 in Chrome. Not run: Firefox, WebKit.
+
+- 2026-12-08: phase 8, step 3 done. Long Space names were fine. Long bookmark
+  names were not on narrow screens, and with little room the position now goes
+  under the name. Run: a sweep of names, both fonts and seven widths, 10 new
+  browser tests (6 failed before the change), eight deliberate breaks,
+  `npm run check`, the whole Chrome suite, and the phone tests as a Pixel 7 in
+  Chrome. Not run: Firefox, WebKit.
 
 - 2026-12-08: phase 8, step 2 done. The speaker tag ran past the reading area for
   long names. It is kept 12 px in from both sides now and cut with an ellipsis.

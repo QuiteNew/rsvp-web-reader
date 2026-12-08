@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { letTheClickSettle } from './helpers.js';
+
 // The guide marks, in a real browser: where they are drawn, which the unit
 // tests cannot tell. They have to sit above and below the focus letter, in
 // its middle, and go when reading is paused.
@@ -109,5 +111,76 @@ for (const size of [32, 96]) {
     ]);
     if (!mark || !line) throw new Error('something is not on the page');
     expect(Math.abs(line.y - (mark.y + mark.height) - 8)).toBeLessThan(1);
+  });
+}
+
+// A new mark length moves the surrounding words at once, also while paused,
+// when no marks are on screen and no new word comes to redraw them. The
+// desktop had two faults here until 4.4.0: the words stayed put until the next
+// word, and on a scaled display they started part way down the marks
+// (tests/test_context_ribbon_scaling.py). So this runs at three display scales.
+for (const scale of [1, 1.5, 2]) {
+  test.describe(`at ${scale * 100}% display scale`, () => {
+    test.use({ deviceScaleFactor: scale });
+
+    test('the surrounding words follow a new mark length while paused', async ({ page }) => {
+      await page.addInitScript(
+        `localStorage.setItem('rsvp-web-reader.settings', JSON.stringify({ peripheral_context_enabled: true, guide_mark_horizontal_enabled: true, default_font_size: 96 }))`,
+      );
+      await page.clock.install();
+      await page.goto('./');
+      await page.getByRole('button', { name: 'Add transcript' }).click();
+      await page.getByRole('button', { name: 'Blank transcript' }).click();
+      await page.getByLabel('Transcript title').fill('Marks');
+      await page.getByRole('button', { name: 'Create' }).click();
+      await page.getByLabel('Transcript text').fill(TEXT);
+
+      const line = page.getByTestId('context');
+      const marks = page.getByTestId('guide-marks').locator('span');
+      const top = async (): Promise<number> => {
+        const box = await line.boundingBox();
+        if (!box) throw new Error('the surrounding words are not on the page');
+        return box.y;
+      };
+      // From the lower end of the lower mark to the words under it. The clock
+      // stands still while reading, so the marks stay up to be measured.
+      const underTheMarks = async (): Promise<number> => {
+        const mark = await marks.nth(1).boundingBox();
+        if (!mark) throw new Error('the marks are not on the page');
+        return (await top()) - (mark.y + mark.height);
+      };
+      const standStill = async (): Promise<void> => {
+        const now = await page.evaluate(() => Date.now());
+        await page.clock.pauseAt(now + 1000);
+      };
+
+      await standStill();
+      await page.getByRole('button', { name: 'Start reading' }).click();
+      expect(Math.abs((await underTheMarks()) - 8)).toBeLessThan(1);
+      const shortMarks = await top();
+
+      await page.getByRole('button', { name: 'Pause' }).click();
+      await page.clock.resume();
+      await letTheClickSettle(page);
+      await expect(marks).toHaveCount(0);
+      // The words do not move up into the room the marks left.
+      expect(await top()).toBe(shortMarks);
+
+      await page.getByRole('button', { name: 'Settings' }).click();
+      await page.getByRole('slider', { name: 'Mark length' }).press('End');
+      await page.getByRole('button', { name: 'Apply' }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      // Still paused, and already down by what the marks grew: from 35% of
+      // 96 px, 34 px, to 60% of it, 58 px.
+      await expect(marks).toHaveCount(0);
+      const longMarks = await top();
+      expect(Math.abs(longMarks - shortMarks - 24)).toBeLessThan(1);
+
+      // Reading on, the longer marks end 8 px above where the words already are.
+      await standStill();
+      await page.getByRole('button', { name: 'Play', exact: true }).click();
+      expect(Math.abs((await underTheMarks()) - 8)).toBeLessThan(1);
+      expect(Math.abs((await top()) - longMarks)).toBeLessThan(1);
+    });
   });
 }
