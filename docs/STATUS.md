@@ -3,11 +3,13 @@
 Where the port stands. Update this at the end of every phase, and whenever a
 decision is made. The plan itself is in [WEB_PORT_BRIEF.md](../WEB_PORT_BRIEF.md).
 
-Last updated: 2026-12-08. Phases 0 to 6 are done (phase 5 called done by
-the owner on 2026-11-22, phase 6 on 2026-11-29). Phase 7, the last phase of
-the brief, is built and `v1.6.0` is prepared (see "Version 1.6.0" below):
-[handoff/phase-7-progress.md](handoff/phase-7-progress.md) has the plan,
-the owner's answers and each step. The first release, `v1.0.0`, is out: tagged by
+Last updated: 2026-12-08. Phases 0 to 7 are done (phase 5 called done by
+the owner on 2026-11-22, phase 6 on 2026-11-29, phase 7 on 2026-12-08).
+Phase 7 was the last phase of the brief, and `v1.6.0` is out (see "Version
+1.6.0" below): [handoff/phase-7-progress.md](handoff/phase-7-progress.md) has
+the plan, the owner's answers and each step. What comes after the brief, the
+comparison with the newer desktop app and the order to build the rest in, is
+in [PARITY_PLAN.md](PARITY_PLAN.md). The first release, `v1.0.0`, is out: tagged by
 the owner on 2026-11-18 on `aebce68`. `v1.1.0`, which adds importing files,
 is out too: tagged on `74b3323`, and so are `v1.2.0`, with letter spacing,
 tagged on `4187651`, `v1.3.0` on `11430ac`, `v1.4.0` on `d021786` and
@@ -33,7 +35,8 @@ Each adds features and breaks nothing, so none is a major version.
 | 4     | The reading experience                 | Done. Colours, settings search, themes, guide marks, the surrounding-words line, the position slider, bookmarks, chunking, keyboard shortcuts, auto-fit and the scrollbar for wide flashes, the Settings window, the Normalize button. Confirmed by the owner on 2026-11-17. See [handoff/phase-4-progress.md](handoff/phase-4-progress.md). Released as 1.0.0, see "The first release" |
 | 5     | Importing files                        | Done. Text, subtitles, Markdown, web pages, Word and PDF, read in the browser. pdf.js for PDF, own code for the rest. Called done by the owner on 2026-11-22. See [handoff/phase-5-progress.md](handoff/phase-5-progress.md). Released as 1.1.0                                                                                                                                         |
 | 6     | Comfort and the rest                   | Done. Letter spacing is out as 1.2.0, the font and bold word starts as 1.3.0, reading profiles as 1.4.0, speaker cues and the HTML import fix as 1.5.0. Called done by the owner on 2026-11-29. See [handoff/phase-6-progress.md](handoff/phase-6-progress.md)                                                                                                                          |
-| 7     | Offline and polish                     | Built. The icon and manifest, offline use, accessibility, the note about flashing, licences, the help page, housekeeping and the phone checks. Prepared as 1.6.0 on 2026-12-08. See [handoff/phase-7-progress.md](handoff/phase-7-progress.md)                                                                                                                                          |
+| 7     | Offline and polish                     | Done. The icon and manifest, offline use, accessibility, the note about flashing, licences, the help page, housekeeping and the phone checks. Called done by the owner on 2026-12-08, released as 1.6.0. See [handoff/phase-7-progress.md](handoff/phase-7-progress.md)                                                                                                                 |
+| 8     | Catching up with desktop 4.4.0         | In progress, from 2026-12-08. Step 1 done: the fixtures are made from `197e18d`, and the web follows three Settings notes and three colour names. Release 1.6.1 at the end. See [PARITY_PLAN.md](PARITY_PLAN.md) and [handoff/phase-8-progress.md](handoff/phase-8-progress.md)                                                                                                         |
 
 ## Phase 0: what was checked, and where
 
@@ -668,7 +671,7 @@ What it still does not have, besides the lists for 1.0.0 to 1.4.0 above:
 
 ## Version 1.6.0
 
-Prepared on 2026-12-08, the phase 7 release:
+Prepared and released by the owner on 2026-12-08, the phase 7 release:
 `APP_VERSION`, `package.json` and `package-lock.json` at 1.6.0.
 
 What it adds:
@@ -745,12 +748,14 @@ What it still does not have, besides the lists for 1.0.0 to 1.5.0 above:
 | Text after a dropped HTML element  | Kept, a written difference from the desktop. The owner's call on 2026-11-23, built on 2026-11-28                                                                                                |
 | Updates of the offline site        | Quietly: a new version is fetched in the background and used once every tab of the site is closed. The owner's call on 2026-11-29                                                               |
 | Help page                          | The desktop's Usage and FAQ, adapted to the web, with a short privacy part. The owner's call on 2026-11-29                                                                                      |
-| Phase 7 release                    | `v1.6.0`, the owner's call on 2026-11-29                                                                                                                                                        |
+| Phase 7 release                    | `v1.6.0`, the owner's call on 2026-11-29. Released on 2026-12-08                                                                                                                                |
 | Note about flashing                | Start reading answers it for one visit. Do not show again turns it off in that browser, and a switch in Settings turns it back on. The owner's call on 2026-12-01                               |
 | Closing during a save              | A copy of the library in local storage, used on the next visit if newer. The owner's call on 2026-12-01                                                                                         |
 | Dependabot                         | Minor and patch grouped, each new major alone, `@types/node` majors by hand with `.nvmrc`. The owner's call on 2026-12-01                                                                       |
 | Phone checks                       | Playwright's copies of a Pixel 7 and an iPhone SE in the browser tests, and the owner's own Android phone by hand. The owner's call on 2026-12-07                                               |
 | Browser tests in CI                | On every push since 2026-11-26, and the deploy waits for them. WebKit one test at a time on the owner's Windows machine                                                                         |
+| Work after the brief               | A plan in [PARITY_PLAN.md](PARITY_PLAN.md), kept up to date, one phase at a time, the owner confirming each. The owner's call on 2026-12-08                                                     |
+| Desktop pin                        | `197e18d` (4.4.0) for all the fixtures since 2026-12-08. Before that `8112ff1` and `eccfc89`, both 4.1.1. The icons stay at `33269d5`. The owner's call on 2026-12-08, by starting phase 8      |
 
 ## Versions in use
 

@@ -29,9 +29,10 @@ export interface DefaultsEntry {
 
 export const DEFAULTS_NOTE =
   'Speed, the three colours and the word size are what new transcripts start with. Everything else here applies to all transcripts straight away.';
-export const WPM_APPLY_NOTE = 'Changes for the WPM slider take effect after clicking Apply.';
+export const WPM_APPLY_NOTE =
+  'Changes to the speed, the colours and the word size take effect after clicking Apply.';
 export const SKIP_NOTE =
-  'Skip controls below apply immediately, to the current transcript and all future ones';
+  'Skip controls below apply immediately, to the current transcript and all future ones.';
 export const NO_MATCH_TEXT = 'No settings match your search.';
 export const RESET_NOTE_TEXT = 'Clear the search to show the reset button.';
 export const RESET_BUTTON_TEXT = 'Reset to Original Defaults';
@@ -145,7 +146,7 @@ const ENTRIES: readonly DefaultsEntry[] = [
     name: 'Mark length',
     keywords: 'guide marks vertical lines height size percent percentage crosshair',
     description:
-      'Length of the vertical guide marks, as a percentage of the current word so they keep scaling with the Word Size setting above. Applies globally.',
+      'Length of the vertical guide marks, as a percentage of the current word so they keep scaling with the Word size setting above. Applies globally.',
     searchable: true,
   },
   {

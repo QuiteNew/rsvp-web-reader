@@ -1,0 +1,323 @@
+# Plan after 1.6.0: catching up with the desktop app
+
+This is the working plan for what comes after the brief. The brief ended with
+phase 7 and `v1.6.0`. The desktop app kept growing, and a few of its features
+were left out of the web version on purpose. This file lists what is the same,
+what is missing, and the order to build the rest in. It is updated at the end of
+every step, and the log at the bottom says what changed and when.
+
+Last updated: 2026-12-08, after the owner called phase 7 done.
+
+Nothing here starts until the owner says so. As in the brief, one phase at a
+time, and the owner confirms each one before the next starts.
+
+## 1. Where we stand
+
+Compared against the desktop at `197e18d` (version 4.4.0, 2026-12-08). The web
+version was ported from `eccfc89` (version 4.1.1), and its icons come from
+`33269d5` (version 4.2.0). Since 2026-12-08 (phase 8, step 1) all the golden
+fixtures are made from `197e18d`.
+
+- **The reading logic is the same.** The desktop has 33 modules in `core/`.
+  29 are ported or have a web replacement, checked against fixtures and tests
+  taken from the desktop's own code. The other 4 only make sense for a
+  Tk window: `self_check`, `text_fit`, `wheel_scroll` and `window_placement`.
+- **The saved data is the same.** All 47 settings, the transcript fields and the
+  export file have the same names and defaults. Only the data folder path is
+  left out, because a browser has no folder to choose.
+- **The screens are mostly the same.** Of the 52 things compared in section 3,
+  34 are done and behave as the desktop does, 5 are done with a
+  difference that was chosen and is written down, 2 are probably done but not
+  proved, 8 are missing, and 3 belong to a desktop window or a folder and are
+  not for the web.
+- **The site is not behind on logic since our pin.** In the 49 desktop commits
+  since `eccfc89`, `core/` changed in two files: `app_info.py` (the version) and
+  the new `wheel_scroll.py` (mouse wheel over a list in Tk, not for the web).
+  Making the fixtures again found two small differences outside `core/`, three
+  Settings notes and three unused colour names, and both were fixed.
+  The rest is window layout for Tk, the Microsoft Store package, and a privacy
+  policy page. Section 2 has the few that matter for the web.
+- **The web version has things the desktop does not:** offline use and install as
+  an app, phones, a note about flashing, a help page, an accessibility pass, a
+  Licences window, a Content-Security-Policy, and a copy of the library that
+  survives closing the page during a save. See section 5.
+
+## 2. What the desktop changed since our pin
+
+49 commits between `eccfc89` (4.1.1) and `197e18d` (4.4.0). Read from the
+desktop repository, read-only.
+
+| Desktop change                                                               | Matters for the web?                                                                                     |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 4.2.0: Microsoft Store package, icons at Store sizes                         | No. The web icons were drawn from `33269d5` already                                                      |
+| A privacy policy page, linked from the README and the About dialog           | Partly. The web Help page has a privacy part. There is no page of its own to link to                     |
+| Third-party licence texts inside every build                                 | Done. The Licences window on the Data tab                                                                |
+| 4.3.0: one-window labels and switches, smoother Settings scrolling           | No. Tk only                                                                                              |
+| 4.4.0: dialogs sized to their content, long names cut with an ellipsis       | Partly. Three of them could apply, see C6, R13 and the notes under section 4                             |
+| The speaker name tag kept inside the reading area                            | Check. The web tag has no width limit, see R13                                                           |
+| Context words kept clear of the guide marks on scaled displays               | Probably done. 1.6.0 fixed the same thing in pixels. A test for "change the mark length" is still to add |
+| Three Settings notes reworded (the Word size note, a full stop, a capital S) | Done in phase 8, step 1. The web follows the desktop's new words                                         |
+| Three unused colour names removed from the palettes                          | Done in phase 8, step 1                                                                                  |
+| Chunking and Speaker cues windows close on Apply                             | Done. The web closes both                                                                                |
+| Test fixes for Windows handles, fonts and test order                         | No. Desktop test suite only                                                                              |
+
+## 3. Feature comparison
+
+How to read the State column:
+
+- **Done**: the web has it and behaves as the desktop does, or better.
+- **Differs**: the web has it, with a difference that was chosen and is written
+  down.
+- **Check**: probably there, but nobody has proved it against the desktop yet.
+- **Missing**: the web does not have it.
+- **Not for the web**: it belongs to a desktop window or a folder on disk.
+
+### Reading
+
+| #   | Feature                                                                              | State   | Note                                                                                                      |
+| --- | ------------------------------------------------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------- |
+| R1  | Words flashed one at a time, the highlighted letter fixed on one spot                | Done    | Checked against the desktop's fixtures                                                                    |
+| R2  | Speed from 100 to 1000 WPM, Up and Down keys                                         | Done    |                                                                                                           |
+| R3  | Pauses at punctuation, slowing down for long words, ease in, rewind on resume        | Done    |                                                                                                           |
+| R4  | Guide marks: length, thickness, colour, horizontal lines, vertical offset            | Done    |                                                                                                           |
+| R5  | The line of surrounding words                                                        | Done    |                                                                                                           |
+| R6  | Chunking, fixed and adaptive, the quick Group control and the Configure window       | Done    |                                                                                                           |
+| R7  | Auto-fit, the scrollbar for wide flashes, the centre button and the C key            | Done    |                                                                                                           |
+| R8  | Letter spacing, four levels                                                          | Done    |                                                                                                           |
+| R9  | OpenDyslexic font for the whole page                                                 | Done    | Applies when Apply is pressed. The desktop needs a restart                                                |
+| R10 | Speaker cues: the name tag and the flash                                             | Done    | The flash is left out when the browser asks for less motion                                               |
+| R11 | Speaker cues: the chimes                                                             | Done    | Plays in any browser with Web Audio. The desktop plays them on Windows only                               |
+| R12 | Speaker cues: the window with each transcript's speakers (rename, switch off, merge) | Differs | Apply closes the window, the owner's call. The desktop keeps it open                                      |
+| R13 | A long speaker name cut with an ellipsis so it stays inside the reading area         | Check   | Desktop 4.4.0. The web tag has `white-space: pre` and no limit. Test at a big Word size with OpenDyslexic |
+
+### Reader controls
+
+| #   | Feature                                                                      | State   | Note                                                                                |
+| --- | ---------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------- |
+| C1  | Play, pause, restart, stop                                                   | Done    |                                                                                     |
+| C2  | Skip back and forward, with the buttons and the arrow keys, pause after skip | Done    |                                                                                     |
+| C3  | Progress slider, word X of Y, time left, percent read                        | Done    |                                                                                     |
+| C4  | Pause after using the slider                                                 | Done    |                                                                                     |
+| C5  | Bookmarks: B key, ticks under the slider, the list, jump, rename, delete     | Differs | Rename is a pencil button. The desktop uses a double click                          |
+| C6  | A long bookmark name cut with an ellipsis, the position kept whole after it  | Check   | Desktop 4.4.0. The web cuts the snippet at 44 characters. A long name is not tested |
+| C7  | Word size buttons and the size of the step                                   | Done    |                                                                                     |
+| C8  | Keyboard shortcuts: Space, arrows, Up and Down, R, B, C, Esc                 | Done    | The F key is C9                                                                     |
+| C9  | Focus mode: hide the sidebar and the page, leave only the words (F key)      | Missing | Main window only on the desktop                                                     |
+| C10 | The detached window: a transcript in its own window, reading on its own      | Missing | "Not now" in the decisions table                                                    |
+| C11 | Read just a selection: right-click, Play or Detach                           | Missing | A phone has no right-click, so it needs another way in                              |
+
+### Transcripts and Spaces
+
+| #   | Feature                                                                     | State   | Note                                                                                                             |
+| --- | --------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
+| T1  | Create a blank transcript                                                   | Differs | Only the title is asked. It goes into the Space you are in. The desktop asks for both                            |
+| T2  | Add from a file: text, subtitles, Markdown, web pages, Word, PDF            | Done    | Read in the browser, nothing uploaded                                                                            |
+| T3  | The messages for files that cannot be read, the warning for very large ones | Done    |                                                                                                                  |
+| T4  | Edit the text, Start reading, carry on from where reading stopped           | Done    |                                                                                                                  |
+| T5  | Normalize with its undo, and the split-long-paragraphs setting              | Done    |                                                                                                                  |
+| T6  | Bold word starts in the text box, and Ctrl+C that carries the bold          | Done    | The text box is read only while it is on. No limit on long lines                                                 |
+| T7  | Right-click on a selection: Copy with bold                                  | Missing | Small. The keyboard copy already carries the bold                                                                |
+| T8  | Delete a transcript, after a confirmation                                   | Done    |                                                                                                                  |
+| T9  | Rename a transcript                                                         | Missing | Left out in phase 4 on purpose, "could be added later"                                                           |
+| T10 | Move a transcript to another Space                                          | Missing | Same                                                                                                             |
+| T11 | Search transcripts by title                                                 | Done    |                                                                                                                  |
+| T12 | Sort: six orders, remembered                                                | Missing | The order is already saved in the settings and `transcriptSort.ts` is ported. No button                          |
+| T13 | The open transcript marked in the list                                      | Done    |                                                                                                                  |
+| T14 | Reopen the last transcript at launch, paused on the same word               | Done    |                                                                                                                  |
+| T15 | Spaces: create, switch, rename, delete                                      | Differs | An empty Space is deleted with no confirmation. The desktop asks. Clicking away from a rename keeps the old name |
+| T16 | A transcript's own font, highlight and background colours                   | Done    |                                                                                                                  |
+| T17 | Position, drafts and pauses saved automatically                             | Done    |                                                                                                                  |
+
+### Settings and data
+
+| #   | Feature                                                                          | State           | Note                                                                                                                           |
+| --- | -------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| S1  | The Defaults tab, every control                                                  | Done            |                                                                                                                                |
+| S2  | Search in settings, Reset to Original Defaults                                   | Done            |                                                                                                                                |
+| S3  | Appearance: theme, font, letter spacing                                          | Done            |                                                                                                                                |
+| S4  | Reading profiles: save, apply, update, rename, delete                            | Done            |                                                                                                                                |
+| S5  | Export and import, Replace and Add, in the desktop's file format                 | Done            | Reading a desktop export is tested against the desktop's code. Opening a web export in the real desktop app has not been tried |
+| S6  | An unreadable save is kept aside before anything is saved over it                | Done            |                                                                                                                                |
+| S7  | The Stats tab: times read, words read, time spent, for each transcript           | Missing         | The reader already records them (`addSessionStats`). There is no screen for them                                               |
+| S8  | The Layout tab: window size, sidebar width, bottom band height, free-form resize | Not for the web | Window size is the browser's. Sidebar width and band height could be a drag handle, see question 3                             |
+| S9  | Choosing the data folder                                                         | Not for the web | A browser keeps its own storage. Export and import cover moving data                                                           |
+| S10 | The window's size and place remembered                                           | Not for the web |                                                                                                                                |
+| S11 | The About dialog: icon, name, version, licence, project link, privacy link       | Differs         | The version and the Licences are on the Data tab. Privacy is a part of the Help page. There is no dialog                       |
+
+## 4. Before announcing the site
+
+The site is already public: `v1.0.0` was tagged on 2026-11-18 and the page has
+been reachable since. What is undecided is announcing it, so
+this list is about that, and it is the owner's call which items are needed. None
+of it needs new code.
+
+Things nobody has checked yet, from STATUS.md and the progress notes:
+
+1. **A real iPhone.** Safari's sound, its silent switch, the separate data of an
+   installed app, and the icon on the home screen. Only emulated phones and an
+   Android phone have been tried.
+2. **A real screen reader.** NVDA, JAWS, VoiceOver or TalkBack. The automated
+   check (axe) passes on every screen, but it cannot judge whether the page makes
+   sense when read out.
+3. **Export and import with the real desktop app, in both directions, by hand.**
+   The site promises the same file format. Reading a desktop export is tested
+   against the desktop's code, but a web export has never been opened in the
+   desktop app, and this is the one claim a user can test in a minute.
+4. **The French patent note for bold word starts** (FR1755215). The desktop's
+   design note says its status was never checked, and it has not been checked
+   here either. The owner should read it before a public announcement. This is
+   not legal advice and the assistant cannot give any.
+5. **The chime in real Safari.** The tests cover the samples and the silence
+   without Web Audio, not the sound.
+6. **Install and the offline reload in Chrome on a computer, by hand.** The
+   browser tests cover the offline part.
+7. **The eye and ear checks next to the desktop app:** the chimes, the speaker
+   tag, the Profiles tab, and the font.
+8. **On GitHub:** close Dependabot's pull request #1, switch on Dependabot alerts,
+   and raise the CI e2e job's time limit if the slow browser install happens
+   again (the limit is 15 minutes, the install took 9 and a half).
+
+Smaller things the desktop's 4.4.0 work showed, to check when phase 8 starts:
+
+- Long Space names in the Select Space and Move to Space lists. The sidebar's
+  Space name already gets an ellipsis. The picker has not been looked at.
+- A privacy page of its own, so there is something to link to. Not needed to
+  announce, since Help covers it.
+
+## 5. What the web version has that the desktop does not
+
+Not counted in section 3.
+
+- Offline use after the first visit, and installing as an app with its own window
+  and icon.
+- A page that fits a phone, with everything working by touch.
+- A note about flashing and seizures before reading starts, with Do not show
+  again.
+- A Help page with the usage guide and the questions, offline too.
+- An accessibility pass: windows keep the focus inside and give it back, button
+  colours with enough contrast, a note for screen readers, axe on every screen.
+- A Licences window with every licence in full.
+- A Content-Security-Policy in every page.
+- A copy of the library kept in local storage, so closing the page during a save
+  loses nothing.
+- Chimes in every browser, not only on Windows.
+
+## 6. The plan
+
+Four phases, in this order. Each ends with a release, and the owner confirms
+each one before the next starts. The order is by size and risk: first what costs
+little and needs no decisions, then the features whose data already exists, then
+the reading windows, which are the biggest.
+
+### Phase 8: catch up with 4.4.0, small fixes (release 1.6.1)
+
+Nothing new for the user. It proves the port still matches the desktop and fixes
+what the 4.4.0 work showed.
+
+1. **Re-pin to `197e18d`. Done on 2026-12-08.** Made the golden fixtures again
+   from the desktop's current code, with Python 3.13, twice, and compared them
+   with the ones in the repository. 28 of 30 files differed only in the commit and
+   version they record. Two had real differences, three Settings notes and three
+   unused colour names, both ported. Details in
+   [handoff/phase-8-progress.md](handoff/phase-8-progress.md).
+2. **R13, the speaker tag.** Write the test first: a long name, a big Word size,
+   OpenDyslexic, both tag positions, on a narrow window. If the tag runs past the
+   edge, cut it with an ellipsis the way the desktop does, with a margin of 12
+   pixels on each side.
+3. **C6, bookmark names and Space names.** Test a long name in the Bookmarks list
+   and in the Select Space list. Cut with an ellipsis and keep "word X of Y" whole.
+4. **The surrounding words when the mark length changes.** Test that they move
+   with the marks while paused.
+5. Update the help page and the notes where they change, then release 1.6.1.
+
+What I need from the owner: nothing. All of it is in the repositories.
+
+### Phase 9: the library features whose data already exists (release 1.7.0)
+
+1. **T9, rename a transcript.** The desktop does it with a double click on the
+   title. On a phone there is no double click, so the web can use a pencil button
+   like the bookmarks. A new `renameTranscript` in `src/core/library.ts` with
+   fixtures from the desktop's `transcript_store`.
+2. **T10, move a transcript to another Space.** The same, with `moveTranscript`.
+   The desktop tells you to create another Space first when you only have one.
+3. **T12, sort.** The six orders and the saved choice are already there. This is
+   only a button and a menu.
+4. **S7, the Stats tab.** The totals are already recorded. This is a screen, and
+   the check is that the numbers match the desktop's rules: they update when a
+   session ends, not while paused.
+5. **T1 and T15, the two small differences.** Ask for the Space when a
+   transcript is added, and a confirmation when a Space is deleted? Both are the
+   owner's call, see question 4.
+
+What I need from the owner: the desktop project's design notes on sorting, the
+stats, and renaming and moving transcripts, if they exist. They are not in the
+repository.
+
+### Phase 10: reading modes (release 1.8.0, and 1.9.0 for the detached window)
+
+1. **C9, focus mode.** Hide the sidebar and the header, leave the words, F to
+   toggle. The browser's own full screen is an option and a decision.
+2. **C11, read a selection.** Play only the selected text, with chunking and the
+   speakers of the whole transcript, and never changing the saved position or the
+   stats. It needs a way in that works on a phone.
+3. **T7, Copy with bold from a right-click menu.** Small, and does not need to
+   wait for the others.
+4. **C10, the detached window.** The hardest, and the least useful on a phone.
+   Research first, as in phase 5: opening a second window of the site that reads
+   on its own and keeps its settings in step, or the browser's Picture in Picture
+   window, which not every browser has. Look up current support, test it
+   offline and as an installed app, and then the owner decides. It may end as
+   "not for the web", which is a fine answer.
+
+What I need from the owner: the design notes on focus mode, the detached window
+and selection reading, when each one starts.
+
+### Phase 11: the Layout tab (only if wanted)
+
+Sidebar width and the bottom band's height as drag handles, saved in the same
+settings the desktop has. Window size and free-form resize do not apply to a
+page. Skipping it is a reasonable choice.
+
+### After that: keeping up with the desktop
+
+At the start of every phase, run `git log` from the pinned commit to the desktop's
+latest and read what changed in `core/` and `gui/`. Anything that changes what the
+user sees becomes a new row in section 3. The desktop's own roadmap has one item
+open, "Upgrading the test suite 3.0", which changes nothing for users.
+
+## 7. Questions for the owner
+
+1. **What does "live" mean to you?** The site is reachable now. If you mean
+   announcing it, which items in section 4 do you want done first? My view: 3
+   (the export in both directions) and 4 (the patent note) are the two that touch
+   a promise or a risk, and the rest are about confidence. That is a view, not
+   a rule.
+2. **Which "Missing" rows do you want at all?** Section 3 lists 8 missing and 3
+   that are not for the web. Phase 11 and the detached window are the two I
+   would drop first.
+3. **The Layout tab.** Is a draggable sidebar width and band height worth a
+   phase, or is the Layout tab "not for the web"?
+4. **Two differences to keep or close:** asking for the Space when a transcript
+   is added (T1), and confirming when an empty Space is deleted (T15). Both are
+   written down as differences today.
+5. **The detached window:** yes, no, or decide after the research in phase 10?
+
+## 8. How this file is kept
+
+- It is updated at the end of every step: a row changes state, a decision is
+  written down, and the log below gets a line.
+- A row only becomes Done after something was run, and the note says what.
+- STATUS.md stays the record of what each release has. This file is the plan, and
+  it links nothing it does not have to.
+
+## 9. Log
+
+- 2026-12-08: phase 8 started. Step 1 done: the fixtures are made from `197e18d`,
+  and the web follows the desktop on three Settings notes and three colour names.
+  Run: the fixture script twice, `npm run check`, 23 browser tests in Chrome. Not
+  run: Firefox, WebKit. See handoff/phase-8-progress.md.
+- 2026-12-08: written, after the owner called phase 7 done. Read the desktop at
+  `197e18d` (4.4.0) against the web version at `3790a2c` (1.6.0). The comparison
+  is from the desktop's README, its usage guide and its code, and from the web
+  app's code and notes. Not run: the desktop app itself, and the web app against
+  it. Rows marked Check were not tested.

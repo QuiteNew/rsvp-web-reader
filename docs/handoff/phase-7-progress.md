@@ -16,7 +16,7 @@ day and ends with `v1.6.0`.
 | 7. The help page                    | Done                         |
 | 8. Housekeeping                     | Done, confirmed by the owner |
 | 9. Browser checks, and a real phone | Done, no iPhone, see below   |
-| 10. Release `v1.6.0`                | Prepared, see Step 10 below  |
+| 10. Release `v1.6.0`                | Done, released 2026-12-08    |
 
 ## Step 1: the owner's answers
 
@@ -1196,8 +1196,9 @@ has no iPhone.
 - The version in `package.json` and `package-lock.json` was changed by
   hand on the lines `npm version` changes, since npm 10 here rewrites other
   parts of the lock (step 8).
-- Phase 7 is the last phase of the brief. After the tag the owner calls
-  it done.
+- Phase 7 is the last phase of the brief. The owner tagged `v1.6.0` and
+  called phase 7 done on 2026-12-08. What comes next is in
+  [../PARITY_PLAN.md](../PARITY_PLAN.md).
 
 ## Carried over from earlier phases
 

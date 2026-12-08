@@ -1,5 +1,5 @@
 {
- "meta": {"written_by": "tools/fixtures/generate.py", "desktop_repository": "QuiteNew/rsvp-desktop-reader", "desktop_commit": "8112ff1b4d0f23cc2174db6e9e418094d320f453", "desktop_version": "4.1.1", "python": "3.13", "unicode": "15.1.0"},
+ "meta": {"written_by": "tools/fixtures/generate.py", "desktop_repository": "QuiteNew/rsvp-desktop-reader", "desktop_commit": "197e18d73b8d105b68f759fb3971316d381620e3", "desktop_version": "4.4.0", "python": "3.13", "unicode": "15.1.0"},
  "functions": {
   "scenarios": [
    {"text":"","options":{},"total_words":0,"start":[[0,true,200,200,0,null,null],{"frame":null,"chunk":null,"around":[[],null,[]],"around_chunk":[[],null,[]],"around_none":[[],null,[]],"chunks":"one per word","chunk_texts":"one per word","turn_starts":[],"turn_speakers":[]}],"steps":[["advance",[],[0,true,200,200,0,null,null],{"frame":null,"chunk":null,"around":[[],null,[]],"around_chunk":[[],null,[]],"around_none":[[],null,[]]}]],"frames":[]},

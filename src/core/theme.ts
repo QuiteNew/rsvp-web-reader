@@ -10,7 +10,6 @@ export type Palette = Readonly<Record<string, string>>;
 export const LIGHT_PALETTE: Palette = {
   hearth_paper: '#F6EFE3',
   cocoa_ink: '#3B2E27',
-  cocoa_ink_light: '#4A3C33',
   warm_taupe: '#ECE0CF',
   warm_mocha: '#B7A38A',
   dusk_blue: '#6E8496',
@@ -18,14 +17,11 @@ export const LIGHT_PALETTE: Palette = {
   ember_glow: '#D98A3D',
   ember_glow_hover: '#C17A2F',
   warm_line: '#D6C4AC',
-  text_on_light: '#3B2E27',
-  text_on_dark: '#F6EFE3',
 };
 
 export const DARK_PALETTE: Palette = {
   hearth_paper: '#1D1712',
   cocoa_ink: '#F2E8DC',
-  cocoa_ink_light: '#D9CBB8',
   warm_taupe: '#2E2419',
   warm_mocha: '#4A3826',
   dusk_blue: '#7C93A3',
@@ -33,8 +29,6 @@ export const DARK_PALETTE: Palette = {
   ember_glow: '#A8672E',
   ember_glow_hover: '#BF7A3B',
   warm_line: '#7A6248',
-  text_on_light: '#F2E8DC',
-  text_on_dark: '#1D1712',
 };
 
 // What a new transcript reads in when the theme is dark, and what the guide
