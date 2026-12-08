@@ -7,6 +7,7 @@ import {
   SPEAKER_TAG_BOTTOM_MARGIN_PX,
   SPEAKER_TAG_CORNER_MARGIN_PX,
   SPEAKER_TAG_MIN_TOP_PX,
+  SPEAKER_TAG_SIDE_MARGIN_PX,
   SPEAKER_TAG_SIZE_RATIO,
   flashBackground,
   speakerTagColor,
@@ -25,6 +26,7 @@ describe('the numbers', () => {
     expect(SPEAKER_TAG_BOTTOM_MARGIN_PX).toBe(8);
     expect(SPEAKER_TAG_MIN_TOP_PX).toBe(4);
     expect(SPEAKER_TAG_CORNER_MARGIN_PX).toBe(12);
+    expect(SPEAKER_TAG_SIDE_MARGIN_PX).toBe(12);
     expect(SPEAKER_FLASH_MS).toBe(330);
     expect(SPEAKER_FLASH_WARMTH).toBe(0.18);
   });

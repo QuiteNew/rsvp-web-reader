@@ -26,8 +26,8 @@ fixtures are made from `197e18d`.
   export file have the same names and defaults. Only the data folder path is
   left out, because a browser has no folder to choose.
 - **The screens are mostly the same.** Of the 52 things compared in section 3,
-  34 are done and behave as the desktop does, 5 are done with a
-  difference that was chosen and is written down, 2 are probably done but not
+  35 are done and behave as the desktop does, 5 are done with a
+  difference that was chosen and is written down, 1 is probably done but not
   proved, 8 are missing, and 3 belong to a desktop window or a folder and are
   not for the web.
 - **The site is not behind on logic since our pin.** In the 49 desktop commits
@@ -47,19 +47,19 @@ fixtures are made from `197e18d`.
 49 commits between `eccfc89` (4.1.1) and `197e18d` (4.4.0). Read from the
 desktop repository, read-only.
 
-| Desktop change                                                               | Matters for the web?                                                                                     |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| 4.2.0: Microsoft Store package, icons at Store sizes                         | No. The web icons were drawn from `33269d5` already                                                      |
-| A privacy policy page, linked from the README and the About dialog           | Partly. The web Help page has a privacy part. There is no page of its own to link to                     |
-| Third-party licence texts inside every build                                 | Done. The Licences window on the Data tab                                                                |
-| 4.3.0: one-window labels and switches, smoother Settings scrolling           | No. Tk only                                                                                              |
-| 4.4.0: dialogs sized to their content, long names cut with an ellipsis       | Partly. Three of them could apply, see C6, R13 and the notes under section 4                             |
-| The speaker name tag kept inside the reading area                            | Check. The web tag has no width limit, see R13                                                           |
-| Context words kept clear of the guide marks on scaled displays               | Probably done. 1.6.0 fixed the same thing in pixels. A test for "change the mark length" is still to add |
-| Three Settings notes reworded (the Word size note, a full stop, a capital S) | Done in phase 8, step 1. The web follows the desktop's new words                                         |
-| Three unused colour names removed from the palettes                          | Done in phase 8, step 1                                                                                  |
-| Chunking and Speaker cues windows close on Apply                             | Done. The web closes both                                                                                |
-| Test fixes for Windows handles, fonts and test order                         | No. Desktop test suite only                                                                              |
+| Desktop change                                                               | Matters for the web?                                                                                             |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 4.2.0: Microsoft Store package, icons at Store sizes                         | No. The web icons were drawn from `33269d5` already                                                              |
+| A privacy policy page, linked from the README and the About dialog           | Partly. The web Help page has a privacy part. There is no page of its own to link to                             |
+| Third-party licence texts inside every build                                 | Done. The Licences window on the Data tab                                                                        |
+| 4.3.0: one-window labels and switches, smoother Settings scrolling           | No. Tk only                                                                                                      |
+| 4.4.0: dialogs sized to their content, long names cut with an ellipsis       | Partly. The speaker tag is done (R13). Bookmark names (C6) and the Space lists are still to check, see section 4 |
+| The speaker name tag kept inside the reading area                            | Done in phase 8, step 2, see R13                                                                                 |
+| Context words kept clear of the guide marks on scaled displays               | Probably done. 1.6.0 fixed the same thing in pixels. A test for "change the mark length" is still to add         |
+| Three Settings notes reworded (the Word size note, a full stop, a capital S) | Done in phase 8, step 1. The web follows the desktop's new words                                                 |
+| Three unused colour names removed from the palettes                          | Done in phase 8, step 1                                                                                          |
+| Chunking and Speaker cues windows close on Apply                             | Done. The web closes both                                                                                        |
+| Test fixes for Windows handles, fonts and test order                         | No. Desktop test suite only                                                                                      |
 
 ## 3. Feature comparison
 
@@ -74,21 +74,21 @@ How to read the State column:
 
 ### Reading
 
-| #   | Feature                                                                              | State   | Note                                                                                                      |
-| --- | ------------------------------------------------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------- |
-| R1  | Words flashed one at a time, the highlighted letter fixed on one spot                | Done    | Checked against the desktop's fixtures                                                                    |
-| R2  | Speed from 100 to 1000 WPM, Up and Down keys                                         | Done    |                                                                                                           |
-| R3  | Pauses at punctuation, slowing down for long words, ease in, rewind on resume        | Done    |                                                                                                           |
-| R4  | Guide marks: length, thickness, colour, horizontal lines, vertical offset            | Done    |                                                                                                           |
-| R5  | The line of surrounding words                                                        | Done    |                                                                                                           |
-| R6  | Chunking, fixed and adaptive, the quick Group control and the Configure window       | Done    |                                                                                                           |
-| R7  | Auto-fit, the scrollbar for wide flashes, the centre button and the C key            | Done    |                                                                                                           |
-| R8  | Letter spacing, four levels                                                          | Done    |                                                                                                           |
-| R9  | OpenDyslexic font for the whole page                                                 | Done    | Applies when Apply is pressed. The desktop needs a restart                                                |
-| R10 | Speaker cues: the name tag and the flash                                             | Done    | The flash is left out when the browser asks for less motion                                               |
-| R11 | Speaker cues: the chimes                                                             | Done    | Plays in any browser with Web Audio. The desktop plays them on Windows only                               |
-| R12 | Speaker cues: the window with each transcript's speakers (rename, switch off, merge) | Differs | Apply closes the window, the owner's call. The desktop keeps it open                                      |
-| R13 | A long speaker name cut with an ellipsis so it stays inside the reading area         | Check   | Desktop 4.4.0. The web tag has `white-space: pre` and no limit. Test at a big Word size with OpenDyslexic |
+| #   | Feature                                                                              | State   | Note                                                                                       |
+| --- | ------------------------------------------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------ |
+| R1  | Words flashed one at a time, the highlighted letter fixed on one spot                | Done    | Checked against the desktop's fixtures                                                     |
+| R2  | Speed from 100 to 1000 WPM, Up and Down keys                                         | Done    |                                                                                            |
+| R3  | Pauses at punctuation, slowing down for long words, ease in, rewind on resume        | Done    |                                                                                            |
+| R4  | Guide marks: length, thickness, colour, horizontal lines, vertical offset            | Done    |                                                                                            |
+| R5  | The line of surrounding words                                                        | Done    |                                                                                            |
+| R6  | Chunking, fixed and adaptive, the quick Group control and the Configure window       | Done    |                                                                                            |
+| R7  | Auto-fit, the scrollbar for wide flashes, the centre button and the C key            | Done    |                                                                                            |
+| R8  | Letter spacing, four levels                                                          | Done    |                                                                                            |
+| R9  | OpenDyslexic font for the whole page                                                 | Done    | Applies when Apply is pressed. The desktop needs a restart                                 |
+| R10 | Speaker cues: the name tag and the flash                                             | Done    | The flash is left out when the browser asks for less motion                                |
+| R11 | Speaker cues: the chimes                                                             | Done    | Plays in any browser with Web Audio. The desktop plays them on Windows only                |
+| R12 | Speaker cues: the window with each transcript's speakers (rename, switch off, merge) | Differs | Apply closes the window, the owner's call. The desktop keeps it open                       |
+| R13 | A long speaker name cut with an ellipsis so it stays inside the reading area         | Done    | Phase 8, step 2. The tag keeps 12 px from both sides and a long name ends with an ellipsis |
 
 ### Reader controls
 
@@ -220,10 +220,10 @@ what the 4.4.0 work showed.
    version they record. Two had real differences, three Settings notes and three
    unused colour names, both ported. Details in
    [handoff/phase-8-progress.md](handoff/phase-8-progress.md).
-2. **R13, the speaker tag.** Write the test first: a long name, a big Word size,
-   OpenDyslexic, both tag positions, on a narrow window. If the tag runs past the
-   edge, cut it with an ellipsis the way the desktop does, with a margin of 12
-   pixels on each side.
+2. **R13, the speaker tag. Done on 2026-12-08.** The tag did run past the reading
+   area: 50 of 108 combinations of name, font, window width and Word size. It now
+   keeps 12 pixels from both sides and a long name ends with an ellipsis. Details
+   in [handoff/phase-8-progress.md](handoff/phase-8-progress.md).
 3. **C6, bookmark names and Space names.** Test a long name in the Bookmarks list
    and in the Select Space list. Cut with an ellipsis and keep "word X of Y" whole.
 4. **The surrounding words when the mark length changes.** Test that they move
@@ -311,6 +311,12 @@ open, "Upgrading the test suite 3.0", which changes nothing for users.
   it links nothing it does not have to.
 
 ## 9. Log
+
+- 2026-12-08: phase 8, step 2 done. The speaker tag ran past the reading area for
+  long names. It is kept 12 px in from both sides now and cut with an ellipsis.
+  Run: a sweep of 108 combinations, 11 new browser tests (9 failed before the
+  change), three deliberate breaks, `npm run check`, the whole Chrome suite, and
+  the phone tests as a Pixel 7 in Chrome. Not run: Firefox, WebKit.
 
 - 2026-12-08: phase 8 started. Step 1 done: the fixtures are made from `197e18d`,
   and the web follows the desktop on three Settings notes and three colour names.

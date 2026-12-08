@@ -14,6 +14,7 @@ import { clampPan, panFromFraction, scrollbarFractions } from '../core/scroll';
 import {
   SPEAKER_TAG_CORNER_MARGIN_PX,
   SPEAKER_TAG_MIN_TOP_PX,
+  SPEAKER_TAG_SIDE_MARGIN_PX,
   speakerTagRise,
   speakerTagSize,
 } from '../core/speakerCueDisplay';
@@ -290,7 +291,8 @@ export function WordDisplay({
   } as CSSProperties;
   // The tag above the word sits over the highest point a guide mark can
   // reach, worked out in px from the fitted size, so that CSS can keep it
-  // inside the reading area as the desktop does. The reading area centres
+  // inside the reading area as the desktop does. A name too wide for the room
+  // between the side margins is cut with an ellipsis (the .speakerTag rule). The reading area centres
   // this display, so its middle is the middle of the focus letter.
   let tagStyle: CSSProperties | undefined;
   if (speakerTag !== null) {
@@ -304,12 +306,13 @@ export function WordDisplay({
             color: speakerTag.color,
             top: `${SPEAKER_TAG_CORNER_MARGIN_PX}px`,
             right: `${SPEAKER_TAG_CORNER_MARGIN_PX}px`,
+            maxWidth: `calc(100% - ${2 * SPEAKER_TAG_SIDE_MARGIN_PX}px)`,
           }
         : {
             fontSize: `${tagSize}px`,
             color: speakerTag.color,
-            left: 0,
-            right: 0,
+            left: `${SPEAKER_TAG_SIDE_MARGIN_PX}px`,
+            right: `${SPEAKER_TAG_SIDE_MARGIN_PX}px`,
             textAlign: 'center',
             top: `max(${SPEAKER_TAG_MIN_TOP_PX}px, 50% - ${tagTop}px)`,
             transform: `translateX(${shownPan}px)`,

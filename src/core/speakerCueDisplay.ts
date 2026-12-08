@@ -21,6 +21,15 @@ export const SPEAKER_TAG_MIN_TOP_PX = 4;
 /** How far the tag sits in from the top and right edges in the corner, px. */
 export const SPEAKER_TAG_CORNER_MARGIN_PX = 12;
 
+/**
+ * How far the tag keeps from the left and right edges of the reading area, px.
+ * A name too long to fit between the two margins is cut with an ellipsis. This
+ * came with desktop 4.4.0 (SPEAKER_TAG_SIDE_MARGIN_PX in reader_display.py).
+ * The desktop cuts the name in code. The page does it with CSS, in the tag's
+ * box, which is the area's width less this margin on each side.
+ */
+export const SPEAKER_TAG_SIDE_MARGIN_PX = 12;
+
 /** How long a new speaker's flash lasts, about a third of a second. */
 export const SPEAKER_FLASH_MS = 330;
 

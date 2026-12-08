@@ -231,3 +231,151 @@ test("a speaker renamed in the window's list is shown by that name at once", asy
   await page.keyboard.press('Escape');
   await expect(tag(page)).toHaveText('Ann');
 });
+
+// Names as long as a name may be: 30 characters (core/speakers.ts). Each
+// speaker has two turns, because a label seen only once is not a speaker.
+const LONG_NAME = 'Featherstonehaugh Cholmondeley';
+const WIDE_NAME = 'W'.repeat(30);
+
+function talkWith(name: string): string {
+  return [
+    `${name}: hello there friend`,
+    'Bob: hi again you',
+    `${name}: fine thanks much`,
+    'Bob: good then bye',
+  ].join('\n');
+}
+
+// Runs in the page, so it is text. Where the name is drawn, in px from the
+// left and the right of the reading area. A box that clips its text shows only
+// the part inside the box, so that is what counts then. Also whether the text
+// is wider than its box, and whether the box ends a cut name with an ellipsis.
+const NAME_EXTENT = `(() => {
+  const name = document.querySelector('[data-testid=speaker-tag]');
+  const area = name.parentElement.getBoundingClientRect();
+  const box = name.getBoundingClientRect();
+  const range = document.createRange();
+  range.selectNodeContents(name);
+  const text = range.getBoundingClientRect();
+  const style = getComputedStyle(name);
+  const clips = style.overflowX !== 'visible';
+  const left = clips ? Math.max(text.left, box.left) : text.left;
+  const right = clips ? Math.min(text.right, box.right) : text.right;
+  return {
+    fromLeft: left - area.left,
+    fromRight: area.right - right,
+    wider: text.width > box.width + 0.5,
+    ellipsis: style.textOverflow === 'ellipsis',
+  };
+})()`;
+
+interface NameExtent {
+  fromLeft: number;
+  fromRight: number;
+  wider: boolean;
+  ellipsis: boolean;
+}
+
+async function nameExtent(page: Page): Promise<NameExtent> {
+  return page.evaluate<NameExtent>(NAME_EXTENT);
+}
+
+async function insideTheMargins(page: Page): Promise<boolean> {
+  const found = await nameExtent(page);
+  return found.fromLeft >= 11.5 && found.fromRight >= 11.5;
+}
+
+// Auto-fit never draws the word under 60% of its size, and the tag is half the
+// size drawn, so at a big Word size a long name can be wider than the reading
+// area. The desktop keeps the name 12 px in from both sides of the reading row
+// and cuts a longer one with an ellipsis (SPEAKER_TAG_SIDE_MARGIN_PX in
+// reader_display.py, desktop 4.4.0). Each of these is a case that ran past the
+// edge before the web app did the same.
+const TOO_WIDE = [
+  {
+    what: 'a row of capital Ws in a 900 px window at size 96',
+    name: WIDE_NAME,
+    width: 900,
+    size: 96,
+    dyslexic: false,
+  },
+  {
+    what: 'the longest ordinary name on a 390 px phone at size 96',
+    name: LONG_NAME,
+    width: 390,
+    size: 96,
+    dyslexic: false,
+  },
+  {
+    what: 'the longest ordinary name in OpenDyslexic on a 390 px phone at size 64',
+    name: LONG_NAME,
+    width: 390,
+    size: 64,
+    dyslexic: true,
+  },
+  {
+    what: 'the longest ordinary name in OpenDyslexic in a 600 px window at size 96',
+    name: LONG_NAME,
+    width: 600,
+    size: 96,
+    dyslexic: true,
+  },
+];
+
+for (const position of ['above', 'top_right'] as const) {
+  for (const { what, name, width, size, dyslexic } of TOO_WIDE) {
+    test(`${what}: the name stays 12 px inside the reading area, ${position}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await readTalk(
+        page,
+        {
+          default_font_size: size,
+          speaker_cue_tag_position: position,
+          dyslexia_font_enabled: dyslexic,
+        },
+        talkWith(name),
+      );
+      // The whole name is in the page. Only what is drawn is cut.
+      await expect(tag(page)).toHaveText(name);
+      if (dyslexic) {
+        await expect
+          .poll(() => page.evaluate('document.fonts.check("400 16px OpenDyslexic")'))
+          .toBe(true);
+      }
+      await expect.poll(() => insideTheMargins(page)).toBe(true);
+      // A name that does not fit ends with an ellipsis, not a cut letter.
+      const found = await nameExtent(page);
+      expect(found.wider).toBe(true);
+      expect(found.ellipsis).toBe(true);
+    });
+  }
+}
+
+test('a name that fits is shown whole, with no ellipsis needed', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 800 });
+  await readTalk(page, { default_font_size: 96 });
+  await expect(tag(page)).toHaveText('Alice');
+  const found = await nameExtent(page);
+  expect(found.wider).toBe(false);
+  expect(found.fromLeft).toBeGreaterThanOrEqual(11.5);
+  expect(found.fromRight).toBeGreaterThanOrEqual(11.5);
+});
+
+for (const position of ['above', 'top_right'] as const) {
+  test(`a cut name is shown whole again when the window is wider, ${position}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await readTalk(
+      page,
+      { default_font_size: 96, speaker_cue_tag_position: position },
+      talkWith(LONG_NAME),
+    );
+    await expect(tag(page)).toHaveText(LONG_NAME);
+    await expect.poll(async () => (await nameExtent(page)).wider).toBe(true);
+    await expect.poll(() => insideTheMargins(page)).toBe(true);
+    await page.setViewportSize({ width: 1100, height: 700 });
+    await expect.poll(async () => (await nameExtent(page)).wider).toBe(false);
+    expect(await insideTheMargins(page)).toBe(true);
+  });
+}

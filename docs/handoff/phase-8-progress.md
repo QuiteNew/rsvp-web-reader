@@ -8,7 +8,7 @@ ends with release 1.6.1.
 | Step                                                  | State                  |
 | ----------------------------------------------------- | ---------------------- |
 | 1. Re-pin to desktop `197e18d`, fixtures made again   | Done, see Step 1 below |
-| 2. R13: a long speaker name inside the reading area   | Not started            |
+| 2. R13: a long speaker name inside the reading area   | Done, see Step 2 below |
 | 3. C6: long bookmark names and Space names            | Not started            |
 | 4. The surrounding words when the mark length changes | Not started            |
 | 5. Help page and notes, then release 1.6.1            | Not started            |
@@ -80,3 +80,56 @@ Not run: Firefox and WebKit (the owner's machine), and the desktop's own test
 suite (it needs Tk).
 
 Written differences from the desktop: none new.
+
+## Step 2: R13, a long speaker name (2026-12-08)
+
+The question: does the web's name tag run past the reading area, as the
+desktop's did before 4.4.0 (desktop commit `211dfea`, "Kept the speaker name
+tag inside the reading area")? Yes, it does. The first guess was wrong, so the
+way it was found is written down.
+
+- The first browser tests used a name of 30 letters in a 900 px window at Word
+  size 96, and passed with no change. That did not prove the page was fine. The
+  label ("Featherstonehaugh Cholmondeley:") is flashed as a word too, so
+  auto-fit shrinks the word to fit it, and the tag is half that size, which fit.
+- A sweep in Chrome measured it: 3 names (a normal long one, 30 capital Ws,
+  30 Ms), standard font and OpenDyslexic, windows 390, 600 and 900 px wide,
+  Word sizes 32, 64 and 96, the tag above the word and in the corner. 108 runs,
+  50 ran past the edge. Auto-fit never draws the word under 60% of its size.
+  Past that the tag keeps its half size and the name can be wider than the area.
+  One example: "Featherstonehaugh Cholmondeley" on a 390 px phone at size 96 is 450
+  px wide in an area 350 px wide. In OpenDyslexic the same name overflows at
+  size 64.
+- The change: the tag keeps 12 px from the left and the right of the reading
+  area (`SPEAKER_TAG_SIDE_MARGIN_PX`, the desktop's number) and a name that does
+  not fit ends with an ellipsis. The tag above the word has `left` and `right`
+  at 12 px. The tag in the corner has a maximum width of the area less 24 px.
+  `.speakerTag` has `overflow: hidden` and `text-overflow: ellipsis`.
+- It differs from the desktop in how: the desktop cuts the name in code
+  (`FittedText`) and fits it again only when the name, the size or the row width
+  changes. The page lets CSS do it, so it follows the width with no code. The
+  whole name stays in the page, so a screen reader reads all of it. Not checked
+  against the desktop on screen. When the words are slid sideways the tag above
+  the word slides with them, as before, so the margins hold when they are not.
+- The help page says that a name too long for the reader is cut with an
+  ellipsis, as the desktop's usage guide does.
+
+How it was checked:
+
+- 11 new browser tests in `e2e/speakerCues.spec.ts`: four cases that were too
+  wide (capital Ws at 900 px, the long name on a 390 px phone at size 96, and in
+  OpenDyslexic at 390 px and size 64 and at 600 px and size 96), each with the tag
+  above the word and in the corner, a short name shown whole, and a cut name
+  shown whole again when the window gets wider, in both positions. Before the
+  change 9 of the 11 failed.
+- Broken on purpose after the change, each made tests fail and was put back: no
+  `text-overflow: ellipsis` (8 failed), the tag above the word back to `left: 0`
+  and `right: 0` (5 failed), the corner tag without its maximum width (5 failed).
+- `npm run check`: 2,061 tests, the same number. The one unit test that holds the
+  desktop's numbers has the new margin in it.
+- Google Chrome: the whole desktop suite, 138 passed. `e2e/phone.spec.ts` as a
+  Pixel 7 in Chrome, 7 passed. The speaker cue, help and accessibility specs
+  again after the help sentence: 30 passed.
+
+Not run: Firefox and WebKit, and Playwright's own WebKit phone (the owner's
+machine).

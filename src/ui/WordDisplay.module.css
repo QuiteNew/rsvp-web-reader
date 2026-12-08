@@ -145,13 +145,19 @@
 
 /* The speaker name tag, placed in the reading area by WordDisplay: above
    the word, or in the top right corner. In the word's font, like the
-   surrounding words. */
+   surrounding words. The tag is half the size the word is drawn at, and the
+   word is never drawn under 60% of its size, so a long name in a wide font can
+   be wider than the reading area. It is kept inside a margin on each side
+   (set by WordDisplay) and cut with an ellipsis when it is still too wide, as
+   on the desktop. */
 .speakerTag {
   position: absolute;
   font-family: var(--font-heading);
   font-weight: 600;
   line-height: 1.2;
   white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
   pointer-events: none;
 }
 
