@@ -5,18 +5,18 @@ Where phase 7 stands, so the work can carry on after a break. The plan is
 2026-11-29, after `v1.5.0` was tagged on `faa0615`. Phase 7 started the same
 day and ends with `v1.6.0`.
 
-| Step                                | State                          |
-| ----------------------------------- | ------------------------------ |
-| 1. Questions for the owner, plan    | Done on 2026-11-29, below      |
-| 2. App icon, manifest and favicon   | Done, for the owner to confirm |
-| 3. Offline: the service worker      | Done, for the owner to confirm |
-| 4. Accessibility                    | Done, for the owner to confirm |
-| 5. The seizure and flashing note    | Done, for the owner to confirm |
-| 6. Licences in the built site       | Done, for the owner to confirm |
-| 7. The help page                    | Done, for the owner to confirm |
-| 8. Housekeeping                     | Done, confirmed by the owner   |
-| 9. Browser checks, and a real phone | Started, see Step 9 below      |
-| 10. Release `v1.6.0`                | Not started                    |
+| Step                                | State                        |
+| ----------------------------------- | ---------------------------- |
+| 1. Questions for the owner, plan    | Done on 2026-11-29, below    |
+| 2. App icon, manifest and favicon   | Done                         |
+| 3. Offline: the service worker      | Done                         |
+| 4. Accessibility                    | Done                         |
+| 5. The seizure and flashing note    | Done                         |
+| 6. Licences in the built site       | Done                         |
+| 7. The help page                    | Done                         |
+| 8. Housekeeping                     | Done, confirmed by the owner |
+| 9. Browser checks, and a real phone | Done, no iPhone, see below   |
+| 10. Release `v1.6.0`                | Prepared, see Step 10 below  |
 
 ## Step 1: the owner's answers
 
@@ -1159,6 +1159,45 @@ owner's run.
   the iPhone's separate data for an installed app, and what the browser
   does to reading when the tab goes to the background or the phone is
   locked.
+
+### On the owner's phone (2026-12-08)
+
+The owner checked the live site on an Android phone, by hand. The owner
+has no iPhone.
+
+- In the background: reading that was paused before the screen was
+  locked was still paused on the same word after. Reading that was going
+  when the screen was locked went on from the word where it had stopped.
+  It did not jump ahead.
+- Sound: the Listen button in the Speaker cues window plays the chime.
+- Bold word starts copied from the text box paste into a notes app as
+  bold.
+- After the app is put away and opened again, reading goes on from the
+  same word. After the browser is closed and opened again, the transcript
+  is there, paused on the same word.
+- Installed to the home screen: it opens with the transcript, paused on
+  the same word.
+- Installed, with the network cut: it opens and reads, and behaves as the
+  site does when closed and opened again.
+- Not checked: an iPhone, so its silent switch, its separate data for an
+  installed app, and the icon on an iPhone home screen. Also still open:
+  the install and the offline reload in Chrome on a computer (step 3).
+
+## Step 10: the release (2026-12-08)
+
+- The owner took steps 2 to 9 as done and asked for the release, with the
+  last notes of step 9 in the same commit.
+- In the release commit: the README's features (offline and installing,
+  phones, the note about flashing, the help page, accessibility, the
+  licences), its Installation, which said "desktop browser", and its
+  roadmap, all crossed off; the same "desktop browser" in the release notes
+  template in `RELEASING.md`; "Version 1.6.0" and four new decisions in
+  `STATUS.md`; and the version bump to 1.6.0, last.
+- The version in `package.json` and `package-lock.json` was changed by
+  hand on the lines `npm version` changes, since npm 10 here rewrites other
+  parts of the lock (step 8).
+- Phase 7 is the last phase of the brief. After the tag the owner calls
+  it done.
 
 ## Carried over from earlier phases
 

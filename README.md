@@ -125,6 +125,20 @@ project.
   the browser's database may not have finished writing, so a copy is also kept
   in local storage at once, used on the next visit if it is newer, and deleted
 - Asks the browser to keep your data instead of clearing it when space runs low
+- Works with no network after the first visit, and installs as an app with its
+  own window and icon (see [Installation](#installation))
+- Works on a phone: the page fits a narrow screen and everything works by
+  touch. Tested on phone-sized screens in Chromium and WebKit, and by hand on
+  an Android phone. An iPhone has not been tried by hand yet
+- A note about flashing and seizures before reading starts, once each time you
+  open the page, with a Do not show again button and a switch in Settings to
+  bring it back (see [Flashing and seizures](#flashing-and-seizures))
+- A help page, from Help in the header: how to use every part of the site and
+  answers to common questions, in its own tab, offline too
+- Keyboard and screen reader friendly, with every screen checked by axe in all
+  three browsers (see [Accessibility](#accessibility))
+- The licences of the fonts and of the code by others in the site, in full, in
+  a Licences window on the Data tab of Settings
 
 ## The RSVP Technique
 
@@ -220,7 +234,7 @@ step 5.
 ## Installation
 
 There is nothing to install. Open https://quitenew.github.io/rsvp-web-reader/
-in a current desktop browser.
+in a current browser, on a computer or a phone.
 
 Your transcripts and settings live in that browser on that device, and a
 browser can clear a site's data. Use **Export** in Settings, on the **Data** tab,
@@ -468,7 +482,7 @@ Settings are organized into four tabs, and changes take effect when you press **
 - ~~The reading experience: guide marks, surrounding words, progress slider, bookmarks, chunking, keyboard shortcuts, themes, fitting wide flashes~~
 - ~~Importing files (PDF, Word, HTML, subtitles and Markdown), read in the browser only~~
 - Comfort features: ~~letter spacing~~, ~~a dyslexia-friendly font~~, ~~bold word starts~~, ~~reading profiles~~, ~~speaker cues~~
-- ~~Offline use and installing as an app, accessibility~~, and a help page
+- ~~Offline use and installing as an app, accessibility, phones and a help page~~
 
 ## License
 

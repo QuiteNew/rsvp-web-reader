@@ -3,10 +3,11 @@
 Where the port stands. Update this at the end of every phase, and whenever a
 decision is made. The plan itself is in [WEB_PORT_BRIEF.md](../WEB_PORT_BRIEF.md).
 
-Last updated: 2026-11-29. Phases 0 to 6 are done (phase 5 called done by
-the owner on 2026-11-22, phase 6 on 2026-11-29). Phase 7 has started:
-[handoff/phase-7-progress.md](handoff/phase-7-progress.md) has the plan and
-the owner's answers. The first release, `v1.0.0`, is out: tagged by
+Last updated: 2026-12-08. Phases 0 to 6 are done (phase 5 called done by
+the owner on 2026-11-22, phase 6 on 2026-11-29). Phase 7, the last phase of
+the brief, is built and `v1.6.0` is prepared (see "Version 1.6.0" below):
+[handoff/phase-7-progress.md](handoff/phase-7-progress.md) has the plan,
+the owner's answers and each step. The first release, `v1.0.0`, is out: tagged by
 the owner on 2026-11-18 on `aebce68`. `v1.1.0`, which adds importing files,
 is out too: tagged on `74b3323`, and so are `v1.2.0`, with letter spacing,
 tagged on `4187651`, `v1.3.0` on `11430ac`, `v1.4.0` on `d021786` and
@@ -32,7 +33,7 @@ Each adds features and breaks nothing, so none is a major version.
 | 4     | The reading experience                 | Done. Colours, settings search, themes, guide marks, the surrounding-words line, the position slider, bookmarks, chunking, keyboard shortcuts, auto-fit and the scrollbar for wide flashes, the Settings window, the Normalize button. Confirmed by the owner on 2026-11-17. See [handoff/phase-4-progress.md](handoff/phase-4-progress.md). Released as 1.0.0, see "The first release" |
 | 5     | Importing files                        | Done. Text, subtitles, Markdown, web pages, Word and PDF, read in the browser. pdf.js for PDF, own code for the rest. Called done by the owner on 2026-11-22. See [handoff/phase-5-progress.md](handoff/phase-5-progress.md). Released as 1.1.0                                                                                                                                         |
 | 6     | Comfort and the rest                   | Done. Letter spacing is out as 1.2.0, the font and bold word starts as 1.3.0, reading profiles as 1.4.0, speaker cues and the HTML import fix as 1.5.0. Called done by the owner on 2026-11-29. See [handoff/phase-6-progress.md](handoff/phase-6-progress.md)                                                                                                                          |
-| 7     | Offline and polish                     | Started on 2026-11-29, for 1.6.0. See [handoff/phase-7-progress.md](handoff/phase-7-progress.md)                                                                                                                                                                                                                                                                                        |
+| 7     | Offline and polish                     | Built. The icon and manifest, offline use, accessibility, the note about flashing, licences, the help page, housekeeping and the phone checks. Prepared as 1.6.0 on 2026-12-08. See [handoff/phase-7-progress.md](handoff/phase-7-progress.md)                                                                                                                                          |
 
 ## Phase 0: what was checked, and where
 
@@ -665,6 +666,62 @@ What it still does not have, besides the lists for 1.0.0 to 1.4.0 above:
   note.
 - The French patent note under 1.3.0 is still unchecked.
 
+## Version 1.6.0
+
+Prepared on 2026-12-08, the phase 7 release:
+`APP_VERSION`, `package.json` and `package-lock.json` at 1.6.0.
+
+What it adds:
+
+- An app icon, a manifest and a tab icon, drawn from the desktop's own icon
+  at `33269d5`. The site can be installed as an app: Chrome and Edge from
+  the address bar, Safari on a Mac with Add to Dock, and on a phone from the
+  browser's menu or Share button.
+- Offline use. After the first visit the browser keeps a copy of the whole
+  site, pdf.js and the fonts included. A new version is fetched quietly and
+  used once every tab of the site is closed, so reading is never
+  interrupted.
+- Accessibility: windows that keep the focus inside and give it back,
+  darker button colours where text sits on colour, a note for screen
+  readers on the reading area, and axe run on every screen and window in
+  the browser tests, in Light and Dark.
+- A note about flashing and seizures before reading starts, once each time
+  the page is opened. Do not show again turns it off in that browser, and a
+  switch on the Appearance tab of Settings turns it back on. The speaker
+  cue flash comes at most once a second.
+- A Licences window on the Data tab of Settings, with every licence in full,
+  offline too.
+- A help page, from Help in the header: the desktop's Usage and FAQ,
+  adapted to the web, with a privacy part.
+- New Defaults colours reach existing transcripts at the next visit, as on
+  the desktop.
+- Works on a phone. Phone-sized tests found three things, all fixed: the
+  Settings tabs slid the window sideways on a narrow screen, the word had
+  no room for its marks on a small phone, and the surrounding words started
+  too high over the lower marks on every screen.
+- Under the hood: a Content-Security-Policy in each built page, a copy of
+  the library kept in local storage when the page is closed while a save is
+  under way, Node versions required by `package.json`, the npm audit
+  findings that have a fix fixed, and Dependabot giving each new major
+  version its own pull request.
+
+How it was checked: `npm run check` with 2,061 tests at the last code
+commit, and the browser tests, now 395 with the phones, in Chromium,
+Firefox and WebKit on the owner's machine. On 2026-12-07 every test passed
+but one, a test of its own that failed in Firefox. It was fixed in
+`cfa09ca`. The owner checked the live site by hand on an Android phone:
+reading after the screen is locked, the chime, pasting bold, the place
+after a restart, and the installed app with the network cut.
+
+What it still does not have, besides the lists for 1.0.0 to 1.5.0 above:
+
+- Any check on a real iPhone: Safari's sound, its silent switch, the
+  separate data of an installed app and the icon on its home screen.
+- The install and the offline reload in Chrome on a computer, by hand.
+  The browser tests cover the offline part.
+- A chime played in real Safari, as under 1.5.0.
+- The French patent note under 1.3.0 is still unchecked.
+
 ## Decisions
 
 | Decision                           | Answer                                                                                                                                                                                          |
@@ -689,6 +746,10 @@ What it still does not have, besides the lists for 1.0.0 to 1.4.0 above:
 | Updates of the offline site        | Quietly: a new version is fetched in the background and used once every tab of the site is closed. The owner's call on 2026-11-29                                                               |
 | Help page                          | The desktop's Usage and FAQ, adapted to the web, with a short privacy part. The owner's call on 2026-11-29                                                                                      |
 | Phase 7 release                    | `v1.6.0`, the owner's call on 2026-11-29                                                                                                                                                        |
+| Note about flashing                | Start reading answers it for one visit. Do not show again turns it off in that browser, and a switch in Settings turns it back on. The owner's call on 2026-12-01                               |
+| Closing during a save              | A copy of the library in local storage, used on the next visit if newer. The owner's call on 2026-12-01                                                                                         |
+| Dependabot                         | Minor and patch grouped, each new major alone, `@types/node` majors by hand with `.nvmrc`. The owner's call on 2026-12-01                                                                       |
+| Phone checks                       | Playwright's copies of a Pixel 7 and an iPhone SE in the browser tests, and the owner's own Android phone by hand. The owner's call on 2026-12-07                                               |
 | Browser tests in CI                | On every push since 2026-11-26, and the deploy waits for them. WebKit one test at a time on the owner's Windows machine                                                                         |
 
 ## Versions in use

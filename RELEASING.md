@@ -105,7 +105,7 @@ What it does, in plain words, from the point of view of someone using the site.
 Tests, refactors, tooling. Leave this out if there is nothing to say.
 
 ## Using it
-Open https://quitenew.github.io/rsvp-web-reader/ in a current desktop browser. Nothing is installed and nothing leaves your browser.
+Open https://quitenew.github.io/rsvp-web-reader/ in a current browser, on a computer or a phone. There is nothing to install, and nothing leaves your browser.
 ```
 
 Say plainly what does not work yet, so the notes never promise more than the
