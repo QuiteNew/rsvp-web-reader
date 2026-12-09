@@ -11,7 +11,7 @@ ends with release 1.6.1.
 | 2. R13: a long speaker name inside the reading area   | Done, see Step 2 below |
 | 3. C6: long bookmark names and Space names            | Done, see Step 3 below |
 | 4. The surrounding words when the mark length changes | Done, see Step 4 below |
-| 5. Help page and notes, then release 1.6.1            | Not started            |
+| 5. Help page and notes, then release 1.6.1            | Done, see Step 5 below |
 
 ## Step 1: re-pin to `197e18d` (2026-12-08)
 
@@ -190,7 +190,7 @@ Seen on the way, not changed:
 
 - While reading, in a window 721 to 726 px wide, the page scrolls sideways by up
   to 6 px, because the Bookmarks button in the row sticks out. It happens with
-  any names.
+  any names. Fixed in step 5.
 - The desktop has two commits after the pin `197e18d`: test fixes, and the next
   word's timer cancelled when the reader is destroyed. Nothing a user sees.
 
@@ -220,3 +220,47 @@ placed from the same CSS value, in CSS pixels. What was missing was a test.
 - The help page needs nothing for this: nothing a user sees changed.
 - `npm run check`: 2,061 tests and a build. Google Chrome with the phone tests:
   158 passed. Not run: Firefox and WebKit.
+
+## Step 5: the sideways scroll, the notes and release 1.6.1 (2026-12-09)
+
+**The sideways scroll at 721 to 726 px.** Seen in step 3, and fixed here. While
+reading, in a window 721 to 726 px wide, the page scrolled sideways by up to 6 px.
+
+- Measured first, in Chrome: the Bookmarks button ended at 727 px at every one of
+  those widths, so the row needed 727 px and the wide layout starts at 721 px. The
+  range was the same in the standard font and in OpenDyslexic, and with a time left
+  of "1m 00s" and of "6h 40m", so the font and the readout do not matter.
+- The cause: the position slider is the one thing in the row that can shrink, and
+  its floor (`min-width` on `.scrubSlot`) was 8rem, which is 128 px. At 721 px it was
+  already at that floor, so the row was 6 px too wide.
+- The change: that floor is 6rem, in `src/ui/App.module.css`. The slider is at
+  least 96 px wide at 721 px. Nothing else changed.
+- The test first: `e2e/toolbarFit.spec.ts`, 2 tests (standard font and
+  OpenDyslexic). Each goes through every width from 721 to 800 px with a text so
+  long that the time left has hours in it, and checks that the page does not scroll
+  sideways and that the slider is at least 80 px wide. Before the change both
+  failed, with 6 px at 721 px. After it both pass. With the old CSS put back they
+  fail again, so the test does hold the fix.
+- One trap on the way: `vite preview` serves the built `dist`, so the first run
+  after the CSS change still failed until the page was built again.
+
+**The help page and the notes.** The help page already says what happens to a long
+speaker name (step 2) and to long Space and bookmark names (step 3). Nothing a
+user sees changed since, so it needed nothing more. README and RELEASING needed
+nothing: no feature was added and the release steps are the same.
+`docs/STATUS.md` has a new "Version 1.6.1" section and two new rows under
+Decisions, and this file and PARITY_PLAN.md are up to date.
+
+**The release.** `APP_VERSION` in `src/core/appInfo.ts`, `package.json` and the
+two version lines at the top of `package-lock.json` are 1.6.1. It is a patch
+version because it adds nothing new to use. The version was bumped last, as
+RELEASING.md says.
+
+How it was checked:
+
+- `npm run check`: ESLint, Prettier, TypeScript, 2,061 tests, and a build.
+- Google Chrome, in the cloud workspace: the whole desktop suite and
+  `e2e/phone.spec.ts` as a Pixel 7, 160 passed.
+
+Not run: Firefox and WebKit, and Playwright's own WebKit phone (the owner's
+machine). Not run: the Release workflow, which the owner does after the tag.

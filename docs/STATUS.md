@@ -3,13 +3,14 @@
 Where the port stands. Update this at the end of every phase, and whenever a
 decision is made. The plan itself is in [WEB_PORT_BRIEF.md](../WEB_PORT_BRIEF.md).
 
-Last updated: 2026-12-08. Phases 0 to 7 are done (phase 5 called done by
+Last updated: 2026-12-09. Phases 0 to 7 are done (phase 5 called done by
 the owner on 2026-11-22, phase 6 on 2026-11-29, phase 7 on 2026-12-08).
 Phase 7 was the last phase of the brief, and `v1.6.0` is out (see "Version
 1.6.0" below): [handoff/phase-7-progress.md](handoff/phase-7-progress.md) has
 the plan, the owner's answers and each step. What comes after the brief, the
 comparison with the newer desktop app and the order to build the rest in, is
-in [PARITY_PLAN.md](PARITY_PLAN.md). The first release, `v1.0.0`, is out: tagged by
+in [PARITY_PLAN.md](PARITY_PLAN.md). Phase 8 of that plan ends with `v1.6.1`,
+prepared on 2026-12-09 (see "Version 1.6.1" below). The first release, `v1.0.0`, is out: tagged by
 the owner on 2026-11-18 on `aebce68`. `v1.1.0`, which adds importing files,
 is out too: tagged on `74b3323`, and so are `v1.2.0`, with letter spacing,
 tagged on `4187651`, `v1.3.0` on `11430ac`, `v1.4.0` on `d021786` and
@@ -36,7 +37,7 @@ Each adds features and breaks nothing, so none is a major version.
 | 5     | Importing files                        | Done. Text, subtitles, Markdown, web pages, Word and PDF, read in the browser. pdf.js for PDF, own code for the rest. Called done by the owner on 2026-11-22. See [handoff/phase-5-progress.md](handoff/phase-5-progress.md). Released as 1.1.0                                                                                                                                         |
 | 6     | Comfort and the rest                   | Done. Letter spacing is out as 1.2.0, the font and bold word starts as 1.3.0, reading profiles as 1.4.0, speaker cues and the HTML import fix as 1.5.0. Called done by the owner on 2026-11-29. See [handoff/phase-6-progress.md](handoff/phase-6-progress.md)                                                                                                                          |
 | 7     | Offline and polish                     | Done. The icon and manifest, offline use, accessibility, the note about flashing, licences, the help page, housekeeping and the phone checks. Called done by the owner on 2026-12-08, released as 1.6.0. See [handoff/phase-7-progress.md](handoff/phase-7-progress.md)                                                                                                                 |
-| 8     | Catching up with desktop 4.4.0         | In progress, from 2026-12-08. Steps 1 to 4 done: the fixtures are made from `197e18d` and the web follows its new words and colour names, long names stay readable, and a test holds the mark length. Release 1.6.1 at the end. See [PARITY_PLAN.md](PARITY_PLAN.md) and [handoff/phase-8-progress.md](handoff/phase-8-progress.md)                                                     |
+| 8     | Catching up with desktop 4.4.0         | In progress, from 2026-12-08. Steps 1 to 5 done: fixtures made from `197e18d`, its new Settings words and colour names followed, long names readable, a test on the mark length, and the sideways scroll at 721 to 726 px fixed. Release 1.6.1 prepared on 2026-12-09. See [PARITY_PLAN.md](PARITY_PLAN.md) and [handoff/phase-8-progress.md](handoff/phase-8-progress.md)              |
 
 ## Phase 0: what was checked, and where
 
@@ -725,6 +726,49 @@ What it still does not have, besides the lists for 1.0.0 to 1.5.0 above:
 - A chime played in real Safari, as under 1.5.0.
 - The French patent note under 1.3.0 is still unchecked.
 
+## Version 1.6.1
+
+Prepared on 2026-12-09, the phase 8 release: `APP_VERSION`, `package.json`
+and `package-lock.json` at 1.6.1. It adds nothing new to use. It catches the
+web version up with desktop 4.4.0 and fixes what that work showed.
+
+What it changes:
+
+- The fixtures are made again from desktop `197e18d` (4.4.0). The web follows
+  its three reworded notes in Settings (the Word size note, the note above the
+  skips and the Mark length text) and drops three colour names that nothing
+  used.
+- A long speaker name stays inside the reading area. The tag keeps 12 px from
+  each side and the name ends with an ellipsis, above the word and in the
+  corner. Before, 50 of 108 combinations of name, font, window width and Word
+  size ran past the edge.
+- A long bookmark name stays readable on a narrow screen. Where the name and
+  the position do not fit side by side, as on a phone or in OpenDyslexic, the
+  position goes under the name. Long Space names were already fine.
+- The page no longer scrolls sideways by up to 6 px while reading in a window
+  721 to 726 px wide. The position slider may shrink to 6rem, not 8rem.
+- The help page says what happens to a long speaker, Space or bookmark name.
+- Tests only, nothing a user sees: the surrounding words follow a new mark
+  length while paused, at 100%, 150% and 200% display scale. The desktop had
+  two faults there until 4.4.0, and the web never had them.
+
+How it was checked: `npm run check` with 2,061 tests, the same number as
+1.6.0, because the fixture tests read the fixtures. 26 new browser tests
+(11 for the speaker name, 10 for long names, 3 for the mark length and 2 for
+the reading row). In Google Chrome, in the cloud workspace, the desktop suite
+and the Pixel 7 phone tests: 160 passed. The new tests failed before their
+changes or, where the page was already right, they were checked by breaking
+the code on purpose. Firefox and WebKit are run on the owner's machine.
+
+What it still does not have, besides the lists for 1.0.0 to 1.6.0 above:
+
+- A check against the desktop on screen of the cut speaker name and the
+  bookmark row. They were measured in the page only.
+- What the desktop has and the web does not yet: rename and move a
+  transcript, sorting, the Stats tab, the Layout tab, the detached window,
+  focus mode and selection reading. They are planned in phases 9 and 10 of
+  [PARITY_PLAN.md](PARITY_PLAN.md).
+
 ## Decisions
 
 | Decision                           | Answer                                                                                                                                                                                          |
@@ -756,6 +800,8 @@ What it still does not have, besides the lists for 1.0.0 to 1.5.0 above:
 | Browser tests in CI                | On every push since 2026-11-26, and the deploy waits for them. WebKit one test at a time on the owner's Windows machine                                                                         |
 | Work after the brief               | A plan in [PARITY_PLAN.md](PARITY_PLAN.md), kept up to date, one phase at a time, the owner confirming each. The owner's call on 2026-12-08                                                     |
 | Desktop pin                        | `197e18d` (4.4.0) for all the fixtures since 2026-12-08. Before that `8112ff1` and `eccfc89`, both 4.1.1. The icons stay at `33269d5`. The owner's call on 2026-12-08, by starting phase 8      |
+| Phase 8 release                    | `v1.6.1`, a patch version, because nothing new is added. Set in the plan on 2026-12-08, prepared on 2026-12-09                                                                                  |
+| Slider floor in the reading row    | 6rem, not 8rem, so the row fits at 721 px, where the wide layout starts. Found in step 3, fixed in step 5                                                                                       |
 
 ## Versions in use
 

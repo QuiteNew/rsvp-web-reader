@@ -6,7 +6,7 @@ were left out of the web version on purpose. This file lists what is the same,
 what is missing, and the order to build the rest in. It is updated at the end of
 every step, and the log at the bottom says what changed and when.
 
-Last updated: 2026-12-08, after phase 8, step 4.
+Last updated: 2026-12-09, after phase 8, step 5.
 
 Nothing here starts until the owner says so. As in the brief, one phase at a
 time, and the owner confirms each one before the next starts.
@@ -230,9 +230,15 @@ what the 4.4.0 work showed.
 4. **The surrounding words when the mark length changes. Done on 2026-12-08.**
    They already move with the marks while paused, at 100%, 150% and 200% display
    scale. Three tests hold it. Nothing in the app changed.
-5. Update the help page and the notes where they change, then release 1.6.1.
+5. **The sideways scroll, the help page and the notes, then release 1.6.1. Done on
+   2026-12-09.** In a window 721 to 726 px wide the reading page scrolled sideways
+   by up to 6 px, because the toolbar row needed 727 px. The position slider may
+   now shrink to 6rem, and two tests go through every width from 721 to 800 px. The
+   help page needed nothing more. The version is 1.6.1 in the three places, bumped
+   last. Details in [handoff/phase-8-progress.md](handoff/phase-8-progress.md).
 
-What I need from the owner: nothing. All of it is in the repositories.
+What I need from the owner: the Firefox and WebKit runs of the browser tests, and
+the tag, as in RELEASING.md.
 
 ### Phase 9: the library features whose data already exists (release 1.7.0)
 
@@ -314,6 +320,12 @@ open, "Upgrading the test suite 3.0", which changes nothing for users.
   it links nothing it does not have to.
 
 ## 9. Log
+
+- 2026-12-09: phase 8, step 5 done. The reading page no longer scrolls sideways at
+  721 to 726 px, and release 1.6.1 is prepared. Run: a sweep of widths, fonts and
+  time left, 2 new browser tests (both failed before the change, and again with the
+  old CSS put back), `npm run check`, the whole Chrome suite, and the phone tests
+  as a Pixel 7 in Chrome. Not run: Firefox, WebKit, the Release workflow.
 
 - 2026-12-08: phase 8, step 4 done. The surrounding words already follow a new
   mark length while paused. Run: 3 new browser tests at three display scales,
