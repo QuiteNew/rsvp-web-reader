@@ -248,8 +248,17 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
   // (useSpeakerCues below), which needs the engine, so the engine is given a
   // way through to it.
   const newSpeakerRef = useRef<((speaker: string) => void) | null>(null);
+  // The transcript whose session the engine holds, so a finished session is
+  // added to the right one. The engine reports a session from inside load()
+  // and unload(), before it takes the next session or none, so the id is
+  // changed just after those calls and never before them.
+  const readingIdRef = useRef<number | null>(null);
   const [engineEvents] = useState<ReaderEvents>(() => ({
     onNewSpeaker: (speaker) => newSpeakerRef.current?.(speaker),
+    onSessionStats: (stats) => {
+      const id = readingIdRef.current;
+      if (id !== null) store.addSessionStats(id, stats.wordsRead, stats.activeSeconds);
+    },
   }));
   const [engine, snapshot] = useReaderEngine(parts, engineEvents);
   const [player] = useState(() => (chimePlayer === undefined ? new ChimePlayer() : chimePlayer));
@@ -466,6 +475,7 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
   // as text comes back as text.
   function open(id: number | null) {
     engine.unload();
+    readingIdRef.current = null;
     cues.endFlash();
     // The position is saved at most once a second while reading. Leaving
     // is the moment to write the last one.
@@ -478,6 +488,7 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
     const session = sessionFor(transcript, settings.getSnapshot());
     if (session === null) return;
     engine.load(session, true);
+    readingIdRef.current = transcript.id;
     store.setPaused(transcript.id, true);
   }
 
@@ -502,6 +513,7 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
     const session = sessionFor(last, settings.getSnapshot());
     if (session === null) return;
     engine.load(session, true);
+    readingIdRef.current = last.id;
     store.setPaused(last.id, true);
   }, [ready, store, settings, engine]);
 
@@ -541,6 +553,7 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
     if (transcript.preNormalizeText !== '') store.setNormalization(transcript.id, '', '');
     cues.endFlash();
     engine.load(session);
+    readingIdRef.current = transcript.id;
   }
 
   function changeWpm(transcript: Transcript, wpm: number) {
@@ -587,6 +600,7 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
 
   function stopReading() {
     engine.unload();
+    readingIdRef.current = null;
     if (selected !== null) store.setStopped(selected.id, true);
     void store.flush();
   }

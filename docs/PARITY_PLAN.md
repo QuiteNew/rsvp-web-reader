@@ -6,7 +6,7 @@ were left out of the web version on purpose. This file lists what is the same,
 what is missing, and the order to build the rest in. It is updated at the end of
 every step, and the log at the bottom says what changed and when.
 
-Last updated: 2026-12-09, after phase 8, step 5.
+Last updated: 2026-12-09, after phase 9, step 1 (first part).
 
 Nothing here starts until the owner says so. As in the brief, one phase at a
 time, and the owner confirms each one before the next starts.
@@ -137,7 +137,7 @@ How to read the State column:
 | S4  | Reading profiles: save, apply, update, rename, delete                            | Done            |                                                                                                                                |
 | S5  | Export and import, Replace and Add, in the desktop's file format                 | Done            | Reading a desktop export is tested against the desktop's code. Opening a web export in the real desktop app has not been tried |
 | S6  | An unreadable save is kept aside before anything is saved over it                | Done            |                                                                                                                                |
-| S7  | The Stats tab: times read, words read, time spent, for each transcript           | Missing         | The reader already records them (`addSessionStats`). There is no screen for them                                               |
+| S7  | The Stats tab: times read, words read, time spent, for each transcript           | Missing         | Missing. The reader does not record the totals yet. Phase 9, step 1 makes it do so, then comes the screen                      |
 | S8  | The Layout tab: window size, sidebar width, bottom band height, free-form resize | Not for the web | Window size is the browser's. Sidebar width and band height could be a drag handle, see question 3                             |
 | S9  | Choosing the data folder                                                         | Not for the web | A browser keeps its own storage. Export and import cover moving data                                                           |
 | S10 | The window's size and place remembered                                           | Not for the web |                                                                                                                                |
@@ -242,25 +242,47 @@ the tag, as in RELEASING.md.
 
 ### Phase 9: the library features whose data already exists (release 1.7.0)
 
-1. **T9, rename a transcript.** The desktop does it with a double click on the
-   title. On a phone there is no double click, so the web can use a pencil button
-   like the bookmarks. A new `renameTranscript` in `src/core/library.ts` with
-   fixtures from the desktop's `transcript_store`.
-2. **T10, move a transcript to another Space.** The same, with `moveTranscript`.
-   The desktop tells you to create another Space first when you only have one.
-   A long Space name in its list ends with an ellipsis, as on the desktop.
-3. **T12, sort.** The six orders and the saved choice are already there. This is
-   only a button and a menu.
-4. **S7, the Stats tab.** The totals are already recorded. This is a screen, and
-   the check is that the numbers match the desktop's rules: they update when a
-   session ends, not while paused.
-5. **T1 and T15, the two small differences.** Ask for the Space when a
-   transcript is added, and a confirmation when a Space is deleted? Both are the
-   owner's call, see question 4.
+Read on 2026-12-09 against the desktop code at `197e18d`. The desktop project
+has no design notes for these features: they are small, and the owner pointed to
+the user guide (`docs/usage.md`, "Finding transcripts", "Renaming, moving, and
+deleting" and "Stats") and to the code (`core/transcript_sort.py`,
+`core/transcript_store.py`, `core/models.py`,
+`gui/components/transcript_list_body.py`, `gui/components/move_transcript_dialog.py`,
+`gui/components/settings_window.py` and the tests for them). The exact rules are
+read from the code, not guessed.
 
-What I need from the owner: the desktop project's design notes on sorting, the
-stats, and renaming and moving transcripts, if they exist. They are not in the
-repository.
+The first plan said the reader already records the stats. That was wrong: the
+engine reports a session (`onSessionStats`) and the store has `addSessionStats`,
+but nothing connected the two, so the web has never recorded a read. That is the
+new first step.
+
+1. **Record the session stats.** The desktop reports a session when it ends: Stop,
+   opening another transcript (which includes adding one), deleting the open one,
+   and closing the app. Pausing reports nothing. A read counts from 3 active
+   seconds, and the words and seconds are added whatever the length.
+   - Part 1, **done on 2026-12-09**: Stop, opening or adding a transcript, and
+     the transcript that came back after a reload.
+   - Part 2: the page closing. A browser tab is closed or put away with no
+     warning, so this is the web's version of closing the app. It has a
+     question of its own, see the phase 9 progress note.
+2. **T12, sort.** The six orders and the saved choice are already there. This is
+   only a button and a menu. Ties keep their order, also in the reverse orders.
+3. **T9, rename a transcript.** The desktop does it with a double click on the
+   title. On a phone there is no double click, so the web can use a pencil button
+   like the bookmarks. `setTitle` is already in `src/core/library.ts`.
+4. **T10, move a transcript to another Space.** The desktop does it from a right
+   click on the row, "Move to Space...", and tells you to create another Space
+   first when you only have one. `setSpace` is already in `src/core/library.ts`.
+   A long Space name in the list ends with an ellipsis, as on the desktop.
+5. **S7, the Stats tab.** One card per transcript across all Spaces, by time spent
+   and then title, with the note that the numbers update when a session ends and
+   not while paused. The check is that the numbers match the desktop's rules.
+6. **T1 and T15, the two small differences.** Ask for the Space when a transcript
+   is added, and a confirmation when an empty Space is deleted? The owner left
+   both to me. I decide at this step and write the answer down.
+
+What I need from the owner: nothing more for this phase. The design notes do not
+exist, and the code is read.
 
 ### Phase 10: reading modes (release 1.8.0, and 1.9.0 for the detached window)
 
@@ -320,6 +342,14 @@ open, "Upgrading the test suite 3.0", which changes nothing for users.
   it links nothing it does not have to.
 
 ## 9. Log
+
+- 2026-12-09: phase 9, step 1, first part done. The web never recorded a read: the
+  engine reported sessions and nothing listened. Stop, opening or adding a
+  transcript, and a transcript that came back after a reload now add the session
+  to the right transcript. Run: the desktop's rules read from the code, 8 new unit
+  tests (6 failed before the change), four deliberate breaks, `npm run check`, the
+  whole Chrome suite and the phone tests as a Pixel 7 in Chrome. Not run:
+  Firefox, WebKit. See handoff/phase-9-progress.md.
 
 - 2026-12-09: phase 8, step 5 done. The reading page no longer scrolls sideways at
   721 to 726 px, and release 1.6.1 is prepared. Run: a sweep of widths, fonts and
