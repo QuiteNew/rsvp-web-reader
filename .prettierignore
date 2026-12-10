@@ -5,6 +5,9 @@ package-lock.json
 playwright-report
 test-results
 
+# Written by an editor extension and hidden from git by its own .gitignore.
+.github/modernize
+
 # Copied from the desktop project, kept as written.
 WEB_PORT_BRIEF.md
 reference

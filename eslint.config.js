@@ -57,7 +57,18 @@ const BROWSER_GLOBALS = [
 }));
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'node_modules', 'playwright-report', 'test-results'] },
+  {
+    ignores: [
+      'dist',
+      'coverage',
+      'node_modules',
+      'playwright-report',
+      'test-results',
+      // Written by an editor extension and hidden from git by its own .gitignore,
+      // but ESLint does not read nested .gitignore files.
+      '.github/modernize',
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.recommended,
   {
