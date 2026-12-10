@@ -4,7 +4,7 @@ import type { Transcript } from '../core/models';
 import { pyStrip } from '../core/pythonText';
 import { SORT_ORDERS, sortTranscripts, type SortId } from '../core/transcriptSort';
 import styles from './App.module.css';
-import { PencilIcon, SortIcon } from './Icons';
+import { MoveIcon, PencilIcon, SortIcon } from './Icons';
 import { PopupMenu } from './PopupMenu';
 
 // What the sort menu offers, in the order the desktop shows it.
@@ -27,6 +27,10 @@ interface SidebarProps {
   // A new title for a transcript. Only called with a title that is not empty
   // and is not the one it already has.
   readonly onRename: (id: number, title: string) => void;
+  // Asks for the window that moves a transcript to another Space. A button
+  // on the row does it, and so does a right click on the row, as on the
+  // desktop (and the menu key of a keyboard, which sends the same event).
+  readonly onMove: (transcript: Transcript) => void;
   readonly onAdd: () => void;
   readonly onDelete: (transcript: Transcript) => void;
   readonly onPickSpace: () => void;
@@ -187,7 +191,17 @@ export function Sidebar(props: SidebarProps) {
         ) : (
           <ul ref={list} className={styles.list}>
             {shown.map((transcript) => (
-              <li key={transcript.id} className={styles.row}>
+              <li
+                key={transcript.id}
+                className={styles.row}
+                onContextMenu={(event) => {
+                  // The rename box keeps the browser's own menu, for copy and
+                  // paste.
+                  if (event.target instanceof HTMLInputElement) return;
+                  event.preventDefault();
+                  props.onMove(transcript);
+                }}
+              >
                 {renaming === transcript.id ? (
                   <RenameField
                     title={transcript.title}
@@ -226,6 +240,16 @@ export function Sidebar(props: SidebarProps) {
                     </button>
                   </>
                 )}
+                <button
+                  type="button"
+                  className={styles.move}
+                  aria-label={`Move ${transcript.title}`}
+                  onClick={() => {
+                    props.onMove(transcript);
+                  }}
+                >
+                  <MoveIcon />
+                </button>
                 <button
                   type="button"
                   className={styles.remove}

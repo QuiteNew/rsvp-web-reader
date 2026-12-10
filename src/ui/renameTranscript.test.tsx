@@ -70,7 +70,7 @@ function rename(title: string, to: string): void {
 function titles(): string[] {
   return within(screen.getByRole('list'))
     .getAllByRole('button')
-    .filter((button) => !/^(Delete|Rename) /.test(button.getAttribute('aria-label') ?? ''))
+    .filter((button) => !/^(Delete|Rename|Move) /.test(button.getAttribute('aria-label') ?? ''))
     .map((button) => button.textContent);
 }
 

@@ -6,7 +6,7 @@ were left out of the web version on purpose. This file lists what is the same,
 what is missing, and the order to build the rest in. It is updated at the end of
 every step, and the log at the bottom says what changed and when.
 
-Last updated: 2026-12-10, after phase 9, step 3.
+Last updated: 2026-12-10, after phase 9, step 4.
 
 Nothing here starts until the owner says so. As in the brief, one phase at a
 time, and the owner confirms each one before the next starts.
@@ -26,8 +26,8 @@ fixtures are made from `197e18d`.
   export file have the same names and defaults. Only the data folder path is
   left out, because a browser has no folder to choose.
 - **The screens are mostly the same.** Of the 52 things compared in section 3,
-  38 are done and behave as the desktop does, 5 are done with a
-  difference that was chosen and is written down, 6 are missing, and 3 belong
+  38 are done and behave as the desktop does, 6 are done with a
+  difference that was chosen and is written down, 5 are missing, and 3 belong
   to a desktop window or a folder and are not for the web.
 - **The site is not behind on logic since our pin.** In the 49 desktop commits
   since `eccfc89`, `core/` changed in two files: `app_info.py` (the version) and
@@ -118,7 +118,7 @@ How to read the State column:
 | T7  | Right-click on a selection: Copy with bold                                  | Missing | Small. The keyboard copy already carries the bold                                                                |
 | T8  | Delete a transcript, after a confirmation                                   | Done    |                                                                                                                  |
 | T9  | Rename a transcript                                                         | Done    | A pencil button beside the title as well as the double click, which a phone does not have                        |
-| T10 | Move a transcript to another Space                                          | Missing | Same                                                                                                             |
+| T10 | Move a transcript to another Space                                          | Differs | A button on the row, and a right click that opens the window at once (the desktop has a one item menu first)     |
 | T11 | Search transcripts by title                                                 | Done    |                                                                                                                  |
 | T12 | Sort: six orders, remembered                                                | Done    | A button beside the search box opens a menu of the six orders. One order for all Spaces, saved                   |
 | T13 | The open transcript marked in the list                                      | Done    |                                                                                                                  |
@@ -275,7 +275,10 @@ new first step.
    handoff/phase-9-progress.md. The original plan: the desktop does it with a double click on the
    title. On a phone there is no double click, so the web can use a pencil button
    like the bookmarks. `setTitle` is already in `src/core/library.ts`.
-4. **T10, move a transcript to another Space.** The desktop does it from a right
+4. **T10, move a transcript to another Space.** **Done on 2026-12-10.** A button
+   on the row, and a right click or the menu key, open a Move window with the other
+   Spaces, or the "No other spaces" message. A moved transcript that is open stays
+   open. See handoff/phase-9-progress.md. The original plan: the desktop does it from a right
    click on the row, "Move to Space...", and tells you to create another Space
    first when you only have one. `setSpace` is already in `src/core/library.ts`.
    A long Space name in the list ends with an ellipsis, as on the desktop.
@@ -347,6 +350,16 @@ open, "Upgrading the test suite 3.0", which changes nothing for users.
   it links nothing it does not have to.
 
 ## 9. Log
+
+- 2026-12-10: phase 9, step 4 done. A transcript can be moved to another Space from a
+  button on its row, a right click or the menu key. The window offers every Space but
+  its own, or says there is no other one. A moved transcript that is open stays open
+  and keeps reading, so the page now finds the open transcript in the whole library
+  and not only in the current Space. Run: 21 new unit tests (20 failed before the
+  code), 11 new browser tests, 10 deliberate breaks of the code and 5 of the layout,
+  `npm run check`, Chrome desktop and phone, screenshots. Found, not fixed: the names of
+  the Spaces that are not the current one in the Select Space window have a contrast of
+  2.1 to 1. Not run: Firefox, WebKit, a real phone, a screen reader.
 
 - 2026-12-10: phase 9, step 3 done. A transcript can be renamed from the list, with a
   pencil button or a double click on the title. Enter or leaving the box saves, Escape

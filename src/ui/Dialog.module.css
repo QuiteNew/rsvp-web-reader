@@ -132,6 +132,13 @@
   color: var(--ink);
 }
 
+/* A choice in a list where none is the current one, as in the Move window.
+   The softer colour of the other names in the list of Spaces is 2.1 to 1 on
+   the window, and text needs 4.5. */
+.pick {
+  color: var(--ink);
+}
+
 .spaceName:hover {
   background: var(--taupe);
 }

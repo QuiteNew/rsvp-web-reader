@@ -41,6 +41,7 @@ interface HarnessProps {
   readonly onSortChange?: (id: SortId) => void;
   readonly onSelect?: (id: number) => void;
   readonly onRename?: (id: number, title: string) => void;
+  readonly onMove?: (transcript: Transcript) => void;
 }
 
 // The page keeps the order in its settings and the titles in the library, and
@@ -52,6 +53,7 @@ function Harness({
   onSortChange,
   onSelect,
   onRename,
+  onMove,
 }: HarnessProps) {
   const [current, setCurrent] = useState<SortId>(sort);
   const [list, setList] = useState(transcripts);
@@ -72,6 +74,9 @@ function Harness({
       onSelect={(id) => {
         onSelect?.(id);
       }}
+      onMove={(t) => {
+        onMove?.(t);
+      }}
       onAdd={vi.fn()}
       onDelete={vi.fn()}
       onPickSpace={vi.fn()}
@@ -85,7 +90,7 @@ function shown(): string[] {
   if (list === null) return [];
   return within(list)
     .getAllByRole('button')
-    .filter((button) => !/^(Delete|Rename) /.test(button.getAttribute('aria-label') ?? ''))
+    .filter((button) => !/^(Delete|Rename|Move) /.test(button.getAttribute('aria-label') ?? ''))
     .map((button) => button.textContent);
 }
 
@@ -540,5 +545,72 @@ describe('renaming from the list', () => {
     render(<Harness />);
     fireEvent.click(pencil('beta'));
     expect(screen.getByRole('button', { name: 'Delete beta' })).toBeVisible();
+  });
+});
+
+// The desktop opens its Move window from a right click on the row. The web
+// has that and a button, since a phone has no right click.
+describe('moving from the list', () => {
+  const moveButton = (title: string) => screen.getByRole('button', { name: `Move ${title}` });
+
+  test('every row has a move button, named after its title', () => {
+    render(<Harness />);
+    for (const title of ['beta', 'Alpha', 'gamma']) expect(moveButton(title)).toBeVisible();
+  });
+
+  test('the button hands over that transcript and does not open it', () => {
+    const moved: Transcript[] = [];
+    const opened: number[] = [];
+    render(<Harness onMove={(t) => moved.push(t)} onSelect={(id) => opened.push(id)} />);
+    fireEvent.click(moveButton('Alpha'));
+    expect(moved).toEqual([ALPHA]);
+    expect(opened).toEqual([]);
+  });
+
+  test('a right click on a title does the same, and the browser keeps its own menu away', () => {
+    const moved: Transcript[] = [];
+    const opened: number[] = [];
+    render(<Harness onMove={(t) => moved.push(t)} onSelect={(id) => opened.push(id)} />);
+    // fireEvent returns false when the page called preventDefault.
+    const notHeld = fireEvent.contextMenu(screen.getByRole('button', { name: 'gamma' }));
+    expect(notHeld).toBe(false);
+    expect(moved).toEqual([GAMMA]);
+    expect(opened).toEqual([]);
+  });
+
+  test('so does a right click on the row beside the title', () => {
+    const moved: Transcript[] = [];
+    render(<Harness onMove={(t) => moved.push(t)} />);
+    const row = screen.getByRole('button', { name: 'beta' }).closest('li');
+    if (row === null) throw new Error('no row');
+    fireEvent.contextMenu(row);
+    expect(moved).toEqual([BETA]);
+  });
+
+  test('a right click in the rename box is left to the browser, for copy and paste', () => {
+    const moved: Transcript[] = [];
+    render(<Harness onMove={(t) => moved.push(t)} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Rename beta' }));
+    const notHeld = fireEvent.contextMenu(
+      screen.getByRole('textbox', { name: 'New name for beta' }),
+    );
+    expect(notHeld).toBe(true);
+    expect(moved).toEqual([]);
+  });
+
+  test('the move button is still there while a title is renamed, and is not a title', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Rename beta' }));
+    expect(moveButton('beta')).toBeVisible();
+    expect(shown()).toEqual(['Alpha', 'gamma']);
+  });
+
+  test('a renamed transcript has its new name on the move button', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Rename beta' }));
+    const box = screen.getByRole<HTMLInputElement>('textbox', { name: 'New name for beta' });
+    fireEvent.change(box, { target: { value: 'delta' } });
+    fireEvent.submit(box.form as HTMLFormElement);
+    expect(moveButton('delta')).toBeVisible();
   });
 });

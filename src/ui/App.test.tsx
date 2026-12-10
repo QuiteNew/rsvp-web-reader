@@ -117,7 +117,7 @@ function titles(): string[] {
   if (list === null) return [];
   return within(list)
     .getAllByRole('button')
-    .filter((button) => !/^(Delete|Rename) /.test(button.getAttribute('aria-label') ?? ''))
+    .filter((button) => !/^(Delete|Rename|Move) /.test(button.getAttribute('aria-label') ?? ''))
     .map((button) => button.textContent);
 }
 

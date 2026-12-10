@@ -89,4 +89,6 @@ export const BookmarkIcon = () => <Icon path="M7 4h10v16l-5-4-5 4z" />;
 // Two arrows, one up and one down, for the sort button. The desktop uses the
 // text symbol for this, but a font may not have it, so it is drawn.
 export const SortIcon = () => <Icon path="M7 20V5M3 9l4-4 4 4M17 4v15M13 15l4 4 4-4" />;
+// An arrow leaving a box, for moving a transcript to another Space.
+export const MoveIcon = () => <Icon path="M4 5h8v14H4zM10 12h10M16 8l4 4-4 4" />;
 export const PencilIcon = () => <Icon path="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3" />;

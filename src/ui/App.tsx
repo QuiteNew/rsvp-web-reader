@@ -32,6 +32,7 @@ import type { SavedLibraryStore } from '../store/libraryStore';
 import type { SavedSettingsStore } from '../store/settingsStore';
 import styles from './App.module.css';
 import { Dialog, MessageDialog, NameDialog } from './Dialog';
+import { MoveTranscriptDialog } from './MoveTranscriptDialog';
 import dialogStyles from './Dialog.module.css';
 import { BoldText } from './BoldText';
 import { BookmarksDialog } from './BookmarksDialog';
@@ -134,6 +135,8 @@ type OpenDialog =
   | { readonly kind: 'settings' }
   | { readonly kind: 'bookmarks' }
   | { readonly kind: 'deleteTranscript'; readonly transcript: Transcript }
+  | { readonly kind: 'moveTranscript'; readonly transcript: Transcript }
+  | { readonly kind: 'noOtherSpace' }
   // The note about flashing, and what to do after Start reading in it.
   | { readonly kind: 'flashNote'; readonly then: ReadingStart };
 
@@ -242,7 +245,11 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
 
   const space = currentSpace(library);
   const inSpace = library.transcripts.filter((transcript) => transcript.space === space);
-  const selected = inSpace.find((transcript) => transcript.id === selectedId) ?? null;
+  // Looked for in the whole library and not only in this Space: a transcript
+  // that is open and is moved to another Space stays open, as on the desktop.
+  // Switching Space closes it (see onSwitch below), so the open one is always
+  // in the current Space except right after a move.
+  const selected = library.transcripts.find((transcript) => transcript.id === selectedId) ?? null;
 
   // Reading moving on into a new speaker's turn is passed to Speaker cues
   // (useSpeakerCues below), which needs the engine, so the engine is given a
@@ -732,6 +739,15 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
         onSelect={open}
         onRename={(id, title) => {
           store.setTitle(id, title);
+        }}
+        onMove={(transcript) => {
+          // With no other Space there is nowhere to move it, and the desktop
+          // says so instead of opening an empty window.
+          setDialog(
+            library.spaces.some((name) => name !== transcript.space)
+              ? { kind: 'moveTranscript', transcript }
+              : { kind: 'noOtherSpace' },
+          );
         }}
         onAdd={() => {
           setDialog({ kind: 'addChoice' });
@@ -1332,6 +1348,28 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
             </button>
           </div>
         </Dialog>
+      )}
+
+      {dialog.kind === 'moveTranscript' && (
+        <MoveTranscriptDialog
+          transcriptTitle={dialog.transcript.title}
+          otherSpaces={library.spaces.filter((name) => name !== dialog.transcript.space)}
+          onPick={(name) => {
+            // An open transcript stays open and keeps reading: only its Space
+            // changes, so nothing is unloaded here.
+            store.setSpace(dialog.transcript.id, name);
+            closeDialog();
+          }}
+          onClose={closeDialog}
+        />
+      )}
+
+      {dialog.kind === 'noOtherSpace' && (
+        <MessageDialog
+          title="No other spaces"
+          message="This is your only space. Create another one first, then you'll be able to move transcripts into it."
+          onClose={closeDialog}
+        />
       )}
 
       {dialog.kind === 'flashNote' && (

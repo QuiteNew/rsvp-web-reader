@@ -193,7 +193,7 @@
 .card {
   box-sizing: border-box;
   width: 100%;
-  padding: 0.9rem 4.6rem 0.9rem 1rem;
+  padding: 0.9rem 6.5rem 0.9rem 1rem;
   background: var(--card);
   border: 2px solid transparent;
   border-radius: 0.8rem;
@@ -229,27 +229,37 @@
   color: var(--ink);
 }
 
-/* The pencil sits to the left of the X, in the room the card leaves for both. */
-.rename {
+/* The pencil and the move button sit to the left of the X, in the room the
+   card leaves for the three. The pencil is the one that goes while a title is
+   a box, so it is the one furthest out. */
+.rename,
+.move {
   position: absolute;
   top: 50%;
-  right: 2.5rem;
+  right: 4.5rem;
   transform: translateY(-50%);
   display: flex;
-  padding: 0.35rem 0.4rem;
+  padding: 0.3rem 0.25rem;
   background: none;
   border: 0;
   border-radius: 0.4rem;
   color: var(--line);
 }
 
+.move {
+  right: 2.5rem;
+}
+
 .rename:hover,
-.rename:focus-visible {
+.rename:focus-visible,
+.move:hover,
+.move:focus-visible {
   color: var(--ink);
 }
 
 /* While a title is renamed the box has the card's size, so the rows below do
-   not move. The X stays where it was, over the right end of the box. */
+   not move. The move button and the X stay where they were, over the right end
+   of the box, and the text keeps clear of them. */
 .renameForm {
   margin: 0;
 }
@@ -258,7 +268,7 @@
   box-sizing: border-box;
   display: block;
   width: 100%;
-  padding: 0.9rem 2.5rem 0.9rem 1rem;
+  padding: 0.9rem 4.5rem 0.9rem 1rem;
   background: var(--paper);
   border: 2px solid var(--ember);
   border-radius: 0.8rem;

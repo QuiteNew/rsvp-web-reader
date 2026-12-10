@@ -308,7 +308,7 @@ test('the sort menu opens whole on a phone and a tap picks an order', async ({ p
     .getByRole('button')
     .evaluateAll((buttons) =>
       buttons
-        .filter((button) => !/^(Delete|Rename) /.test(button.getAttribute('aria-label') ?? ''))
+        .filter((button) => !/^(Delete|Rename|Move) /.test(button.getAttribute('aria-label') ?? ''))
         .map((button) => button.textContent),
     );
   expect(titles).toEqual(['Alpha', 'beta']);
@@ -373,5 +373,65 @@ test('a tap on the pencil renames a transcript on a phone', async ({ page }) => 
   await expect(page.getByRole('button', { name: 'Chapter two', exact: true })).toBeVisible();
   const found: string[] = [];
   await nothingSideways(page, 'a transcript renamed', found);
+  expect(found).toEqual([]);
+});
+
+// Three buttons now sit in the narrow row: the pencil, the move button and the
+// X. Each must be big enough to tap and clear of the others. The Move window
+// must fit the screen, and a tap must pick a Space.
+test('a tap on the move button moves a transcript on a phone', async ({ page }) => {
+  await page.goto('./');
+  await addTranscript(page, 'beta', 'one two');
+  await page.getByRole('button', { name: 'New Space' }).tap();
+  await page.getByLabel('Space name').fill('Work');
+  await page.getByRole('button', { name: 'Create' }).tap();
+  await page.getByRole('button', { name: 'Select Space' }).tap();
+  await page
+    .getByRole('dialog', { name: 'Select Space' })
+    .getByRole('button', { name: 'General', exact: true })
+    .tap();
+
+  const buttons = [
+    page.getByRole('button', { name: 'Rename beta' }),
+    page.getByRole('button', { name: 'Move beta' }),
+    page.getByRole('button', { name: 'Delete beta' }),
+  ];
+  const boxes = [];
+  for (const target of buttons) {
+    const size = await target.boundingBox();
+    expect(size?.height ?? 0).toBeGreaterThanOrEqual(24);
+    expect(size?.width ?? 0).toBeGreaterThanOrEqual(24);
+    boxes.push(size);
+  }
+  const [a, b, c] = boxes;
+  if (
+    a === null ||
+    b === null ||
+    c === null ||
+    a === undefined ||
+    b === undefined ||
+    c === undefined
+  ) {
+    throw new Error('no boxes');
+  }
+  expect(a.x + a.width).toBeLessThanOrEqual(b.x);
+  expect(b.x + b.width).toBeLessThanOrEqual(c.x);
+
+  await buttons[1]?.tap();
+  const dialog = page.getByRole('dialog', { name: 'Move Transcript' });
+  await expect(dialog).toBeVisible();
+  const frame = await dialog.boundingBox();
+  const viewport = page.viewportSize();
+  if (frame === null || viewport === null) throw new Error('no frame');
+  expect(frame.x).toBeGreaterThanOrEqual(0);
+  expect(frame.x + frame.width).toBeLessThanOrEqual(viewport.width);
+  const work = dialog.getByRole('button', { name: 'Work' });
+  const target = await work.boundingBox();
+  expect(target?.height ?? 0).toBeGreaterThanOrEqual(24);
+  await work.tap();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'beta', exact: true })).toHaveCount(0);
+  const found: string[] = [];
+  await nothingSideways(page, 'a transcript moved', found);
   expect(found).toEqual([]);
 });

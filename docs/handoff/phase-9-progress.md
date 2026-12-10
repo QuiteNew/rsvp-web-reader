@@ -10,7 +10,7 @@ ends with release 1.7.0.
 | 1. Record the session stats              | Done, see Step 1                       |
 | 2. T12, the sort button                  | Done, see Step 2                       |
 | 3. T9, rename a transcript               | Done, see Step 3                       |
-| 4. T10, move a transcript to a Space     | Not started                            |
+| 4. T10, move a transcript to a Space     | Done, see Step 4                       |
 | 5. S7, the Stats tab                     | Not started                            |
 | 6. T1 and T15, the two small differences | Not started. The owner left them to me |
 
@@ -304,5 +304,130 @@ How it was checked:
   open.
 - Not run by me: Firefox, WebKit (the owner's machine), a real phone, a screen reader.
 
-Still to do at the release: the README file tree needs `PopupMenu.tsx`, and the
-README and STATUS need a line for sorting and one for renaming.
+## Step 4: move a transcript to another Space (2026-12-10)
+
+What the desktop does, read from `gui/app.py` (`_handle_move_requested` and
+`_handle_move_confirmed`), `gui/components/move_transcript_dialog.py`,
+`gui/components/transcript_list_body.py` and the tests
+`test_space_and_move_guards.py` and `test_sidebar_rows.py`:
+
+- A right click on the row or on the title opens a one item menu, "Move to Space...".
+  The right click does not open the transcript.
+- With no other Space, a message "No other spaces" says "This is your only space.
+  Create another one first, then you'll be able to move transcripts into it." and no
+  window opens.
+- Otherwise the Move Transcript window says `Move "title" to:` and lists every Space
+  but the transcript's own, in the order of the Spaces. A long name is cut with an
+  ellipsis. Clicking one moves the transcript and closes the window. Escape closes it
+  without moving. There is no Enter.
+- The transcript leaves the list. If it is open, it stays open and the reading goes on
+  undisturbed, because the desktop's open transcript is the same object that was
+  changed.
+- `set_transcript_space` does nothing for a name that is not a Space.
+
+What was already on the web: `setSpace` in `src/core/library.ts` and in the store
+(a name that is not a Space changes nothing).
+
+What changed:
+
+- `src/ui/MoveTranscriptDialog.tsx` (new): the window, built on the page's `Dialog`.
+- `src/ui/Sidebar.tsx`: a move button on each row, between the pencil and the X, and
+  `onContextMenu` on the row. A right click, or the menu key where the browser sends the same
+  event, calls `onMove` and holds back the browser's own menu. A right click in the
+  rename box is left to the browser, for copy and paste. The button stays while a title
+  is renamed, so the X and it stay together at the right and the pencil, which goes,
+  is the one furthest out.
+- `src/ui/App.tsx`: `onMove` opens the window, or the "No other spaces" message when
+  there is no other Space. Picking calls `store.setSpace` and closes the window.
+  The open transcript is now looked for in the whole library and not only in the
+  current Space. Before, a moved transcript would have dropped out of `selected` and
+  the reader would have shown nothing while the engine still held its session.
+  Switching Space still closes the open transcript, as before, so the open one is
+  always in the current Space except right after a move.
+- `src/ui/App.module.css`: the room on the right of the title button grows to 6.5rem
+  for three buttons, and the pencil and move buttons are a little tighter (30 px wide,
+  still above the 24 px tap size). The first try overlapped the pencil and the move
+  button by 2.8 px, which the browser test found.
+- `src/ui/Dialog.module.css`: a `.pick` colour, so the names in the Move window are
+  in the ink colour.
+- `src/ui/Icons.tsx`: `MoveIcon`, an arrow leaving a box.
+- `help.html`: a paragraph on moving, and the list of what the web does not do loses
+  the line about moving.
+
+Written differences from the desktop:
+
+1. A button on the row as well as the right click. A phone has no right click, and a
+   long press does not send one in every phone browser.
+2. The right click opens the Move window at once. The desktop shows a menu with one
+   item first, and the web would only add a click.
+3. The window and message are the page's own dialogs, with a Close button.
+
+Found and not fixed: in the Select Space window the Spaces that are not the current
+one are drawn in the softer colour, 2.1 to 1 against the window, and text needs 4.5.
+axe reports it as soon as there are two Spaces. The existing browser tests never opened
+that window with two Spaces. The Move window does not have the problem, since it has no
+current Space and uses the ink colour. Fixing the Select Space window needs a choice,
+because that colour is the only mark of the current Space apart from `aria-current`.
+
+A note on room: the transcript title now has about 100 px in the 250 px sidebar of a
+desktop window, so a long title is cut sooner. The whole title is in its tooltip and in
+the header when it is open.
+
+How it was checked:
+
+- 21 new unit tests: 7 in `src/ui/Sidebar.test.tsx` (the buttons, the right click, the
+  held back browser menu, the rename box) and 14 in `src/ui/moveTranscript.test.tsx`
+  (the offered Spaces in order, the message for one Space, a pick, Escape, Enter, a
+  saved library, a reload that opens the moved transcript in its new Space, and a moved
+  transcript that is open: header, reading, and one session counted for it). The tests
+  were written first and 20 of the 21 failed. The other one describes the rename box
+  keeping the browser's menu, which was true already. The list helpers in the five
+  places now skip the move buttons too.
+- 11 new browser tests in Chrome: 10 in `e2e/moveTranscript.spec.ts` (a button and a
+  pick, saved over a reload; the keyboard only with real Enter, Tab and Escape; a right
+  click; the menu key and Shift+F10; one Space only, with axe; a reading that goes on; the
+  three buttons not overlapping or covered, with room kept for them; the move button
+  beside the X while a title is a box; a 275 character Space name cut inside the window;
+  axe with the window open) and 1 in `e2e/phone.spec.ts` (a Pixel 7: three buttons of at
+  least 24 px and clear of each other, the window inside the screen, a tap picks, nothing
+  goes sideways).
+- Broken on purpose, each put back: 10 changes to the code (the open transcript looked
+  for only in this Space, the own Space offered, no guard for one Space, a pick that
+  does not move, a pick that leaves the window open, a pick that closes the transcript,
+  the right click not held back, a right click taken in the rename box, no right click,
+  the button handing over the wrong transcript) and 5 to the layout (the pencil
+  overlapping the move button, the title running under the buttons, the pale colour back
+  in the window, the long name wrapping, the rename box covering the move button). Each
+  failed at least one test.
+- `npm run check`: 2,174 tests (2,153 and the 21), and a build.
+- Google Chrome: the whole desktop suite and `e2e/phone.spec.ts` as a Pixel 7, 187
+  passed (176 and the 11). Looked at in screenshots: desktop with the window open, the
+  rows on their own, and the phone with the window open.
+- Not run by me: Firefox, WebKit (the owner's machine), a real phone, a screen reader.
+- The owner's run of the whole suite in all browsers (551 tests): 543 passed, 3 skipped, 5
+  failed, all five in `e2e/moveTranscript.spec.ts` and none in Chromium or on a phone.
+  - Firefox, the keyboard test: the keyboard did not come back to the move button after
+    Escape. The test gave the button its focus with a script, and Firefox does not mark
+    that `:focus-visible`, which is the condition the dialogs use for giving the keyboard
+    back. The page is right and the test was not a keyboard's way in. It now reaches the
+    button with real Tab presses.
+  - Firefox and WebKit, the menu key test: no window opened. Playwright's Firefox and
+    WebKit do not send a `contextmenu` event for the menu key or Shift+F10, so the test
+    now runs in Chromium only, with the reason in the test. I did not check what a real
+    Firefox or Safari does with those keys. The move button is the way for a keyboard in
+    every browser, and the help page now says the keys work in browsers that turn them
+    into a right click.
+  - Firefox, the two axe tests with a window open ("Page crashed" inside axe): the same
+    crash as in phase 7, and not new to this step. A first guess that the machine was busy
+    was wrong: the crash came about 100 ms into axe, after fast clicks, and again on a
+    second run. A throwaway test run by the owner in Firefox with one worker showed it:
+    with any window open (the Select Space window too, which this step did not touch) the
+    full rule set crashes the page, the wcag2a and wcag2aa rules alone do not, and the
+    best-practice rules do. That is `aria-dialog-name`, which `accessibility.spec.ts`
+    already leaves out in Firefox. The two tests now leave it out in Firefox too, through
+    one small helper, and Chromium and WebKit still run it. Phase 7 wrote that the crash
+    is on the title window only. This shows it is on every window, so that note was too
+    narrow. I did not change the old note.
+
+Still to do at the release: the README file tree needs `PopupMenu.tsx` and `MoveTranscriptDialog.tsx`, and the
+README and STATUS need a line for sorting, one for renaming and one for moving.
