@@ -308,7 +308,7 @@ test('the sort menu opens whole on a phone and a tap picks an order', async ({ p
     .getByRole('button')
     .evaluateAll((buttons) =>
       buttons
-        .filter((button) => !button.getAttribute('aria-label')?.startsWith('Delete'))
+        .filter((button) => !/^(Delete|Rename) /.test(button.getAttribute('aria-label') ?? ''))
         .map((button) => button.textContent),
     );
   expect(titles).toEqual(['Alpha', 'beta']);
@@ -340,5 +340,38 @@ test('axe finds nothing at phone size', async ({ page }) => {
     await page.getByRole('tab', { name: tab }).tap();
     await check(`Settings, ${tab}`);
   }
+  expect(found).toEqual([]);
+});
+
+// The pencil sits next to the X in a narrow row. Each must be big enough to
+// tap, a tap on the pencil must reach it and not the title under it, and the
+// box that follows must be there with its keyboard.
+test('a tap on the pencil renames a transcript on a phone', async ({ page }) => {
+  await page.goto('./');
+  await addTranscript(page, 'beta', 'one two');
+  const pencil = page.getByRole('button', { name: 'Rename beta' });
+  const remove = page.getByRole('button', { name: 'Delete beta' });
+  // WCAG 2.2, 2.5.8: a tap target is at least 24 by 24 px.
+  for (const target of [pencil, remove]) {
+    const size = await target.boundingBox();
+    expect(size?.height ?? 0).toBeGreaterThanOrEqual(24);
+    expect(size?.width ?? 0).toBeGreaterThanOrEqual(24);
+  }
+  const first = await pencil.boundingBox();
+  const second = await remove.boundingBox();
+  if (first === null || second === null) throw new Error('no boxes');
+  // They do not overlap, so a tap on one cannot be a tap on the other.
+  expect(first.x + first.width).toBeLessThanOrEqual(second.x);
+
+  await pencil.tap();
+  const box = page.getByRole('textbox', { name: 'New name for beta' });
+  await expect(box).toBeVisible();
+  await expect(box).toBeFocused();
+  await box.fill('Chapter two');
+  await page.keyboard.press('Enter');
+  await expect(box).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Chapter two', exact: true })).toBeVisible();
+  const found: string[] = [];
+  await nothingSideways(page, 'a transcript renamed', found);
   expect(found).toEqual([]);
 });

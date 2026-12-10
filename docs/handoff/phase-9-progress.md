@@ -9,7 +9,7 @@ ends with release 1.7.0.
 | ---------------------------------------- | -------------------------------------- |
 | 1. Record the session stats              | Done, see Step 1                       |
 | 2. T12, the sort button                  | Done, see Step 2                       |
-| 3. T9, rename a transcript               | Not started                            |
+| 3. T9, rename a transcript               | Done, see Step 3                       |
 | 4. T10, move a transcript to a Space     | Not started                            |
 | 5. S7, the Stats tab                     | Not started                            |
 | 6. T1 and T15, the two small differences | Not started. The owner left them to me |
@@ -215,5 +215,94 @@ How it was checked:
   passed. Looked at in screenshots: desktop light and dark, and the phone. Not run:
   Firefox and WebKit (the owner's machine), a real phone, a screen reader.
 
+## Step 3: rename a transcript (2026-12-10)
+
+What the desktop does, read from `gui/components/transcript_list_body.py`,
+`gui/app.py` (`_handle_rename_requested`) and `tests/test_sidebar_rows.py`:
+
+- A double click on the title starts it. The first press of that double click is an
+  ordinary click, so the transcript opens too.
+- The title becomes a box with the current title in it, all of it selected.
+- Enter or the box losing the keyboard saves. Escape gives up. Doing either one twice
+  is safe.
+- The new title is `strip()`ped. It is saved only if it is not empty and not the
+  title it already has. The box goes away in every case.
+- There is no length limit. The header follows when the renamed transcript is the
+  open one, and a reading that is going on is left alone. Escape in the box must not
+  also stop the reading. The row does not change size while it is edited, and the X
+  stays.
+
+What was already on the web: `setTitle` in `src/core/library.ts` and in the store.
+The store had no way to reach it from the page.
+
+What changed:
+
+- `src/ui/Sidebar.tsx`: each row has a pencil button, and a double click on the title
+  does the same. The title is swapped for a small box (`RenameField`), made for one
+  edit and thrown away after it. It starts with all the text selected. A `finished`
+  flag makes Enter and then a blur, or Escape and then a blur, count once. Without
+  it, a browser that sends a blur when the focused box is removed would save the
+  text that Escape had just given up. The trimming is `pyStrip`, Python's `strip()`,
+  where the other title boxes of the page use JavaScript's `trim()`. The two differ
+  on a few odd characters, and this one is the desktop's rule. Enter and Escape give
+  the keyboard back to that row's pencil. Leaving by a click does not, because the
+  keyboard went where the person sent it.
+- `src/ui/App.tsx`: `onRename` calls `store.setTitle`. The header already reads the
+  title from the store.
+- `src/ui/App.module.css`: the pencil sits to the left of the X, and the title button
+  has more room on the right for both. The box has the same size and border as the
+  title button, so the rows below do not move. The X stays visible.
+- `help.html`: a paragraph on renaming, and the list of what the web does not do says
+  only that a transcript cannot be moved to another Space.
+
+Written difference from the desktop: a pencil button as well as the double click. A
+phone has no double click, and the Spaces and bookmarks already use a pencil.
+
+Also noted: the page's other title boxes (adding a transcript, naming a bookmark) trim
+with JavaScript's `trim()`, which is not exactly Python's `strip()`. That is old and
+was left alone. Only the rename uses `pyStrip`.
+
+The shortcut system needed nothing. A text box is already a place where no reading
+shortcut acts, so Space, the arrows and the letters are letters there, and Escape
+only gives up the rename.
+
+How it was checked:
+
+- 30 new unit tests: 20 in `src/ui/Sidebar.test.tsx` (the row on its own: the pencil,
+  the double click, Enter, a blur, Escape, empty and unchanged titles, Python's
+  trimming, a 500 character title, going from one row to another, the new order and
+  the search, and where the keyboard goes) and 10 in `src/ui/renameTranscript.test.tsx`
+  (the whole page: the header, the saved library, a reading that goes on, the reading
+  keys in the box, a mouse click). The list helpers in `Sidebar.test.tsx`,
+  `sidebarSort.test.tsx` and `App.test.tsx` now skip the pencil buttons. The tests were written first. At
+  the first run 24 of them failed, because there was no pencil, and the code was
+  written after that.
+- 9 new browser tests in Chrome in `e2e/renameTranscript.spec.ts` (the keyboard only,
+  a double click, a mouse click on the pencil, Escape and leaving by a click, an empty
+  title, the rows not moving and the X not covered, a 540 character title, a reading
+  that goes on while Escape gives up the rename, and axe) and 1 in `e2e/phone.spec.ts`
+  (a Pixel 7: the pencil and the X are at least 24 px and do not overlap, a tap opens
+  the box with the keyboard in it, and nothing goes sideways).
+- Broken on purpose, each put back: 13 changes to the code, among them `trim` for
+  `pyStrip`, saving an empty or an unchanged title, no `finished` flag, Escape saving,
+  Escape travelling on to the page, a blur not saving, no `select()`, no keyboard
+  return, always returning it, a double click doing nothing, the page not calling the
+  store, and the pencil opening the transcript. Two of them got through at first (the
+  flag and Escape travelling on) because the test blurred a box that was already gone,
+  and a third (always returning the keyboard) because the effect had not run yet. The
+  tests were changed to send the events together and to wait, and then all three
+  failed. All 13 were run again on the final tests and each failed at least one. In the browser: a shorter box (the rows moved, failed), a box over the X
+  (failed), a pencil with no padding (the phone test failed), a pencil on top of the X
+  (the phone test failed), and a box wider than the row (it got through at first
+  because the test only looked at the sidebar, so the test now compares the box with
+  its row, and then failed).
+- `npm run check`: 2,153 tests (2,123 and the 30), and a build. The first run found 9
+  failures in `App.test.tsx`, whose list helper also counted the pencil buttons as
+  titles. The helper was fixed, not the code.
+- Google Chrome: the whole desktop suite and `e2e/phone.spec.ts` as a Pixel 7, 176
+  passed (166 and the 10). Looked at in screenshots: desktop and the phone, with the box
+  open.
+- Not run by me: Firefox, WebKit (the owner's machine), a real phone, a screen reader.
+
 Still to do at the release: the README file tree needs `PopupMenu.tsx`, and the
-README and STATUS need a line for sorting.
+README and STATUS need a line for sorting and one for renaming.

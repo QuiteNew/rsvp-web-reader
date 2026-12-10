@@ -79,7 +79,7 @@ function savedSort(): unknown {
 function titles(): string[] {
   return within(screen.getByRole('list'))
     .getAllByRole('button')
-    .filter((button) => !button.getAttribute('aria-label')?.startsWith('Delete'))
+    .filter((button) => !/^(Delete|Rename) /.test(button.getAttribute('aria-label') ?? ''))
     .map((button) => button.textContent);
 }
 

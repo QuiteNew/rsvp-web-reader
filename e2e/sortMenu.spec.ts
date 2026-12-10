@@ -31,7 +31,7 @@ async function shown(page: Page): Promise<string[]> {
     .getByRole('button')
     .evaluateAll((buttons) =>
       buttons
-        .filter((button) => !button.getAttribute('aria-label')?.startsWith('Delete'))
+        .filter((button) => !/^(Delete|Rename) /.test(button.getAttribute('aria-label') ?? ''))
         .map((button) => button.textContent),
     );
 }

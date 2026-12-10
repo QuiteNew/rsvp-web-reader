@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -39,15 +39,25 @@ interface HarnessProps {
   readonly transcripts?: readonly Transcript[];
   readonly sort?: SortId;
   readonly onSortChange?: (id: SortId) => void;
+  readonly onSelect?: (id: number) => void;
+  readonly onRename?: (id: number, title: string) => void;
 }
 
-// The page keeps the order in its settings and hands it down. This holds it
-// in state, so a pick shows in the list the way it does on the page.
-function Harness({ transcripts = THREE, sort = 'oldest', onSortChange }: HarnessProps) {
+// The page keeps the order in its settings and the titles in the library, and
+// hands them down. This holds both in state, so a pick or a rename shows in the
+// list the way it does on the page.
+function Harness({
+  transcripts = THREE,
+  sort = 'oldest',
+  onSortChange,
+  onSelect,
+  onRename,
+}: HarnessProps) {
   const [current, setCurrent] = useState<SortId>(sort);
+  const [list, setList] = useState(transcripts);
   return (
     <Sidebar
-      transcripts={transcripts}
+      transcripts={list}
       selectedId={null}
       space="General"
       sort={current}
@@ -55,7 +65,13 @@ function Harness({ transcripts = THREE, sort = 'oldest', onSortChange }: Harness
         setCurrent(id);
         onSortChange?.(id);
       }}
-      onSelect={vi.fn()}
+      onRename={(id, title) => {
+        setList(list.map((t) => (t.id === id ? { ...t, title } : t)));
+        onRename?.(id, title);
+      }}
+      onSelect={(id) => {
+        onSelect?.(id);
+      }}
       onAdd={vi.fn()}
       onDelete={vi.fn()}
       onPickSpace={vi.fn()}
@@ -69,7 +85,7 @@ function shown(): string[] {
   if (list === null) return [];
   return within(list)
     .getAllByRole('button')
-    .filter((button) => !button.getAttribute('aria-label')?.startsWith('Delete'))
+    .filter((button) => !/^(Delete|Rename) /.test(button.getAttribute('aria-label') ?? ''))
     .map((button) => button.textContent);
 }
 
@@ -296,5 +312,233 @@ describe('the menu with the keyboard', () => {
     fireEvent.click(document.activeElement as HTMLElement);
     expect(screen.queryByRole('menu')).toBeNull();
     expect(sortButton()).toHaveFocus();
+  });
+});
+
+// What the desktop's test_sidebar_rows.py says about renaming from the list.
+describe('renaming from the list', () => {
+  function pencil(title: string): HTMLElement {
+    return screen.getByRole('button', { name: `Rename ${title}` });
+  }
+
+  function box(title: string): HTMLInputElement {
+    return screen.getByRole('textbox', { name: `New name for ${title}` });
+  }
+
+  function type(title: string, text: string): HTMLInputElement {
+    const input = box(title);
+    fireEvent.change(input, { target: { value: text } });
+    return input;
+  }
+
+  test('every row has a pencil button, and no box is open at first', () => {
+    render(<Harness />);
+    for (const title of ['beta', 'Alpha', 'gamma']) expect(pencil(title)).toBeVisible();
+    expect(screen.queryByRole('textbox', { name: /New name for/ })).toBeNull();
+  });
+
+  test('the pencil puts a box in the place of the title, with the whole title selected', () => {
+    render(<Harness />);
+    fireEvent.click(pencil('beta'));
+    const input = box('beta');
+    expect(input).toHaveValue('beta');
+    expect(input).toHaveFocus();
+    expect(input.selectionStart).toBe(0);
+    expect(input.selectionEnd).toBe(4);
+    // Only that row: the others keep their titles.
+    expect(shown()).toEqual(['Alpha', 'gamma']);
+    expect(screen.queryByRole('textbox', { name: 'New name for Alpha' })).toBeNull();
+  });
+
+  test('the pencil does not open the transcript', () => {
+    const opened: number[] = [];
+    render(<Harness onSelect={(id) => opened.push(id)} />);
+    fireEvent.click(pencil('beta'));
+    expect(opened).toEqual([]);
+  });
+
+  test('a double click on a title opens it, as a click does, and starts the rename', () => {
+    const opened: number[] = [];
+    render(<Harness onSelect={(id) => opened.push(id)} />);
+    const title = screen.getByRole('button', { name: 'beta' });
+    // What a mouse sends for a double click: two clicks, then the double click.
+    fireEvent.click(title);
+    fireEvent.click(title);
+    fireEvent.doubleClick(title);
+    expect(opened).toEqual([1, 1]);
+    expect(box('beta')).toHaveFocus();
+  });
+
+  test('one click only opens', () => {
+    const opened: number[] = [];
+    render(<Harness onSelect={(id) => opened.push(id)} />);
+    fireEvent.click(screen.getByRole('button', { name: 'beta' }));
+    expect(opened).toEqual([1]);
+    expect(screen.queryByRole('textbox', { name: /New name for/ })).toBeNull();
+  });
+
+  test('Enter saves the new title, trimmed, and the box goes', () => {
+    const saved: [number, string][] = [];
+    render(<Harness onRename={(id, title) => saved.push([id, title])} />);
+    fireEvent.click(pencil('beta'));
+    const input = type('beta', '  Chapter two ');
+    fireEvent.submit(input.form as HTMLFormElement);
+    expect(saved).toEqual([[1, 'Chapter two']]);
+    expect(screen.queryByRole('textbox', { name: /New name for/ })).toBeNull();
+    expect(shown()).toEqual(['Chapter two', 'Alpha', 'gamma']);
+  });
+
+  test('leaving the box saves it too', () => {
+    const saved: [number, string][] = [];
+    render(<Harness onRename={(id, title) => saved.push([id, title])} />);
+    fireEvent.click(pencil('beta'));
+    fireEvent.change(box('beta'), { target: { value: 'Chapter two' } });
+    fireEvent.blur(box('beta'));
+    expect(saved).toEqual([[1, 'Chapter two']]);
+    expect(screen.queryByRole('textbox', { name: /New name for/ })).toBeNull();
+  });
+
+  test('Escape gives up: nothing is saved, even if the box also loses the keyboard', () => {
+    const saved: [number, string][] = [];
+    render(<Harness onRename={(id, title) => saved.push([id, title])} />);
+    fireEvent.click(pencil('beta'));
+    const input = type('beta', 'Never saved');
+    // Some browsers send a blur as a focused box is taken away. Both events
+    // reach the box before the page has drawn again, so they go in together.
+    act(() => {
+      fireEvent.keyDown(input, { key: 'Escape' });
+      fireEvent.blur(input);
+    });
+    expect(screen.queryByRole('textbox', { name: /New name for/ })).toBeNull();
+    expect(shown()).toEqual(['beta', 'Alpha', 'gamma']);
+    expect(saved).toEqual([]);
+  });
+
+  test('Enter and the blur that may follow it save once', () => {
+    const saved: [number, string][] = [];
+    render(<Harness onRename={(id, title) => saved.push([id, title])} />);
+    fireEvent.click(pencil('beta'));
+    const input = type('beta', 'one');
+    act(() => {
+      fireEvent.submit(input.form as HTMLFormElement);
+      fireEvent.blur(input);
+    });
+    expect(saved).toEqual([[1, 'one']]);
+  });
+
+  test('Escape in the box does not travel on to the page', () => {
+    render(<Harness />);
+    fireEvent.click(pencil('beta'));
+    const seen: string[] = [];
+    const listen = (event: KeyboardEvent): void => {
+      seen.push(event.key);
+    };
+    document.addEventListener('keydown', listen);
+    try {
+      fireEvent.keyDown(box('beta'), { key: 'Escape' });
+    } finally {
+      document.removeEventListener('keydown', listen);
+    }
+    expect(seen).toEqual([]);
+  });
+
+  test.each([
+    ['empty', '   '],
+    ['the same title', ' beta '],
+  ])('%s is not saved, and the box still goes', (_name, typed) => {
+    const saved: [number, string][] = [];
+    render(<Harness onRename={(id, title) => saved.push([id, title])} />);
+    fireEvent.click(pencil('beta'));
+    const input = type('beta', typed);
+    fireEvent.submit(input.form as HTMLFormElement);
+    expect(saved).toEqual([]);
+    expect(screen.queryByRole('textbox', { name: /New name for/ })).toBeNull();
+    expect(shown()).toEqual(['beta', 'Alpha', 'gamma']);
+  });
+
+  test('a title is trimmed as Python trims it, not as JavaScript does', () => {
+    const saved: [number, string][] = [];
+    render(<Harness onRename={(id, title) => saved.push([id, title])} />);
+    // U+001F is white space to Python's strip() and not to JavaScript's trim().
+    fireEvent.click(pencil('beta'));
+    fireEvent.submit(type('beta', '\u001Fname\u001F').form as HTMLFormElement);
+    // U+FEFF is the other way round: Python keeps it.
+    fireEvent.click(pencil('Alpha'));
+    fireEvent.submit(type('Alpha', '\uFEFFAlpha2').form as HTMLFormElement);
+    expect(saved).toEqual([
+      [1, 'name'],
+      [2, '\uFEFFAlpha2'],
+    ]);
+  });
+
+  test('a long title is kept whole, as on the desktop', () => {
+    const saved: [number, string][] = [];
+    render(<Harness onRename={(id, title) => saved.push([id, title])} />);
+    const long = 'x'.repeat(500);
+    fireEvent.click(pencil('beta'));
+    fireEvent.submit(type('beta', long).form as HTMLFormElement);
+    expect(saved).toEqual([[1, long]]);
+  });
+
+  test("going to another row's pencil saves the first rename and starts the second", () => {
+    const saved: [number, string][] = [];
+    render(<Harness onRename={(id, title) => saved.push([id, title])} />);
+    fireEvent.click(pencil('beta'));
+    fireEvent.change(box('beta'), { target: { value: 'first' } });
+    // A real click moves the keyboard to the button first, which is what
+    // takes it out of the box.
+    pencil('Alpha').focus();
+    fireEvent.click(pencil('Alpha'));
+    expect(saved).toEqual([[1, 'first']]);
+    expect(box('Alpha')).toHaveValue('Alpha');
+    expect(screen.queryByRole('textbox', { name: 'New name for first' })).toBeNull();
+  });
+
+  test('the list is sorted again by the new title', () => {
+    render(<Harness sort="title_az" />);
+    expect(shown()).toEqual(['Alpha', 'beta', 'gamma']);
+    fireEvent.click(pencil('Alpha'));
+    fireEvent.submit(type('Alpha', 'zeta').form as HTMLFormElement);
+    expect(shown()).toEqual(['beta', 'gamma', 'zeta']);
+  });
+
+  test('the search is applied to the new title', () => {
+    render(<Harness />);
+    fireEvent.change(screen.getByLabelText('Search transcripts'), { target: { value: 'gam' } });
+    expect(shown()).toEqual(['gamma']);
+    fireEvent.click(pencil('gamma'));
+    fireEvent.submit(type('gamma', 'delta').form as HTMLFormElement);
+    expect(screen.getByText('No title matches the search.')).toBeVisible();
+  });
+
+  test("Enter and Escape give the keyboard back to that row's pencil", () => {
+    render(<Harness />);
+    fireEvent.click(pencil('beta'));
+    fireEvent.submit(type('beta', 'one').form as HTMLFormElement);
+    expect(pencil('one')).toHaveFocus();
+
+    fireEvent.click(pencil('one'));
+    fireEvent.keyDown(box('one'), { key: 'Escape' });
+    expect(pencil('one')).toHaveFocus();
+  });
+
+  test('leaving the box by clicking elsewhere does not pull the keyboard back', async () => {
+    render(<Harness />);
+    fireEvent.click(pencil('beta'));
+    const search = screen.getByLabelText('Search transcripts');
+    // The browser sends the blur as the keyboard moves, and then the page
+    // gets its turn to run what it planned after the box went.
+    await act(async () => {
+      search.focus();
+      await Promise.resolve();
+    });
+    expect(screen.queryByRole('textbox', { name: /New name for/ })).toBeNull();
+    expect(search).toHaveFocus();
+  });
+
+  test('the delete button stays on the row while it is renamed', () => {
+    render(<Harness />);
+    fireEvent.click(pencil('beta'));
+    expect(screen.getByRole('button', { name: 'Delete beta' })).toBeVisible();
   });
 });

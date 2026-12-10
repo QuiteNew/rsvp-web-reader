@@ -193,7 +193,7 @@
 .card {
   box-sizing: border-box;
   width: 100%;
-  padding: 0.9rem 2.5rem 0.9rem 1rem;
+  padding: 0.9rem 4.6rem 0.9rem 1rem;
   background: var(--card);
   border: 2px solid transparent;
   border-radius: 0.8rem;
@@ -227,6 +227,44 @@
 .remove:hover,
 .remove:focus-visible {
   color: var(--ink);
+}
+
+/* The pencil sits to the left of the X, in the room the card leaves for both. */
+.rename {
+  position: absolute;
+  top: 50%;
+  right: 2.5rem;
+  transform: translateY(-50%);
+  display: flex;
+  padding: 0.35rem 0.4rem;
+  background: none;
+  border: 0;
+  border-radius: 0.4rem;
+  color: var(--line);
+}
+
+.rename:hover,
+.rename:focus-visible {
+  color: var(--ink);
+}
+
+/* While a title is renamed the box has the card's size, so the rows below do
+   not move. The X stays where it was, over the right end of the box. */
+.renameForm {
+  margin: 0;
+}
+
+.renameInput {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 0.9rem 2.5rem 0.9rem 1rem;
+  background: var(--paper);
+  border: 2px solid var(--ember);
+  border-radius: 0.8rem;
+  font: inherit;
+  line-height: inherit;
+  text-align: left;
 }
 
 .hint {

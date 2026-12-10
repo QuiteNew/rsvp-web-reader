@@ -730,6 +730,9 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
           settings.set('transcriptSort', sort);
         }}
         onSelect={open}
+        onRename={(id, title) => {
+          store.setTitle(id, title);
+        }}
         onAdd={() => {
           setDialog({ kind: 'addChoice' });
         }}
