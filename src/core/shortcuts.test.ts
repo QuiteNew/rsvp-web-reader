@@ -63,6 +63,17 @@ describe('shortcutFor', () => {
     expect(shortcutFor(press('Escape'), 'button')).toBe('stop');
   });
 
+  test("inside a menu every key is the menu's", () => {
+    // The arrows move through the menu, Space and Enter pick, and Escape
+    // closes it. None of them may also change the speed or stop the reading.
+    for (const key of [' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Escape']) {
+      expect(shortcutFor(press(key), 'menu')).toBeNull();
+    }
+    for (const key of ['r', 'R', 'b', 'B', 'c', 'C']) {
+      expect(shortcutFor(press(key), 'menu')).toBeNull();
+    }
+  });
+
   test('a held key repeats for the arrows only', () => {
     expect(shortcutFor(press('ArrowRight', { repeat: true }), 'other')).toBe('skipForward');
     expect(shortcutFor(press('ArrowDown', { repeat: true }), 'other')).toBe('speedDown');

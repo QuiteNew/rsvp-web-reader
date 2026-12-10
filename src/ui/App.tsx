@@ -725,6 +725,10 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
         transcripts={inSpace}
         selectedId={selected?.id ?? null}
         space={space}
+        sort={preferences.transcriptSort}
+        onSortChange={(sort) => {
+          settings.set('transcriptSort', sort);
+        }}
         onSelect={open}
         onAdd={() => {
           setDialog({ kind: 'addChoice' });

@@ -9,7 +9,9 @@ import { useEffect } from 'react';
 // Only for a pointer. A control reached with Tab keeps the focus, so the
 // keyboard works on it as it should. Text boxes, dropdowns and colour
 // squares keep it too: they are for typing or open a picker. Nothing inside
-// a dialog is touched, because a dialog is worked with its own keys.
+// a dialog or a menu is touched, because those are worked with their own
+// keys. A menu opened by a click puts the focus on its own item, and taking
+// it away again would leave the arrow keys with nowhere to go.
 function letsGo(element: Element): boolean {
   if (element instanceof HTMLButtonElement) return true;
   if (element instanceof HTMLInputElement) {
@@ -29,7 +31,7 @@ export function usePointerLetsGoOfFocus(): void {
         timer = null;
         const active = document.activeElement;
         if (!(active instanceof HTMLElement)) return;
-        if (active.closest('[role="dialog"]') !== null) return;
+        if (active.closest('[role="dialog"], [role="menu"]') !== null) return;
         if (letsGo(active)) active.blur();
       }, 0);
     }

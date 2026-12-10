@@ -36,9 +36,11 @@ export interface KeyPress {
  * - toggle: a checkbox or a radio button, which Space switches
  * - slider: a range input or a scrollbar, which the arrow keys move
  * - choice: a dropdown, which both Space and the arrows work
+ * - menu: inside a pop-up menu, which has its own use for the arrows, Space,
+ *   Enter and Escape
  * - other: the page itself, or anything that takes no keys
  */
-export type FocusKind = 'text' | 'button' | 'toggle' | 'slider' | 'choice' | 'other';
+export type FocusKind = 'text' | 'button' | 'toggle' | 'slider' | 'choice' | 'menu' | 'other';
 
 // A Map, not a plain object: an object would also answer to inherited
 // names such as "constructor".
@@ -63,6 +65,8 @@ const KEYS: ReadonlyMap<string, ShortcutAction> = new Map([
  *
  * - With Ctrl, Cmd or Alt held it belongs to the browser (Ctrl+R reloads).
  * - While typing, every key is text.
+ * - Inside a menu every key is the menu's, so the arrows move through it and
+ *   Escape closes it without also stopping the reading.
  * - Space is left to a focused button, checkbox, radio button or dropdown,
  *   which it already works. Otherwise one press would do two things.
  * - The arrows are left to a focused slider, radio button or dropdown.
@@ -71,7 +75,7 @@ const KEYS: ReadonlyMap<string, ShortcutAction> = new Map([
  */
 export function shortcutFor(press: KeyPress, focus: FocusKind): ShortcutAction | null {
   if (press.ctrl || press.meta || press.alt) return null;
-  if (focus === 'text') return null;
+  if (focus === 'text' || focus === 'menu') return null;
   const action = KEYS.get(press.key);
   if (action === undefined) return null;
   const isArrow =

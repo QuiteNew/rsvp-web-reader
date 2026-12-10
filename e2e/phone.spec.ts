@@ -260,6 +260,60 @@ test('reading by touch: start, the words move on, and pause holds', async ({ pag
   await expect(page.getByLabel('Transcript text')).toBeVisible();
 });
 
+// The sort menu hangs from a button in the narrow strip of the sidebar, which
+// is on top of the page on a phone. It must not be cut off by that strip,
+// each item must be big enough to tap, and a tap must reach the item and not
+// something under it.
+test('the sort menu opens whole on a phone and a tap picks an order', async ({ page }) => {
+  const found: string[] = [];
+  await page.goto('./');
+  await addTranscript(page, 'beta', 'one two');
+  await page.getByRole('button', { name: 'Add transcript' }).tap();
+  await page.getByRole('button', { name: 'Blank transcript' }).tap();
+  await page.getByLabel('Transcript title').fill('Alpha');
+  await page.getByRole('button', { name: 'Create' }).tap();
+
+  await page.getByRole('button', { name: 'Sort transcripts' }).tap();
+  const menu = page.getByRole('menu');
+  await expect(menu).toBeVisible();
+  const box = await menu.boundingBox();
+  const viewport = page.viewportSize();
+  expect(box).not.toBeNull();
+  expect(viewport).not.toBeNull();
+  if (box === null || viewport === null) return;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+  await nothingSideways(page, 'the sort menu open', found);
+  expect(found).toEqual([]);
+
+  // WCAG 2.2, 2.5.8: a tap target is at least 24 by 24 px.
+  for (const item of await menu.getByRole('menuitemradio').all()) {
+    const size = await item.boundingBox();
+    expect(size?.height ?? 0).toBeGreaterThanOrEqual(24);
+    expect(size?.width ?? 0).toBeGreaterThanOrEqual(24);
+  }
+
+  // The last item is the one furthest from the button, over the reader. The
+  // tap would not go through if something were drawn over it.
+  await menu.getByRole('menuitemradio', { name: 'Most time spent reading' }).tap();
+  await expect(menu).toHaveCount(0);
+  expect(await page.evaluate("localStorage.getItem('rsvp-web-reader.settings')")).toContain(
+    '"transcript_sort":"most_time"',
+  );
+  await page.getByRole('button', { name: 'Sort transcripts' }).tap();
+  await menu.getByRole('menuitemradio', { name: 'Title (A–Z)' }).tap();
+  await expect(menu).toHaveCount(0);
+  const titles = await page
+    .getByRole('list')
+    .getByRole('button')
+    .evaluateAll((buttons) =>
+      buttons
+        .filter((button) => !button.getAttribute('aria-label')?.startsWith('Delete'))
+        .map((button) => button.textContent),
+    );
+  expect(titles).toEqual(['Alpha', 'beta']);
+});
+
 // axe at phone size, on the screens a phone changes the most. Its rules
 // include the size of things to tap (WCAG 2.2, 2.5.8).
 test('axe finds nothing at phone size', async ({ page }) => {

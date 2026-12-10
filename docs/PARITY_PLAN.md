@@ -6,7 +6,7 @@ were left out of the web version on purpose. This file lists what is the same,
 what is missing, and the order to build the rest in. It is updated at the end of
 every step, and the log at the bottom says what changed and when.
 
-Last updated: 2026-12-09, after phase 9, step 1.
+Last updated: 2026-12-10, after phase 9, step 2.
 
 Nothing here starts until the owner says so. As in the brief, one phase at a
 time, and the owner confirms each one before the next starts.
@@ -26,8 +26,8 @@ fixtures are made from `197e18d`.
   export file have the same names and defaults. Only the data folder path is
   left out, because a browser has no folder to choose.
 - **The screens are mostly the same.** Of the 52 things compared in section 3,
-  36 are done and behave as the desktop does, 5 are done with a
-  difference that was chosen and is written down, 8 are missing, and 3 belong
+  37 are done and behave as the desktop does, 5 are done with a
+  difference that was chosen and is written down, 7 are missing, and 3 belong
   to a desktop window or a folder and are not for the web.
 - **The site is not behind on logic since our pin.** In the 49 desktop commits
   since `eccfc89`, `core/` changed in two files: `app_info.py` (the version) and
@@ -120,7 +120,7 @@ How to read the State column:
 | T9  | Rename a transcript                                                         | Missing | Left out in phase 4 on purpose, "could be added later"                                                           |
 | T10 | Move a transcript to another Space                                          | Missing | Same                                                                                                             |
 | T11 | Search transcripts by title                                                 | Done    |                                                                                                                  |
-| T12 | Sort: six orders, remembered                                                | Missing | The order is already saved in the settings and `transcriptSort.ts` is ported. No button                          |
+| T12 | Sort: six orders, remembered                                                | Done    | A button beside the search box opens a menu of the six orders. One order for all Spaces, saved                   |
 | T13 | The open transcript marked in the list                                      | Done    |                                                                                                                  |
 | T14 | Reopen the last transcript at launch, paused on the same word               | Done    |                                                                                                                  |
 | T15 | Spaces: create, switch, rename, delete                                      | Differs | An empty Space is deleted with no confirmation. The desktop asks. Clicking away from a rename keeps the old name |
@@ -266,8 +266,10 @@ new first step.
      put away with no warning, so the running session is reported when the page
      is hidden and when it goes away. A session reported in parts counts as one
      read.
-2. **T12, sort.** The six orders and the saved choice are already there. This is
-   only a button and a menu. Ties keep their order, also in the reverse orders.
+2. **T12, sort.** **Done on 2026-12-10.** The six orders and the saved choice were
+   already there. This was only a button and a menu. Ties keep their order, also in
+   the reverse orders. The menu needed its own keyboard rule, so the reading keys
+   stay out of it. See handoff/phase-9-progress.md.
 3. **T9, rename a transcript.** The desktop does it with a double click on the
    title. On a phone there is no double click, so the web can use a pencil button
    like the bookmarks. `setTitle` is already in `src/core/library.ts`.
@@ -343,6 +345,14 @@ open, "Upgrading the test suite 3.0", which changes nothing for users.
   it links nothing it does not have to.
 
 ## 9. Log
+
+- 2026-12-10: phase 9, step 2 done. The sidebar has the sort button and its menu of
+  six orders, saved for all Spaces, with a new menu component the move menu can
+  reuse. The reading shortcuts stay out of an open menu. Run: 45 new unit tests (40
+  failed before the change), 6 new browser tests, 15 deliberate breaks of the logic
+  and 4 of the page and layout, `npm run check`, the whole Chrome suite and the
+  phone tests as a Pixel 7 in Chrome, screenshots in both themes and on the phone.
+  Not run: Firefox, WebKit, a real phone, a screen reader.
 
 - 2026-12-09: phase 9, step 1 done. The page hidden or closed now reports the
   running session, and a session reported in parts counts as one read: the store

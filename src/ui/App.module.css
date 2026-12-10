@@ -99,13 +99,74 @@
   background: var(--taupe);
 }
 
+/* The search box with the sort button at its right, as on the desktop. */
+.listTools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .search {
   box-sizing: border-box;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   padding: 0.45rem 0.75rem;
   background: var(--paper);
   border: 2px solid var(--line);
   border-radius: 0.6rem;
+}
+
+/* The menu hangs under the sort button and lines up with its right edge. */
+.sortWrap {
+  position: relative;
+  flex: none;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  right: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 15rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.3rem;
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: 0.6rem;
+  box-shadow: 0 0.3rem 0.9rem rgb(0 0 0 / 0.25);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  background: none;
+  border: 0;
+  border-radius: 0.4rem;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.menuItem:hover,
+.menuItem:focus-visible {
+  background: var(--taupe);
+}
+
+/* The dot that tells which order is in use, as the desktop menu draws it. */
+.menuDot {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+}
+
+.menuItem[aria-checked='true'] .menuDot {
+  background: currentcolor;
 }
 
 .rule {

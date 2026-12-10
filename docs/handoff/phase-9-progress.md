@@ -8,7 +8,7 @@ ends with release 1.7.0.
 | Step                                     | State                                  |
 | ---------------------------------------- | -------------------------------------- |
 | 1. Record the session stats              | Done, see Step 1                       |
-| 2. T12, the sort button                  | Not started                            |
+| 2. T12, the sort button                  | Done, see Step 2                       |
 | 3. T9, rename a transcript               | Not started                            |
 | 4. T10, move a transcript to a Space     | Not started                            |
 | 5. S7, the Stats tab                     | Not started                            |
@@ -140,3 +140,80 @@ How it was checked:
 
 Written difference from the desktop: the totals can move when the page is hidden, not
 only when a session ends. Settings will say so on the Stats tab.
+
+## Step 2: the sort button (2026-12-10)
+
+What the desktop has, read from `gui/components/transcript_list_body.py` and
+`tests/test_transcript_sort.py`: a button with two arrows beside the search box.
+It opens a menu of the six orders with a dot beside the one in use. The list is
+searched first and then sorted. It is one order for all Spaces, it is saved, and
+the search text is not. Ties keep their order, in the reversed orders too.
+
+What was already on the web: the six orders and the ties rule in
+`src/core/transcriptSort.ts` (golden fixtures), and the saved choice in the settings
+(`transcriptSort`, read through `knownSort`). Only the button and the menu were
+missing.
+
+What changed:
+
+- `src/ui/Sidebar.tsx`: the search box and the button are one row. The list is
+  filtered and then sorted with `sortTranscripts`. The sidebar takes `sort` and
+  `onSortChange`, and `App.tsx` passes the saved order and saves a new one with
+  `settings.set('transcriptSort', ...)`. The store already writes nothing when the
+  value is the same.
+- `src/ui/PopupMenu.tsx` (new): a small menu where one choice is in use. Each item
+  is a button with `role="menuitemradio"`, so a click, Enter and Space all pick it.
+  The keyboard starts on the order in use, the arrows go round, Home and End jump,
+  Escape and Tab close it, a press beside it closes it, and after the keyboard was
+  used the focus goes back to the button. It is written so the move menu in step 4
+  can use it.
+- `src/core/shortcuts.ts`: a new focus kind, `menu`, with no shortcuts in it. Without
+  it the arrows in the menu would change the reading speed and Escape would stop the
+  reading, because the page listens for those keys everywhere. `useShortcuts.ts`
+  gives a key press inside `role="menu"` that kind.
+- `src/ui/usePointerLetsGoOfFocus.ts`: leaves a menu alone, like a dialog. After a
+  click the page takes the focus off a button so Space keeps pausing. A click on the
+  sort button puts the focus on a menu item, and that timer would have taken it off
+  again, so the arrows had nowhere to go.
+- `src/ui/Icons.tsx`: the two arrows are drawn as an SVG. The desktop uses a text
+  symbol, and a font may not have it.
+- `help.html`: a paragraph on sorting, and the list of what the web does not do no
+  longer says there is no sorting. Every push to `main` is published, so the help
+  page has to be right with this commit.
+
+Choice made here: the menu is drawn by the page and is not a native `select`. A
+`select` would not look like the desktop's pop-up menu, and a button with two arrows
+is what the desktop has. The cost is the keyboard rules above, which are written and
+tested. Not done: typing a letter to jump to an item. The menu has six items.
+
+How it was checked:
+
+- 45 new unit tests: 1 in `src/core/shortcuts.test.ts`, 32 in `src/ui/Sidebar.test.tsx`
+  (each order against the desktop's expected ids, ties, search then sort, the six
+  labels, the tick, picking, closing by button and by a press beside, all the keys)
+  and 12 in `src/ui/sidebarSort.test.tsx` (the saved order, reload, an odd saved
+  value, nothing written when the order in use is picked, and the reading shortcuts
+  while the menu is open). With the old source put back, 40 of the 45 failed. The
+  other 5 describe what the list already did, such as oldest first and ties.
+- 6 new browser tests in Chrome: 5 in `e2e/sortMenu.spec.ts` (reload, the keyboard
+  only with real Enter and Space, the reading keys staying out of the menu, a click
+  beside it, and the menu whole, uncovered and passing axe) and 1 in
+  `e2e/phone.spec.ts` (the menu on a Pixel 7: inside the screen, tap targets of at
+  least 24 px, and the last item tappable).
+- Broken on purpose, each put back: 15 changes to the logic and the page (the shortcut
+  rule ignoring the menu, the key lookup not seeing the menu, the pointer timer, no
+  focus return, no outside press, every item a Tab stop, Up not going round, Escape not
+  closing, the keyboard starting on the first item, no sorting, the order not saved,
+  the saved order ignored, the search cleared on a pick, a reversed order that is the
+  forward one turned round, a wrong tick). Each failed at least one test. Four changes
+  in the browser: the shortcut lookup and the pointer timer (1 failed each), the menu
+  hung from the left edge (the phone test failed, 617 px on a 412 px screen), and the
+  menu behind the page (2 failed, every item covered). An earlier try at the last two
+  was mangled by my own script and was run again properly.
+- `npm run check`: 2,123 tests (2,078 and the 45), and a build.
+- Google Chrome: the whole desktop suite and `e2e/phone.spec.ts` as a Pixel 7, 166
+  passed. Looked at in screenshots: desktop light and dark, and the phone. Not run:
+  Firefox and WebKit (the owner's machine), a real phone, a screen reader.
+
+Still to do at the release: the README file tree needs `PopupMenu.tsx`, and the
+README and STATUS need a line for sorting.
