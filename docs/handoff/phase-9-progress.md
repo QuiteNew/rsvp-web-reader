@@ -5,14 +5,14 @@ Where phase 9 stands, so the work can carry on after a break. The plan is in
 tagged by the owner on 2026-12-09. The owner then said to go on with phase 9. It
 ends with release 1.7.0.
 
-| Step                                     | State                                       |
-| ---------------------------------------- | ------------------------------------------- |
-| 1. Record the session stats              | Part 1 done, see Step 1. Part 2 not started |
-| 2. T12, the sort button                  | Not started                                 |
-| 3. T9, rename a transcript               | Not started                                 |
-| 4. T10, move a transcript to a Space     | Not started                                 |
-| 5. S7, the Stats tab                     | Not started                                 |
-| 6. T1 and T15, the two small differences | Not started. The owner left them to me      |
+| Step                                     | State                                  |
+| ---------------------------------------- | -------------------------------------- |
+| 1. Record the session stats              | Done, see Step 1                       |
+| 2. T12, the sort button                  | Not started                            |
+| 3. T9, rename a transcript               | Not started                            |
+| 4. T10, move a transcript to a Space     | Not started                            |
+| 5. S7, the Stats tab                     | Not started                            |
+| 6. T1 and T15, the two small differences | Not started. The owner left them to me |
 
 ## What the desktop project has for these features
 
@@ -84,12 +84,59 @@ How it was checked:
 - Google Chrome: the whole desktop suite and `e2e/phone.spec.ts` as a Pixel 7, 160
   passed. Not run: Firefox and WebKit (the owner's machine).
 
-Not done yet, which is part 2: closing the page. A tab is closed or put away with no
-warning, and then the session that was running is lost. The desktop reports it from
-its close handler, and the web needs its own way, from `pagehide` and from the page
-becoming hidden, which is the only warning a phone gives. The question is how to
-count a read: if a person leaves the tab and comes back in the middle of one
-session, two reports must not count two reads. The answer being tried is to give the
-store rule the seconds already reported for the session, so a read is counted once,
-when the session first reaches 3 seconds. For one report that is the desktop's rule
-exactly.
+## Step 1, part 2: the page closing (2026-12-09)
+
+A tab is closed or put away with no warning, and then the session that was running is
+lost. The desktop reports it from its close handler (`flush_active_session_stats`).
+The web has no such handler, so it reports from the same two places the page already
+uses to save: `pagehide`, and the page becoming hidden, which is the only warning a
+phone gives before it may drop a tab.
+
+What changed:
+
+- `src/ui/App.tsx`: when the page is hidden or goes away, the session being read is
+  reported (`engine.finalizeSession()`) just before the library is written. The
+  session is not ended. If the page is shown again, reading carries on, and the rest
+  of the session is reported later.
+- `src/core/library.ts`: `addSessionStats` has a fifth argument,
+  `secondsAlreadyReported`, 0 when left out. A read is counted when the seconds
+  already reported and the seconds now reach 3, and not before. With 0 it is the
+  desktop's rule exactly, so the desktop's store fixtures still pass unchanged. The
+  store (`contract.ts`, `libraryStore.ts`) passes it on.
+- `src/ui/App.tsx` keeps the seconds already reported with the id of the transcript
+  being read, one value that is replaced whenever a session is loaded or unloaded. A
+  report with no words and no seconds, as when the page is hidden and then goes away,
+  is left out, so nothing is saved for nothing.
+
+Why not report only on `pagehide`, as the desktop does on close: on a phone a hidden
+tab can be dropped with no `pagehide`, and the session would be lost without a trace.
+The cost of reporting on hide is that a person who leaves the tab and comes back in
+the middle of a session now has the totals move earlier than the desktop's would. The
+count is still one read for the session, which is why the store rule needed the extra
+argument. Without it, two reports of 4 seconds would have counted two reads, and two
+reports of 2 seconds would have counted none.
+
+How it was checked:
+
+- 5 new unit tests in `src/core/sessionParts.test.ts` for the store rule (one report
+  is the desktop's rule, 3 seconds is a read and 2.9 is not, two parts of 2 seconds
+  are one read, a later part does not count again, parts that never reach 3 seconds
+  are not a read), and 4 new tests in `src/ui/sessionStats.test.tsx` (the page going
+  away reports the running session, hiding it reports too and a read is not counted
+  twice on coming back, a session in two short parts is one read, a paused session is
+  reported when the page is left). Before the change 5 of the 9 failed. The other 4
+  guard the new rule and were checked by breaking it.
+- Broken on purpose, each put back: the part reported without the seconds before it (2
+  failed), the total of reported seconds never updated (2 failed), no report on
+  `pagehide` (1 failed), no report on hide (2 failed), and the store counting a read in
+  every part that reaches 3 seconds (4 failed). A sixth break, a new session starting
+  with the old one's seconds, passes because a new session always starts from a cleared
+  value, so it is the same code. The skip of an empty report changes no totals, so no
+  test can see it.
+- `npm run check`: 2,078 tests (2,069 and the 9), and a build.
+- Google Chrome: the whole desktop suite and `e2e/phone.spec.ts` as a Pixel 7, 160
+  passed. Not run: Firefox and WebKit (the owner's machine). Not tried: a real phone
+  dropping a hidden tab, so how often `pagehide` is missed is not measured.
+
+Written difference from the desktop: the totals can move when the page is hidden, not
+only when a session ends. Settings will say so on the Stats tab.

@@ -146,7 +146,12 @@ export interface LibraryStore {
   // Adds one finished session to the transcript's totals. The words and
   // the time are always added. It counts as a time read only from 3
   // seconds of reading up.
-  addSessionStats(id: number, wordsRead: number, activeSeconds: number): void;
+  addSessionStats(
+    id: number,
+    wordsRead: number,
+    activeSeconds: number,
+    secondsAlreadyReported?: number,
+  ): void;
 
   // Used by a bundle import. replaceAll throws the current library away.
   // mergeAll adds the bundle's Spaces that are not here yet, and all its

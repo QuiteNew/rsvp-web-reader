@@ -21,10 +21,13 @@ import { App } from './App';
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
+  // Back to the property jsdom has on the document's prototype.
+  Reflect.deleteProperty(document, 'visibilityState');
 });
 
 interface Page {
   readonly clock: FakeClock;
+  readonly visibility: FakeVisibility;
   readonly store: SavedLibraryStore;
   readonly persistence: MemoryPersistence<Library>;
   readonly unmount: () => void;
@@ -32,6 +35,7 @@ interface Page {
 
 function openPage(persistence: MemoryPersistence<Library>, store: SavedLibraryStore): Page {
   const clock = new FakeClock();
+  const visibility = new FakeVisibility();
   const note = new FlashNoteStore(null);
   note.markSeen();
   const { unmount } = render(
@@ -40,10 +44,10 @@ function openPage(persistence: MemoryPersistence<Library>, store: SavedLibrarySt
       settings={new SavedSettingsStore(window.localStorage)}
       flashNote={note}
       clock={clock}
-      visibility={new FakeVisibility()}
+      visibility={visibility}
     />,
   );
-  return { clock, store, persistence, unmount };
+  return { clock, visibility, store, persistence, unmount };
 }
 
 function renderPage(): Page {
@@ -213,5 +217,70 @@ describe('a transcript that came back after a reload', () => {
     expect(words).toBeGreaterThan(20);
     press('Stop reading');
     expect(totals(page, 'Notes')).toEqual({ reads: 1, words, seconds: 5 });
+  });
+});
+
+// A tab put away or closed gives no warning, so the session that is running is
+// reported when the page is hidden and when it goes. The page is hidden for two
+// listeners: the reader's own (the fake visibility) and the page's, which reads
+// the document.
+function setPageHidden(page: Page, hidden: boolean): void {
+  act(() => {
+    page.visibility.setHidden(hidden);
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => (hidden ? 'hidden' : 'visible'),
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+}
+
+describe('leaving the page while reading', () => {
+  test('the page going away reports the session that was running', () => {
+    const page = renderPage();
+    startReading('Notes');
+    read(page, 4000);
+    const words = wordsReadSoFar();
+    act(() => {
+      window.dispatchEvent(new Event('pagehide'));
+    });
+    expect(totals(page, 'Notes')).toEqual({ reads: 1, words, seconds: 4 });
+  });
+
+  test('hiding the page reports it too, and a read is not counted twice on coming back', () => {
+    const page = renderPage();
+    startReading('Notes');
+    read(page, 4000);
+    setPageHidden(page, true);
+    expect(totals(page, 'Notes').reads).toBe(1);
+    // Nothing counts while the page is hidden.
+    read(page, 10_000);
+    setPageHidden(page, false);
+    read(page, 4000);
+    const words = wordsReadSoFar();
+    press('Stop reading');
+    expect(totals(page, 'Notes')).toEqual({ reads: 1, words, seconds: 8 });
+  });
+
+  test('a session in two short parts is one read, counted when the parts reach 3 seconds', () => {
+    const page = renderPage();
+    startReading('Notes');
+    read(page, 2000);
+    setPageHidden(page, true);
+    expect(totals(page, 'Notes').reads).toBe(0);
+    setPageHidden(page, false);
+    read(page, 2000);
+    press('Stop reading');
+    expect(totals(page, 'Notes').reads).toBe(1);
+    expect(totals(page, 'Notes').seconds).toBe(4);
+  });
+
+  test('a session that is paused is reported when the page is left', () => {
+    const page = renderPage();
+    startReading('Notes');
+    read(page, 2000);
+    press('Pause');
+    setPageHidden(page, true);
+    expect(totals(page, 'Notes').seconds).toBe(2);
   });
 });

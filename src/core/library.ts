@@ -363,15 +363,25 @@ export function setBookmarkLabel(
  * It counts as one more time read only when it lasted at least
  * MIN_ACTIVE_SECONDS_TO_COUNT_AS_READ. The words and the seconds, rounded
  * the way Python rounds, are added either way.
+ *
+ * The desktop reports a session once. A browser tab can be hidden in the
+ * middle of one and shown again, so the web may report a session in parts.
+ * secondsAlreadyReported is what the earlier parts of this session came to.
+ * The session then counts as a read once, in the part where its seconds first
+ * reach the minimum. Left out, it is 0, and this is the desktop's rule.
  */
 export function addSessionStats(
   library: Library,
   id: number,
   wordsRead: number,
   activeSeconds: number,
+  secondsAlreadyReported = 0,
 ): Library {
+  const countsNow =
+    secondsAlreadyReported < MIN_ACTIVE_SECONDS_TO_COUNT_AS_READ &&
+    secondsAlreadyReported + activeSeconds >= MIN_ACTIVE_SECONDS_TO_COUNT_AS_READ;
   return withTranscript(library, id, (t) => ({
-    timesRead: t.timesRead + (activeSeconds >= MIN_ACTIVE_SECONDS_TO_COUNT_AS_READ ? 1 : 0),
+    timesRead: t.timesRead + (countsNow ? 1 : 0),
     totalWordsRead: t.totalWordsRead + wordsRead,
     totalTimeSpentSeconds: t.totalTimeSpentSeconds + pyRound(activeSeconds),
   }));

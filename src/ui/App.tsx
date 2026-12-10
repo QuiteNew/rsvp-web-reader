@@ -249,15 +249,27 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
   // way through to it.
   const newSpeakerRef = useRef<((speaker: string) => void) | null>(null);
   // The transcript whose session the engine holds, so a finished session is
-  // added to the right one. The engine reports a session from inside load()
-  // and unload(), before it takes the next session or none, so the id is
-  // changed just after those calls and never before them.
-  const readingIdRef = useRef<number | null>(null);
+  // added to the right one, and the seconds of it that were reported already
+  // (the page can be hidden in the middle of a session, which reports a part
+  // of it). The engine reports a session from inside load() and unload(),
+  // before it takes the next session or none, so this is changed just after
+  // those calls and never before them.
+  const readingRef = useRef<{ id: number; reportedSeconds: number } | null>(null);
   const [engineEvents] = useState<ReaderEvents>(() => ({
     onNewSpeaker: (speaker) => newSpeakerRef.current?.(speaker),
     onSessionStats: (stats) => {
-      const id = readingIdRef.current;
-      if (id !== null) store.addSessionStats(id, stats.wordsRead, stats.activeSeconds);
+      const reading = readingRef.current;
+      if (reading === null) return;
+      // Nothing was read since the last report, as when the page is hidden
+      // and then goes away.
+      if (stats.wordsRead === 0 && stats.activeSeconds === 0) return;
+      store.addSessionStats(
+        reading.id,
+        stats.wordsRead,
+        stats.activeSeconds,
+        reading.reportedSeconds,
+      );
+      reading.reportedSeconds += stats.activeSeconds;
     },
   }));
   const [engine, snapshot] = useReaderEngine(parts, engineEvents);
@@ -397,11 +409,19 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
   // waiting whenever the page is hidden, and keep a copy where it is written
   // at once, because a write to the database may not finish before the page
   // goes. "pagehide" covers the cases where "visibilitychange" does not fire.
+  //
+  // The session being read is reported first, so the totals are in what is
+  // written. The desktop does the same when the app is closed. The session is
+  // not ended: if the page is shown again, reading carries on and the rest of
+  // it is reported later, without counting a second read.
   useEffect(() => {
     const save = () => {
-      if (document.visibilityState === 'hidden') void store.flushBeforeLeaving();
+      if (document.visibilityState !== 'hidden') return;
+      engine.finalizeSession();
+      void store.flushBeforeLeaving();
     };
     const leave = () => {
+      engine.finalizeSession();
       void store.flushBeforeLeaving();
     };
     document.addEventListener('visibilitychange', save);
@@ -410,7 +430,7 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
       document.removeEventListener('visibilitychange', save);
       window.removeEventListener('pagehide', leave);
     };
-  }, [store]);
+  }, [store, engine]);
 
   function closeDialog() {
     setDialog(NO_DIALOG);
@@ -475,7 +495,7 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
   // as text comes back as text.
   function open(id: number | null) {
     engine.unload();
-    readingIdRef.current = null;
+    readingRef.current = null;
     cues.endFlash();
     // The position is saved at most once a second while reading. Leaving
     // is the moment to write the last one.
@@ -488,7 +508,7 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
     const session = sessionFor(transcript, settings.getSnapshot());
     if (session === null) return;
     engine.load(session, true);
-    readingIdRef.current = transcript.id;
+    readingRef.current = { id: transcript.id, reportedSeconds: 0 };
     store.setPaused(transcript.id, true);
   }
 
@@ -513,7 +533,7 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
     const session = sessionFor(last, settings.getSnapshot());
     if (session === null) return;
     engine.load(session, true);
-    readingIdRef.current = last.id;
+    readingRef.current = { id: last.id, reportedSeconds: 0 };
     store.setPaused(last.id, true);
   }, [ready, store, settings, engine]);
 
@@ -553,7 +573,7 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
     if (transcript.preNormalizeText !== '') store.setNormalization(transcript.id, '', '');
     cues.endFlash();
     engine.load(session);
-    readingIdRef.current = transcript.id;
+    readingRef.current = { id: transcript.id, reportedSeconds: 0 };
   }
 
   function changeWpm(transcript: Transcript, wpm: number) {
@@ -600,7 +620,7 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
 
   function stopReading() {
     engine.unload();
-    readingIdRef.current = null;
+    readingRef.current = null;
     if (selected !== null) store.setStopped(selected.id, true);
     void store.flush();
   }

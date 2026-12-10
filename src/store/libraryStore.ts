@@ -285,8 +285,15 @@ export class SavedLibraryStore implements LibraryStore {
 
   // ---- Reading totals ----
 
-  addSessionStats(id: number, wordsRead: number, activeSeconds: number): void {
-    this.apply(rules.addSessionStats(this.library, id, wordsRead, activeSeconds));
+  addSessionStats(
+    id: number,
+    wordsRead: number,
+    activeSeconds: number,
+    secondsAlreadyReported = 0,
+  ): void {
+    this.apply(
+      rules.addSessionStats(this.library, id, wordsRead, activeSeconds, secondsAlreadyReported),
+    );
   }
 
   // ---- Importing ----

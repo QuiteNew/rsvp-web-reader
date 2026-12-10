@@ -6,7 +6,7 @@ were left out of the web version on purpose. This file lists what is the same,
 what is missing, and the order to build the rest in. It is updated at the end of
 every step, and the log at the bottom says what changed and when.
 
-Last updated: 2026-12-09, after phase 9, step 1 (first part).
+Last updated: 2026-12-09, after phase 9, step 1.
 
 Nothing here starts until the owner says so. As in the brief, one phase at a
 time, and the owner confirms each one before the next starts.
@@ -262,9 +262,10 @@ new first step.
    seconds, and the words and seconds are added whatever the length.
    - Part 1, **done on 2026-12-09**: Stop, opening or adding a transcript, and
      the transcript that came back after a reload.
-   - Part 2: the page closing. A browser tab is closed or put away with no
-     warning, so this is the web's version of closing the app. It has a
-     question of its own, see the phase 9 progress note.
+   - Part 2, **done on 2026-12-09**: the page closing. A browser tab is closed or
+     put away with no warning, so the running session is reported when the page
+     is hidden and when it goes away. A session reported in parts counts as one
+     read.
 2. **T12, sort.** The six orders and the saved choice are already there. This is
    only a button and a menu. Ties keep their order, also in the reverse orders.
 3. **T9, rename a transcript.** The desktop does it with a double click on the
@@ -342,6 +343,13 @@ open, "Upgrading the test suite 3.0", which changes nothing for users.
   it links nothing it does not have to.
 
 ## 9. Log
+
+- 2026-12-09: phase 9, step 1 done. The page hidden or closed now reports the
+  running session, and a session reported in parts counts as one read: the store
+  rule takes the seconds already reported, 0 when left out, which is the desktop's
+  rule. Run: 9 new unit tests (5 failed before the change), five deliberate breaks
+  that mattered, `npm run check`, the whole Chrome suite and the phone tests as a
+  Pixel 7 in Chrome. Not run: Firefox, WebKit, a real phone dropping a hidden tab.
 
 - 2026-12-09: phase 9, step 1, first part done. The web never recorded a read: the
   engine reported sessions and nothing listened. Stop, opening or adding a
