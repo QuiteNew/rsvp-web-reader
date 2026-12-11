@@ -28,7 +28,7 @@ export function MoveTranscriptDialog({
           <li key={space} className={styles.spaceRow}>
             <button
               type="button"
-              className={`${styles.spaceName} ${styles.pick}`}
+              className={styles.spaceName}
               title={space}
               onClick={() => {
                 onPick(space);

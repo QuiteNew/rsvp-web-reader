@@ -6,7 +6,7 @@ were left out of the web version on purpose. This file lists what is the same,
 what is missing, and the order to build the rest in. It is updated at the end of
 every step, and the log at the bottom says what changed and when.
 
-Last updated: 2026-12-10, after phase 9, step 4.
+Last updated: 2026-12-11, after phase 9, step 4 and the Select Space contrast fix.
 
 Nothing here starts until the owner says so. As in the brief, one phase at a
 time, and the owner confirms each one before the next starts.
@@ -351,15 +351,22 @@ open, "Upgrading the test suite 3.0", which changes nothing for users.
 
 ## 9. Log
 
+- 2026-12-11: the Select Space window has enough contrast. Every Space name is in the
+  ink colour. The current Space is told apart by the heading font, a larger size and
+  the tint of the current transcript, as the desktop does with its fonts and sizes. The
+  Move window uses the same names. Run: 3 new browser tests (all 3 failed on the old
+  code), 4 deliberate breaks, `npm run check`, Chrome, screenshots in Light and Dark.
+  Not run: Firefox, WebKit, a real phone, a screen reader.
+
 - 2026-12-10: phase 9, step 4 done. A transcript can be moved to another Space from a
   button on its row, a right click or the menu key. The window offers every Space but
   its own, or says there is no other one. A moved transcript that is open stays open
   and keeps reading, so the page now finds the open transcript in the whole library
   and not only in the current Space. Run: 21 new unit tests (20 failed before the
   code), 11 new browser tests, 10 deliberate breaks of the code and 5 of the layout,
-  `npm run check`, Chrome desktop and phone, screenshots. Found, not fixed: the names of
-  the Spaces that are not the current one in the Select Space window have a contrast of
-  2.1 to 1. Not run: Firefox, WebKit, a real phone, a screen reader.
+  `npm run check`, Chrome desktop and phone, screenshots. Found here and fixed on
+  2026-12-11: the names of the Spaces that are not the current one in the Select Space
+  window had a contrast of 2.1 to 1. Not run: Firefox, WebKit, a real phone, a screen reader.
 
 - 2026-12-10: phase 9, step 3 done. A transcript can be renamed from the list, with a
   pencil button or a double click on the title. Enter or leaving the box saves, Escape

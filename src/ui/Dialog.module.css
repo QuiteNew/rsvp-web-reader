@@ -122,21 +122,25 @@
   text-align: left;
   font-family: var(--font-heading);
   font-size: 1.15rem;
-  color: var(--mocha);
+  /* Every name is in the ink. The softer colour the other Spaces had was 2.1
+     to 1 on the window, and text needs 4.5. */
+  color: var(--ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.spaceName[aria-current='true'] {
-  color: var(--ink);
+/* In the list of Spaces the current one is told apart by more than colour,
+   as on the desktop: the heading font and the larger size are its alone, and
+   the tint is the one the current transcript has in the list. The Move
+   window has no current Space and so no aria-current. */
+.spaceName[aria-current='false'] {
+  font-family: var(--font-body);
+  font-size: 1rem;
 }
 
-/* A choice in a list where none is the current one, as in the Move window.
-   The softer colour of the other names in the list of Spaces is 2.1 to 1 on
-   the window, and text needs 4.5. */
-.pick {
-  color: var(--ink);
+.spaceName[aria-current='true'] {
+  background: var(--card-current);
 }
 
 .spaceName:hover {

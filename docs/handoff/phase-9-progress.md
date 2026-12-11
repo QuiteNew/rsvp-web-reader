@@ -11,6 +11,7 @@ ends with release 1.7.0.
 | 2. T12, the sort button                  | Done, see Step 2                       |
 | 3. T9, rename a transcript               | Done, see Step 3                       |
 | 4. T10, move a transcript to a Space     | Done, see Step 4                       |
+| 4b. Select Space window contrast         | Done, see Step 4b                      |
 | 5. S7, the Stats tab                     | Not started                            |
 | 6. T1 and T15, the two small differences | Not started. The owner left them to me |
 
@@ -362,7 +363,7 @@ Written differences from the desktop:
    item first, and the web would only add a click.
 3. The window and message are the page's own dialogs, with a Close button.
 
-Found and not fixed: in the Select Space window the Spaces that are not the current
+Found in this step and fixed afterwards (see Step 4b): in the Select Space window the Spaces that are not the current
 one are drawn in the softer colour, 2.1 to 1 against the window, and text needs 4.5.
 axe reports it as soon as there are two Spaces. The existing browser tests never opened
 that window with two Spaces. The Move window does not have the problem, since it has no
@@ -428,6 +429,52 @@ How it was checked:
     one small helper, and Chromium and WebKit still run it. Phase 7 wrote that the crash
     is on the title window only. This shows it is on every window, so that note was too
     narrow. I did not change the old note.
+
+## Step 4b: the contrast in the Select Space window (2026-12-11)
+
+Found in step 4, and the owner asked for it in a commit of its own, before step 5.
+
+The problem: the Spaces that are not the current one were drawn in the soft mocha
+colour, 2.1 to 1 on the window in Light and about 1.4 to 1 in Dark, where text needs
+4.5. The colour was also the only mark of the current Space apart from `aria-current`.
+No browser test had opened the window with more than one Space, so it was never
+reported.
+
+What the desktop does (`gui/components/space_selection_dialog.py`, read at `197e18d`):
+the active Space is a plain label in the heading font at size 15, and the others are
+buttons in the body font at size 13 and the soft colour. So the desktop already tells
+them apart by more than colour. The web only had the colour.
+
+What changed, in `src/ui/Dialog.module.css`:
+
+- Every name is in the ink colour, so none is pale.
+- The Spaces that are not the current one are in the body font at 1rem. The current
+  one keeps the heading font at 1.15rem, as on the desktop, and gets the tint
+  (`--card-current`) the current transcript has in the list. In OpenDyslexic both
+  fonts are the same, so the size and the tint carry it.
+- The `.pick` class that step 4 added for the Move window is gone, because the base
+  style is now the ink colour. `MoveTranscriptDialog.tsx` lost its use of it. The
+  Move window has no `aria-current`, so it keeps the larger size.
+
+Written differences from the desktop: the others are in the ink and not the soft
+colour, for the contrast. The current Space is a button that closes the window, where
+the desktop's is a label that does nothing. Neither is new.
+
+Checked:
+
+- `e2e/selectSpace.spec.ts`, 3 new tests: axe with three Spaces open, in Light and in
+  Dark, and the current Space told apart by a larger size and a tint, with the same
+  colour on every name. Written first. Against the old code all 3 failed, for
+  `color-contrast` and for the pale colour. One run of that was wasted, because the
+  first version of the probe returned nothing and so failed for the wrong reason. It
+  was found and redone.
+- 4 deliberate breaks, each checked to have applied: the size rule removed, the tint
+  removed, the pale colour back on the others, the pale colour back on the base style
+  (this one also fails the Move window's axe test). Each failed at least one test.
+  A fifth, where the text I replaced was found twice, did not apply, and was redone
+  with the selector in the text.
+- Looked at in screenshots, Light and Dark, with a long name cut by its ellipsis.
+- Not run by me: Firefox, WebKit, a real phone, a screen reader.
 
 Still to do at the release: the README file tree needs `PopupMenu.tsx` and `MoveTranscriptDialog.tsx`, and the
 README and STATUS need a line for sorting, one for renaming and one for moving.
