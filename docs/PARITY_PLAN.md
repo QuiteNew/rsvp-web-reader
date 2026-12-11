@@ -6,7 +6,7 @@ were left out of the web version on purpose. This file lists what is the same,
 what is missing, and the order to build the rest in. It is updated at the end of
 every step, and the log at the bottom says what changed and when.
 
-Last updated: 2026-12-11, after phase 9, step 6a.
+Last updated: 2026-12-11, after phase 9, step 6b.
 
 Nothing here starts until the owner says so. As in the brief, one phase at a
 time, and the owner confirms each one before the next starts.
@@ -123,7 +123,7 @@ How to read the State column:
 | T12 | Sort: six orders, remembered                                                | Done    | A button beside the search box opens a menu of the six orders. One order for all Spaces, saved                   |
 | T13 | The open transcript marked in the list                                      | Done    |                                                                                                                  |
 | T14 | Reopen the last transcript at launch, paused on the same word               | Done    |                                                                                                                  |
-| T15 | Spaces: create, switch, rename, delete                                      | Differs | A click away from a rename keeps the old name. The X of a Space that cannot be deleted is greyed, not explained. |
+| T15 | Spaces: create, switch, rename, delete                                      | Differs | The X of a Space that cannot be deleted is greyed out, its reason is in the hover text, not in a message window. |
 | T16 | A transcript's own font, highlight and background colours                   | Done    |                                                                                                                  |
 | T17 | Position, drafts and pauses saved automatically                             | Done    |                                                                                                                  |
 
@@ -293,8 +293,8 @@ new first step.
 6. **T1 and T15, the two small differences.** Ask for the Space when a transcript
    is added, and a confirmation when an empty Space is deleted? The owner left
    both to me. Decided: build both, in three small commits. 6a, the Space deletion
-   window, is done. 6b, a click away from a Space rename keeping the new name, and 6c,
-   the Space in the title window, are next. See handoff/phase-9-progress.md.
+   window, and 6b, a click away from a Space rename keeping the new name, are done.
+   6c, the Space in the title window, is next. See handoff/phase-9-progress.md.
 
 What I need from the owner: nothing more for this phase. The design notes do not
 exist, and the code is read.
@@ -357,6 +357,15 @@ open, "Upgrading the test suite 3.0", which changes nothing for users.
   it links nothing it does not have to.
 
 ## 9. Log
+
+- 2026-12-11: phase 9, step 6b done. Renaming a Space now follows the desktop: Enter and
+  a click away both keep the new name, and Escape gives up only the rename, so the Select
+  Space window stays open (before, a click away dropped the name and Escape closed the
+  window). The keyboard goes back to that Space's pencil after Enter or Escape. 13 page
+  tests (5 failed before the code, plus 2 more for the keyboard) and 7 browser tests (3
+  failed before the code), 11 deliberate breaks, `npm run check`, Chrome desktop and phone.
+  T15 stays "Differs" only for the greyed X. Not run: Firefox, WebKit, a real phone, a
+  screen reader.
 
 - 2026-12-11: phase 9, step 6a done. Deleting a Space asks first, in a Space deletion
   window with the desktop's words and keys (Cancel has the keyboard, Enter does not

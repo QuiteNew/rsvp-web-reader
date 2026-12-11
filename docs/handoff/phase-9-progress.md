@@ -15,7 +15,7 @@ ends with release 1.7.0.
 | 5. S7, the Stats tab                     | Done, see Step 5                              |
 | 6. T1 and T15, the two small differences | Decided to build both, in three small commits |
 | 6a. T15, ask before a Space is deleted   | Done, see Step 6a                             |
-| 6b. T15, a click away keeps a rename     | Not started                                   |
+| 6b. T15, a click away keeps a rename     | Done, see Step 6b                             |
 | 6c. T1, a Space in the title window      | Not started                                   |
 
 ## What the desktop project has for these features
@@ -650,6 +650,96 @@ How it was checked:
   is `:focus-visible`). It still fails when the same-draw close is put back, in Chrome.
   Chrome and WebKit had passed the old version. Not run by me after the change: Firefox.
 - Not run by me: Firefox, WebKit, a real phone, a screen reader.
+
+## Step 6b: a click away keeps a Space rename (2026-12-11)
+
+The second half of T15. I re-read the desktop (`gui/components/space_selection_dialog.py`
+at `197e18d`): the rename box commits on Return and on FocusOut, and Escape cancels
+and returns "break", so the Select Space window does not close. The commit trims the
+text, ends the edit first (a flag, so a second event for the same edit is ignored) and
+renames only if the name is not empty and not the same. `renameSpace` in
+`src/core/library.ts` already refuses an empty, unchanged or taken name, so nothing in
+`src/core` changed.
+
+On the web, a click away used to drop the new name, and Escape in the box closed the
+whole window. Both are now the desktop's. In `src/ui/SpacesDialog.tsx` the box is its own
+small component, `SpaceRenameField`, built the same way as the transcript rename in the
+sidebar (step 3):
+
+- Enter and the box losing the keyboard both keep the name. Escape gives up only the
+  rename, and stops the keypress there so the window's own Escape does not see it.
+- A `finished` flag makes the first event win. Enter and then the box going away, or
+  Escape and then the same, are one edit and not two.
+- After Enter or Escape the keyboard goes back to that Space's pencil, found by its place
+  in the list since its name may have changed. After a click away it is left where the
+  click put it. Without this the keyboard was lost when the box left the page. I found
+  that in the browser, with the keyboard test.
+
+`help.html` now says so: Enter or a click elsewhere keeps the name, Esc keeps the old
+one, and a name that is empty, the same or taken is not saved.
+
+What stays different (T15): the X of a Space that cannot be deleted is greyed out with its
+reason in the hover text. The desktop answers a press with a message. Not part of this
+commit.
+
+How it was checked:
+
+- Written first, and seen failing: `src/ui/renameSpace.test.tsx`, 13 tests. 5 failed on
+  the old code (a click away, a trimmed click away, a click on another Space, the open
+  Space following the rename, Escape keeping the window), then 2 more for the keyboard
+  going back to the pencil. The others guard what did not change: Enter, an empty, same
+  or taken name, and a second Escape closing the window.
+- `e2e/renameSpace.spec.ts`, 7 tests: a real click away keeps the name and a reload still
+  has it; a click on another Space keeps the rename and goes there; the keyboard alone
+  (Enter keeps, Escape gives up only the rename, the window stays, the keyboard is still
+  in the window, a last Escape closes it and the keyboard goes back to the Select Space
+  button); an 80 letter name stays inside the window at 1100 px and 320 px; axe in Light
+  and Dark with the box open. 3 failed on the old code and the other 4 guard layout and
+  accessibility.
+- Deliberate breaks, each checked to have applied and each failing a test: a click away
+  not saving, Escape not stopping the keypress, Escape saving, Enter not saving, the box
+  value never read, no keyboard give-back, give-back after a click away too, and the
+  `finished` flag gone (that one was not caught at first: my tests fired the second event
+  after React had removed the box, so nothing was listening, and I fixed the tests to
+  send both inside one `act`). In the browser: Escape not stopped, the click away not
+  saving, and the give-back removed. One browser break did not compile and so proved
+  nothing (the old build was still served). I redid it with one that compiles.
+- Not run by me: Firefox, WebKit, a real phone, a screen reader.
+
+A finding after step 6b was built: the owner's full run (620 passed, 5 skipped, 4
+failed) failed in four keyboard tests that use real Tab presses, in Chromium and
+WebKit: `moveTranscript.spec.ts:90` in both, `deleteSpace.spec.ts:71` in WebKit and my
+new `renameSpace.spec.ts:84` in Chromium. Firefox passed them. Run again alone, one
+worker, WebKit passed `deleteSpace` 3 of 3 and failed `moveTranscript` 1 of 3, so it was
+not only the load of the full run. The trace of that failure showed the test giving
+`beta` the focus 2 ms after a click and the next Tab not reaching the pencil.
+
+The cause is a race in the tests, not in the page. After a click the page lets go of the
+clicked button's focus on a timer (`usePointerLetsGoOfFocus.ts`). If that timer runs after
+a test's own `.focus()`, it takes the focus away again and the Tab starts from nothing.
+Nobody can do that by hand, so the page stays as it is. The project already had the
+answer, `letTheClickSettle` in `e2e/helpers.ts` (it waits one turn of the page's timers,
+and timers with the same wait run in the order they were set), and these tests just did
+not call it. `moveTranscript.spec.ts` (two places) and the `tabOnto` helpers in
+`deleteSpace.spec.ts` and `renameSpace.spec.ts` now do. `focus.spec.ts` already did.
+
+How that was checked: I could not make it fail by itself in Chrome on Linux (24 runs under
+full CPU load all passed, and a page that blocks for 300 ms after each click also passed,
+because Chrome runs a due timer before the next command). Making the page's timer 60 ms
+late did reproduce the same failures at the same lines (`deleteSpace.spec.ts:34`, the
+`toBeFocused` inside `tabOnto`, and `moveTranscript.spec.ts` with `Received: inactive`).
+A scratch test showed both halves of the mechanism with the real page: a focus given in
+the same turn as a `pointerup` is gone 50 ms later, and with `letTheClickSettle` between
+them it stays. The edited specs then passed 3 times each in Chrome. Not run by me: WebKit
+on Windows, where it happened. That is the owner's run.
+
+Still open: a few other specs also give a button or a slider the focus by script right
+after a click, with no `letTheClickSettle` before it that I could see:
+`renameTranscript.spec.ts:48`, `sortMenu.spec.ts:73`, `shortcuts.spec.ts:60` and the
+slider focus in `shortcuts.spec.ts` (33, 72). Windows are exempt, so the Settings tabs in
+`statsTab.spec.ts` are not exposed. I did not check the other `.focus()` calls in `e2e/`
+one by one. None of these failed in the owner's runs. A sweep is a separate small commit if
+the owner wants it.
 
 Still to do at the release: the README file tree needs `PopupMenu.tsx`,
 `MoveTranscriptDialog.tsx`, `StatsTab.tsx` and `transcriptStats.ts`, and its line for
