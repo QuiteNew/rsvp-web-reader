@@ -5,15 +5,18 @@ Where phase 9 stands, so the work can carry on after a break. The plan is in
 tagged by the owner on 2026-12-09. The owner then said to go on with phase 9. It
 ends with release 1.7.0.
 
-| Step                                     | State                                  |
-| ---------------------------------------- | -------------------------------------- |
-| 1. Record the session stats              | Done, see Step 1                       |
-| 2. T12, the sort button                  | Done, see Step 2                       |
-| 3. T9, rename a transcript               | Done, see Step 3                       |
-| 4. T10, move a transcript to a Space     | Done, see Step 4                       |
-| 4b. Select Space window contrast         | Done, see Step 4b                      |
-| 5. S7, the Stats tab                     | Done, see Step 5                       |
-| 6. T1 and T15, the two small differences | Not started. The owner left them to me |
+| Step                                     | State                                         |
+| ---------------------------------------- | --------------------------------------------- |
+| 1. Record the session stats              | Done, see Step 1                              |
+| 2. T12, the sort button                  | Done, see Step 2                              |
+| 3. T9, rename a transcript               | Done, see Step 3                              |
+| 4. T10, move a transcript to a Space     | Done, see Step 4                              |
+| 4b. Select Space window contrast         | Done, see Step 4b                             |
+| 5. S7, the Stats tab                     | Done, see Step 5                              |
+| 6. T1 and T15, the two small differences | Decided to build both, in three small commits |
+| 6a. T15, ask before a Space is deleted   | Done, see Step 6a                             |
+| 6b. T15, a click away keeps a rename     | Not started                                   |
+| 6c. T1, a Space in the title window      | Not started                                   |
 
 ## What the desktop project has for these features
 
@@ -582,6 +585,70 @@ How it was checked:
   test checks the attribute. The other tabs have buttons or boxes in them, so they
   were not affected. The same run had Firefox, WebKit and the phone projects green
   for everything else, including the new Stats tests.
+- Not run by me: Firefox, WebKit, a real phone, a screen reader.
+
+## Step 6a: asking before a Space is deleted (2026-12-11)
+
+The owner left T1 and T15 to me. I read the desktop code (`gui/app.py`
+`_handle_space_delete_requested`, `gui/components/delete_space_dialog.py`,
+`gui/components/space_selection_dialog.py`, `gui/components/add_transcript_dialog.py`,
+read at `197e18d`) and decided to build both, in three small commits. The reason: a
+delete cannot be taken back, and on the web the X sits beside the pencil, where a
+mistaken tap on a phone is easy. T1 is smaller now that a transcript can be moved,
+but it is still the desktop's window, so it is built too (step 6c).
+
+What the desktop does on a delete: the X refuses with a message when it is the only
+Space or the Space still has transcripts, and otherwise opens a window titled
+**Space deletion** that asks `Are you sure you want to permanently delete "name"?`
+with Cancel and Delete. There is no Enter, Escape cancels, and a delete that goes
+ahead closes the list of Spaces as well.
+
+What changed, in `src/ui/SpacesDialog.tsx`: the X of a Space that can be deleted opens
+the same window, with the same title and words, built on the `ConfirmDialog` the
+Profiles tab already uses (Cancel has the keyboard, so Enter never goes ahead).
+Delete removes the Space and closes the list. Nothing in `src/core` changed, since
+`deleteSpace` already refuses the last Space and one with transcripts.
+
+One thing I only found in the browser: with the question and the list closing in the
+same draw, the keyboard was lost. Each window gives the keyboard back as it closes,
+and the question's goes to the X that is just being removed, which came last and
+won over the list's own. The list now closes in the draw after the question, so its
+return to the Select Space button is the last. `deleteSpace.spec.ts` checks that.
+Breaking it on purpose (closing in the same draw) fails that test, which is how I
+know it was the cause.
+
+Written differences that stay as they were:
+
+- The X of a Space that cannot be deleted is greyed out, with the reason in its hover
+  text. The desktop lets you press it and answers with a message ("This is your only
+  space..." or "... still has N transcripts in it"). A phone has no hover, so this is
+  worth a look later. It is not part of this commit.
+
+How it was checked:
+
+- Written first, and seen failing: 8 page tests in `src/ui/deleteSpace.test.tsx`
+  (7 failed, the eighth guards what did not change: the last Space and a Space with
+  transcripts still cannot be deleted). The old test in `App.test.tsx` that deleted at
+  once now confirms first.
+- `e2e/deleteSpace.spec.ts`, 6 tests: a click asks, Cancel keeps, Delete removes and it
+  is still gone after a reload; the keyboard alone (Enter never goes ahead, Escape
+  closes only the question, Tab then Enter deletes, the keyboard is back on the Select
+  Space button); a 70 letter name stays inside the window at 1100 px and 320 px; axe in
+  Light and Dark with the window open. All 6 failed on the old code.
+- 9 deliberate breaks, each checked to have applied and each failing a test: the message
+  without "permanently", without the quotes, the button saying Remove, a different
+  title, no question at all, the list staying open, Delete not deleting, and in the
+  browser the same-draw close. (The first try at the browser break ran the wrong spec
+  and did not compile, so it was thrown away and redone, and is not counted.)
+- What the owner's full run found (602 passed, 5 skipped, 1 failed): the keyboard test
+  in `deleteSpace.spec.ts`, in Firefox only, on its last line (the keyboard back on the
+  Select Space button). The cause is in the test and not in the page: it put the keyboard
+  on the buttons with a script `.focus()`, and Firefox does not count that as keyboard
+  focus after mouse clicks, so the window rightly gave nothing back. The same thing is
+  written in `moveTranscript.spec.ts` and `focus.spec.ts`, and I repeated it. The test
+  now uses the `tabOnto` helper (`.focus()`, Shift+Tab, Tab, and a check that the button
+  is `:focus-visible`). It still fails when the same-draw close is put back, in Chrome.
+  Chrome and WebKit had passed the old version. Not run by me after the change: Firefox.
 - Not run by me: Firefox, WebKit, a real phone, a screen reader.
 
 Still to do at the release: the README file tree needs `PopupMenu.tsx`,

@@ -410,8 +410,14 @@ describe('spaces', () => {
     press('Select Space');
     expect(screen.getByRole('button', { name: 'Delete General' })).toBeDisabled();
     press('Delete Work');
+    // It asks first. deleteSpace.test.tsx has the rest of that window.
+    fireEvent.click(
+      within(screen.getByRole('dialog', { name: 'Space deletion' })).getByRole('button', {
+        name: 'Delete',
+      }),
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Work' })).toBeNull();
-    fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.getByText('General')).toBeVisible();
     expect(titles()).toEqual(['Notes']);
   });

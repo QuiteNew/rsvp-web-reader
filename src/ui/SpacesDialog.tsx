@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import type { Library } from '../core/models';
 import type { LibraryStore } from '../store/contract';
-import { Dialog } from './Dialog';
+import { ConfirmDialog, Dialog } from './Dialog';
 import styles from './Dialog.module.css';
 import { PencilIcon } from './Icons';
 
@@ -14,9 +14,22 @@ interface SpacesDialogProps {
   readonly onSwitch: (name: string) => void;
 }
 
-// The list of Spaces: pick one, rename one, or delete an empty one.
+// The list of Spaces: pick one, rename one, or delete an empty one. A delete
+// asks first, in the Space deletion window, and when it goes ahead this list
+// closes too, as on the desktop.
 export function SpacesDialog({ library, store, onClose, onSwitch }: SpacesDialogProps) {
   const [renaming, setRenaming] = useState<string | null>(null);
+  // The Space the Space deletion window is asking about, if it is open.
+  const [deleting, setDeleting] = useState<string | null>(null);
+  // Set once the Space is deleted. This list closes in the draw after the
+  // question has, and not in the same one: each window gives the keyboard back
+  // as it closes, and the question's goes to the X that is being removed. If
+  // both closed together that would be the last one, and the keyboard would be
+  // lost. This way the list's own is the last, back on the Select Space button.
+  const [deleted, setDeleted] = useState(false);
+  useEffect(() => {
+    if (deleted) onClose();
+  }, [deleted, onClose]);
   const current = library.spaces[library.currentSpaceIndex];
 
   function whyNotDeletable(space: string): string | null {
@@ -90,7 +103,7 @@ export function SpacesDialog({ library, store, onClose, onSwitch }: SpacesDialog
                 title={blocked ?? undefined}
                 disabled={blocked !== null}
                 onClick={() => {
-                  store.deleteSpace(space);
+                  setDeleting(space);
                 }}
               >
                 X
@@ -99,6 +112,20 @@ export function SpacesDialog({ library, store, onClose, onSwitch }: SpacesDialog
           );
         })}
       </ul>
+      {deleting !== null && (
+        <ConfirmDialog
+          title="Space deletion"
+          message={`Are you sure you want to permanently delete "${deleting}"?`}
+          confirm="Delete"
+          onConfirm={() => {
+            store.deleteSpace(deleting);
+            setDeleted(true);
+          }}
+          onClose={() => {
+            setDeleting(null);
+          }}
+        />
+      )}
     </Dialog>
   );
 }
