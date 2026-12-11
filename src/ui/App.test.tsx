@@ -3170,6 +3170,7 @@ describe('reading profiles', () => {
       'Appearance',
       'Profiles',
       'Data',
+      'Stats',
     ]);
     fireEvent.click(screen.getByRole('tab', { name: 'Profiles' }));
     const panel = screen.getByRole('tabpanel', { name: 'Profiles' });

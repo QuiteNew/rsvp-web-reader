@@ -135,7 +135,8 @@ for (const theme of ['Light', 'Dark'] as const) {
     await page.keyboard.press('Escape');
 
     await page.getByRole('button', { name: 'Settings' }).click();
-    for (const tab of ['Defaults', 'Appearance', 'Profiles', 'Data']) {
+    // Data is last, since the Licences button that follows is on it.
+    for (const tab of ['Defaults', 'Appearance', 'Profiles', 'Stats', 'Data']) {
       await page.getByRole('tab', { name: tab }).click();
       await check(page, `Settings, ${tab}`, found, browserName);
     }

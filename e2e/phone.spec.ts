@@ -74,9 +74,10 @@ test('no screen or window is wider than the phone, and nothing slides sideways',
   await nothingSideways(page, 'Bookmarks', found);
   await page.keyboard.press('Escape');
 
-  // Each tab is tapped, which gives it the focus, as a person's tap does.
+  // Each tab is tapped, which gives it the focus, as a person's tap does. Data
+  // is last, since the Licences button that follows is on it.
   await page.getByRole('button', { name: 'Settings' }).tap();
-  for (const tab of ['Defaults', 'Appearance', 'Profiles', 'Data']) {
+  for (const tab of ['Defaults', 'Appearance', 'Profiles', 'Stats', 'Data']) {
     await page.getByRole('tab', { name: tab }).tap();
     await nothingSideways(page, `Settings, ${tab}`, found);
   }
@@ -336,7 +337,7 @@ test('axe finds nothing at phone size', async ({ page }) => {
   await page.getByRole('button', { name: 'Pause' }).tap();
   await check('reading, paused');
   await page.getByRole('button', { name: 'Settings' }).tap();
-  for (const tab of ['Defaults', 'Appearance', 'Profiles', 'Data']) {
+  for (const tab of ['Defaults', 'Appearance', 'Profiles', 'Stats', 'Data']) {
     await page.getByRole('tab', { name: tab }).tap();
     await check(`Settings, ${tab}`);
   }

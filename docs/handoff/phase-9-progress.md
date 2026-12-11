@@ -12,7 +12,7 @@ ends with release 1.7.0.
 | 3. T9, rename a transcript               | Done, see Step 3                       |
 | 4. T10, move a transcript to a Space     | Done, see Step 4                       |
 | 4b. Select Space window contrast         | Done, see Step 4b                      |
-| 5. S7, the Stats tab                     | Not started                            |
+| 5. S7, the Stats tab                     | Done, see Step 5                       |
 | 6. T1 and T15, the two small differences | Not started. The owner left them to me |
 
 ## What the desktop project has for these features
@@ -476,5 +476,116 @@ Checked:
 - Looked at in screenshots, Light and Dark, with a long name cut by its ellipsis.
 - Not run by me: Firefox, WebKit, a real phone, a screen reader.
 
-Still to do at the release: the README file tree needs `PopupMenu.tsx` and `MoveTranscriptDialog.tsx`, and the
-README and STATUS need a line for sorting, one for renaming and one for moving.
+## Step 5: the Stats tab (2026-12-11)
+
+What the desktop does, read from `_build_stats_tab` in `gui/components/settings_window.py`
+and `format_duration` in `core/timing.py` (`197e18d`), and from the Stats part of
+`docs/usage.md`:
+
+- A read only tab, the last of the tabs. Nothing in it can be pressed. The Apply button
+  is there, as on every tab except Profiles.
+- A note at the top, then one card for each transcript of every Space. Settings has no
+  current Space, so filtering would look like missing data.
+- Sorted by `(-total_time_spent_seconds, title.lower())`. Python's `sorted()` is stable,
+  so transcripts that tie in both stay in the order they came in.
+- A card has two lines. The first is `title  ·  space`, with two spaces round the dot.
+  The second is `N read` or `N reads` (only exactly 1 is singular), `words read` with a
+  comma between every three digits, and `format_duration` of the seconds. `0 reads  ·  0
+words read  ·  0s total` for a transcript never read.
+- With no transcript it says "No transcripts yet." under the note.
+
+How the port is proved: the cards are drawn inside a window class that needs
+customtkinter, so no plain function could be imported. `tools/fixtures/generate.py` now
+runs the real `_build_stats_tab` with stand-in widgets that record each text and its
+order, and takes the stand-ins out of `sys.modules` again afterwards. Nothing in the
+desktop is changed or written (its `git status` stays clean, and the other 30 fixture
+files come out byte for byte the same). The new `fixtures/core/transcript_stats.json`
+has 321 cases: 60 random lists of transcripts with awkward titles (the sort titles of
+step 2, so case, accents and characters beyond the first 65,536 are in it), every size of
+word count from 0 to a trillion, times from 0 to 10,000 hours, one read and other counts,
+ties, and the empty list. A second set gives only the order, by id, made by giving each
+transcript a space that is its id.
+
+What was added:
+
+- `src/core/transcriptStats.ts`: `statsOrder`, `statsCard`, `statsCards`,
+  `groupThousands`, `STATS_EMPTY` and `STATS_NOTE`. Pure, no DOM. The comma grouping is
+  written out and does not ask the browser, so it never depends on the browser's language.
+  Titles are compared with `pyLower` and `pyCompareText`, as the sort of step 2 does.
+- `src/ui/StatsTab.tsx` and a fifth tab in `SettingsDialog.tsx`. The cards are a list.
+  The two spaces round each dot are kept with `white-space: pre-wrap`, and a very long
+  title or Space name breaks anywhere and does not widen the window.
+- `help.html`: a Stats part under Settings, "five tabs", and the bullet that said the web
+  had no reading stats now says only that it has no Layout tab.
+
+Written differences from the desktop:
+
+1. The note is the web's. It says the totals update when you press Stop reading, open
+   another transcript or delete the one being read, and also when the page is hidden or
+   closed, so they can move in the middle of a session, and a read is still counted once.
+   The desktop's note has "detaching the window" and "closing the app" in their place. The
+   desktop's wording is kept in the fixture file (`desktop_note`) for reference.
+2. The tab is called Stats and sits after Data. The web has no Layout tab, and its Data
+   tab is the desktop's Storage tab, so the order of the first four is not the desktop's.
+
+How it was checked:
+
+- Written first, and seen failing: 16 core tests (the module did not exist), 9 page
+  tests in `src/ui/statsTab.test.tsx` (all 9 failed, because there was no Stats tab).
+  One page test, the one for hiding the page, failed a second time, on a gap in my
+  test and not in the code: the page also listens to the document's own
+  `visibilitychange`, and the test had only driven the reader's fake. It now uses the
+  helper the session tests use.
+- 18 deliberate breaks, each checked to have applied and each failing at least one
+  test: the order by time reversed, the title's case kept, `localeCompare` instead of
+  Python's comparison, no comma grouping, `0 read` in the singular, one space round the
+  dot, the list sorted in place, the note losing "hidden or closed" (this one survived a
+  first, loose version of its test, which was tightened), only the current Space
+  shown, no note, no empty message, a button in a card, the tab not in the list, the
+  order ignoring time, and in the browser: the double spaces collapsing, long names not
+  breaking, only the current Space, and the note after the cards. Breaks that did not
+  apply, because their text occurred twice, were redone with more of the text, and are
+  not counted.
+- `e2e/statsTab.spec.ts`, 10 tests: cards for every Space with the two spaces really
+  drawn, a real reading shown after Stop reading and not while only paused, the note
+  above the cards, the empty message, the keyboard opening the tab, a very long title
+  and Space name at 1100 px and 320 px, a short phone screen (see below), and axe in
+  Light and in Dark. The Stats tab was
+  also added to the lists of tabs in the axe tour (`accessibility.spec.ts`) and in the
+  two phone tests (`phone.spec.ts`), which now put a long title in front of it.
+- Two things broke when the fifth tab came, and were fixed: the profiles test in
+  `App.test.tsx` that listed exactly four tabs, and the axe and phone tours, which
+  click Licences right after their loop over the tabs. Licences is on the Data tab, so
+  with Stats last in the loop the click waited until the test timed out (a full Chrome
+  run took 10 minutes and 3 tests failed). Stats now comes before Data in the loops.
+- Chrome: the whole desktop suite and `e2e/phone.spec.ts` as a Pixel 7, 199 passed (190
+  and the 9). `npm run check`: 2,200 tests (2,174 and the 26: 16 core and 10 page), and a
+  build.
+- That an export carries the totals, which the help page says, was checked by building a
+  bundle in a throwaway test (`times_read`, `total_words_read` and
+  `total_time_spent_seconds` are in the text).
+- Screenshots looked at: Light and Dark at 900 px, and a phone at 360 px, with a long
+  title and a 60 letter name.
+- What the owner's full run found (581 passed, 5 skipped, 1 failed): `phone.spec.ts`
+  "axe finds nothing at phone size" in `phone-webkit`, on the Stats tab, rule
+  `scrollable-region-focusable` at the Settings panel. That project is an iPhone SE
+  (375 by 667), which is shorter than the Pixel 7 I ran. The note and one card do not
+  fit there, so the panel scrolls, and it holds only text, so nothing in it could take
+  the focus. A keyboard had no way to scroll it, so this was a real gap and not only
+  an axe complaint. I did not see it because the Chrome run was at 412 by 915. It was
+  reproduced in Chrome at 375 by 667 with a new test (`e2e/statsTab.spec.ts`, "on a
+  short phone screen the tab scrolls, and the keyboard can reach and scroll it"), which
+  failed on axe before the fix. The fix is `tabIndex={0}` on the Stats panel, the
+  WAI-ARIA tab pattern for a panel with nothing focusable in it, and the focus ring
+  was looked at in a screenshot. One more break (`tabIndex={-1}`, which gives axe no
+  complaint but cannot be reached with Tab) is caught by the same test, and a page
+  test checks the attribute. The other tabs have buttons or boxes in them, so they
+  were not affected. The same run had Firefox, WebKit and the phone projects green
+  for everything else, including the new Stats tests.
+- Not run by me: Firefox, WebKit, a real phone, a screen reader.
+
+Still to do at the release: the README file tree needs `PopupMenu.tsx`,
+`MoveTranscriptDialog.tsx`, `StatsTab.tsx` and `transcriptStats.ts`, and its line for
+`SettingsDialog.tsx` (Settings: Defaults, Appearance and Data) leaves out Profiles and now
+Stats. The README and STATUS need a line for sorting, one for renaming, one for moving
+and one for the stats.

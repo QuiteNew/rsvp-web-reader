@@ -6,7 +6,7 @@ were left out of the web version on purpose. This file lists what is the same,
 what is missing, and the order to build the rest in. It is updated at the end of
 every step, and the log at the bottom says what changed and when.
 
-Last updated: 2026-12-11, after phase 9, step 4 and the Select Space contrast fix.
+Last updated: 2026-12-11, after phase 9, step 5.
 
 Nothing here starts until the owner says so. As in the brief, one phase at a
 time, and the owner confirms each one before the next starts.
@@ -26,8 +26,8 @@ fixtures are made from `197e18d`.
   export file have the same names and defaults. Only the data folder path is
   left out, because a browser has no folder to choose.
 - **The screens are mostly the same.** Of the 52 things compared in section 3,
-  38 are done and behave as the desktop does, 6 are done with a
-  difference that was chosen and is written down, 5 are missing, and 3 belong
+  38 are done and behave as the desktop does, 7 are done with a
+  difference that was chosen and is written down, 4 are missing, and 3 belong
   to a desktop window or a folder and are not for the web.
 - **The site is not behind on logic since our pin.** In the 49 desktop commits
   since `eccfc89`, `core/` changed in two files: `app_info.py` (the version) and
@@ -129,19 +129,19 @@ How to read the State column:
 
 ### Settings and data
 
-| #   | Feature                                                                          | State           | Note                                                                                                                           |
-| --- | -------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| S1  | The Defaults tab, every control                                                  | Done            |                                                                                                                                |
-| S2  | Search in settings, Reset to Original Defaults                                   | Done            |                                                                                                                                |
-| S3  | Appearance: theme, font, letter spacing                                          | Done            |                                                                                                                                |
-| S4  | Reading profiles: save, apply, update, rename, delete                            | Done            |                                                                                                                                |
-| S5  | Export and import, Replace and Add, in the desktop's file format                 | Done            | Reading a desktop export is tested against the desktop's code. Opening a web export in the real desktop app has not been tried |
-| S6  | An unreadable save is kept aside before anything is saved over it                | Done            |                                                                                                                                |
-| S7  | The Stats tab: times read, words read, time spent, for each transcript           | Missing         | Missing. The reader does not record the totals yet. Phase 9, step 1 makes it do so, then comes the screen                      |
-| S8  | The Layout tab: window size, sidebar width, bottom band height, free-form resize | Not for the web | Window size is the browser's. Sidebar width and band height could be a drag handle, see question 3                             |
-| S9  | Choosing the data folder                                                         | Not for the web | A browser keeps its own storage. Export and import cover moving data                                                           |
-| S10 | The window's size and place remembered                                           | Not for the web |                                                                                                                                |
-| S11 | The About dialog: icon, name, version, licence, project link, privacy link       | Differs         | The version and the Licences are on the Data tab. Privacy is a part of the Help page. There is no dialog                       |
+| #   | Feature                                                                          | State           | Note                                                                                                                                          |
+| --- | -------------------------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1  | The Defaults tab, every control                                                  | Done            |                                                                                                                                               |
+| S2  | Search in settings, Reset to Original Defaults                                   | Done            |                                                                                                                                               |
+| S3  | Appearance: theme, font, letter spacing                                          | Done            |                                                                                                                                               |
+| S4  | Reading profiles: save, apply, update, rename, delete                            | Done            |                                                                                                                                               |
+| S5  | Export and import, Replace and Add, in the desktop's file format                 | Done            | Reading a desktop export is tested against the desktop's code. Opening a web export in the real desktop app has not been tried                |
+| S6  | An unreadable save is kept aside before anything is saved over it                | Done            |                                                                                                                                               |
+| S7  | The Stats tab: times read, words read, time spent, for each transcript           | Differs         | The last tab of Settings, read only. Its note also says the totals can move when the page is hidden or closed, since the web reports then too |
+| S8  | The Layout tab: window size, sidebar width, bottom band height, free-form resize | Not for the web | Window size is the browser's. Sidebar width and band height could be a drag handle, see question 3                                            |
+| S9  | Choosing the data folder                                                         | Not for the web | A browser keeps its own storage. Export and import cover moving data                                                                          |
+| S10 | The window's size and place remembered                                           | Not for the web |                                                                                                                                               |
+| S11 | The About dialog: icon, name, version, licence, project link, privacy link       | Differs         | The version and the Licences are on the Data tab. Privacy is a part of the Help page. There is no dialog                                      |
 
 ## 4. Before announcing the site
 
@@ -282,9 +282,14 @@ new first step.
    click on the row, "Move to Space...", and tells you to create another Space
    first when you only have one. `setSpace` is already in `src/core/library.ts`.
    A long Space name in the list ends with an ellipsis, as on the desktop.
-5. **S7, the Stats tab.** One card per transcript across all Spaces, by time spent
+5. **S7, the Stats tab.** **Done on 2026-12-11.** One card per transcript across
+   all Spaces, by time spent and then title, with a note on when the numbers
+   update. The text and the order are checked against the desktop's own
+   `_build_stats_tab`, run with stand-in widgets. The note also says the totals
+   can move when the page is hidden or closed. See handoff/phase-9-progress.md.
+   The original plan: one card per transcript across all Spaces, by time spent
    and then title, with the note that the numbers update when a session ends and
-   not while paused. The check is that the numbers match the desktop's rules.
+   not while paused.
 6. **T1 and T15, the two small differences.** Ask for the Space when a transcript
    is added, and a confirmation when an empty Space is deleted? The owner left
    both to me. I decide at this step and write the answer down.
@@ -350,6 +355,18 @@ open, "Upgrading the test suite 3.0", which changes nothing for users.
   it links nothing it does not have to.
 
 ## 9. Log
+
+- 2026-12-11: phase 9, step 5 done. Settings has a fifth tab, Stats: one card for
+  each transcript of every Space, the most time first, with times read, words read
+  and time spent, and a note on when the totals update. The text of a card and the
+  order are checked against 321 cases from the desktop's own `_build_stats_tab`. The
+  note says the totals can also move when the page is hidden or closed, which is a
+  written difference. Run: 16 core tests and 10 page tests (they failed before the
+  code), 10 browser tests, the Stats tab added to the axe tour and the phone tests, 18
+  deliberate breaks, `npm run check`, Chrome desktop and phone, screenshots. The
+  owner's run found that the panel could not be scrolled by keyboard on a short phone
+  screen (iPhone SE, WebKit); it now takes the focus. Not run: a real phone, a screen
+  reader.
 
 - 2026-12-11: the Select Space window has enough contrast. Every Space name is in the
   ink colour. The current Space is told apart by the heading font, a larger size and

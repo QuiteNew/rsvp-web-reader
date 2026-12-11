@@ -877,6 +877,134 @@ def build_transcript_sort(core):
     }
 
 
+def build_transcript_stats(core):
+    """What the desktop's Stats tab shows, from the desktop's own code.
+
+    The tab is built inside a window class that needs customtkinter, and its
+    text and its order are made in that same method (_build_stats_tab in
+    gui/components/settings_window.py). So the real method is run, with
+    stand-in widgets that only record the text they are given, in the order
+    they are given. Nothing of the desktop is changed or written. The stand-ins
+    live in sys.modules for the length of this function and are taken out
+    again, so no other builder sees them.
+    """
+    import importlib.util
+    import types
+    from core.models import Transcript
+
+    desktop = Path(core.__file__).resolve().parents[1]
+    recorded = []
+
+    class Anything:
+        def __init__(self, *arguments, **keywords):
+            pass
+
+        def __getattr__(self, name):
+            return lambda *arguments, **keywords: None
+
+    class Label(Anything):
+        def __init__(self, master=None, text="", **keywords):
+            recorded.append(text)
+
+    class AnyModule(types.ModuleType):
+        def __getattr__(self, name):
+            if name.startswith("__"):
+                raise AttributeError(name)
+            return type(name, (Anything,), {})
+
+    names = [
+        "customtkinter", "tkinter", "tkinter.colorchooser", "tkinter.filedialog",
+        "gui", "gui.components", "gui.icons", "gui.theme",
+        "gui.components.about_dialog", "gui.components.dialog_keys", "gui.components.profiles_tab",
+        "gui.components.search_box", "gui.components.separator_line", "gui.components.plain_switch",
+        "gui.components.plain_label", "gui.components.wrapping_label",
+    ]
+    before = {name: sys.modules.get(name) for name in names}
+    try:
+        for name in names:
+            sys.modules[name] = AnyModule(name)
+        sys.modules["tkinter"].colorchooser = sys.modules["tkinter.colorchooser"]
+        sys.modules["tkinter"].filedialog = sys.modules["tkinter.filedialog"]
+        sys.modules["gui.components.plain_label"].PlainLabel = Label
+        sys.modules["gui.components.wrapping_label"].WrappingLabel = Label
+        for package in ("gui", "gui.components"):
+            sys.modules[package].__path__ = [str(desktop / package.replace(".", "/"))]
+        specification = importlib.util.spec_from_file_location(
+            "desktop_settings_window", desktop / "gui" / "components" / "settings_window.py")
+        window = importlib.util.module_from_spec(specification)
+        specification.loader.exec_module(window)
+
+        def texts(rows):
+            """Every text the tab drew, in order, for these transcripts."""
+            recorded.clear()
+            transcripts = [
+                Transcript(id=i, title=title, space=space, times_read=read,
+                           total_words_read=words, total_time_spent_seconds=seconds)
+                for i, title, space, read, words, seconds in rows
+            ]
+            window.SettingsWindow._build_stats_tab(Anything(), Anything(), transcripts)
+            return list(recorded)
+
+        def cards(rows):
+            """The cards: [heading, line] for each, in order. Without any
+            transcript, just the one line the tab shows instead."""
+            drawn = texts(rows)[1:]
+            if not rows:
+                return drawn
+            return [[drawn[i], drawn[i + 1]] for i in range(0, len(drawn), 2)]
+
+        def order(rows):
+            """The ids in the order of the cards. Each transcript is given a
+            space of its own that is its id, which comes back in the heading."""
+            tagged = [[i, title, "#%d" % i, read, words, seconds] for i, title, _space, read, words, seconds in rows]
+            return [int(heading.rsplit("#", 1)[1]) for heading, _line in cards(tagged)]
+
+        rng = random.Random(7)
+        seconds_values = [0, 0, 1, 2, 59, 60, 61, 599, 3599, 3600, 3601, 3661, 7325, 86399, 86400, 360000, 36000000]
+        words_values = [0, 1, 9, 10, 99, 100, 999, 1000, 1001, 12345, 999999, 1000000, 1234567, 10 ** 9, 10 ** 12]
+        spaces = ["General", "Work", "", "A much longer Space name than the others", "Space · dot", "张三"]
+
+        lists = [
+            [],
+            [[1, "only", "General", 1, 100, 60]],
+            [[1, "beta", "General", 1, 1234567, 3725], [2, "Alpha", "Work", 0, 0, 0], [3, "gamma", "General", 2, 10, 59]],
+            # The same time, so the title decides, then the order they came in.
+            [[1, "beta", "General", 0, 0, 100], [2, "Alpha", "General", 0, 0, 100], [3, "alpha", "Work", 0, 0, 100]],
+            [[1, "same", "General", 1, 5, 0], [2, "Same", "General", 1, 5, 0], [3, "same", "Work", 1, 5, 0]],
+            [[i + 1, title, "General", 0, 0, 0] for i, title in enumerate(SORT_TITLES)],
+            [[i + 1, title, "General", 1, 10, 10] for i, title in enumerate(SORT_TITLES)],
+            [[1, "a", "General", 1, 1, 61], [2, "b", "General", 1, 1, 60], [3, "c", "General", 1, 1, 59]],
+        ]
+        for _ in range(60):
+            count = rng.randint(1, 14)
+            ids = rng.sample(range(1, 80), count)
+            lists.append([
+                [i, rng.choice(SORT_TITLES), rng.choice(spaces), rng.randint(0, 4),
+                 rng.choice(words_values), rng.choice(seconds_values)]
+                for i in ids
+            ])
+        # Every count in the line on its own: one read or more, and the sizes.
+        for read in (0, 1, 2, 10, 1000):
+            for words in words_values:
+                lists.append([[1, "t", "General", read, words, rng.choice(seconds_values)]])
+        for seconds in seconds_values:
+            lists.append([[1, "t", "General", 1, 1, seconds]])
+
+        result = {
+            "cards": [[[rows], cards(rows)] for rows in lists],
+            "order": [[[rows], order(rows)] for rows in lists if rows],
+            "empty": [[[], texts([])[1:]]],
+            "desktop_note": [[[], texts([])[0]]],
+        }
+    finally:
+        for name, module in before.items():
+            if module is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = module
+    return result
+
+
 def build_storage(core):
     import copy
     from dataclasses import asdict
@@ -3707,6 +3835,7 @@ MODULES = {
     "reader": build_reader,
     "wpm_step": build_wpm_step,
     "transcript_sort": build_transcript_sort,
+    "transcript_stats": build_transcript_stats,
     "reopen": build_reopen,
     "settings_search": build_settings_search,
     "theme": build_theme,

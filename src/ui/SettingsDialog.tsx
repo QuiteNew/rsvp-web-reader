@@ -31,11 +31,12 @@ import { DataSettings } from './DataSettings';
 import { Dialog } from './Dialog';
 import { LicencesDialog } from './LicencesDialog';
 import { ProfilesTab } from './ProfilesTab';
+import { StatsTab } from './StatsTab';
 import appStyles from './App.module.css';
 import styles from './Dialog.module.css';
 
-type Tab = 'Defaults' | 'Appearance' | 'Profiles' | 'Data';
-const TABS: readonly Tab[] = ['Defaults', 'Appearance', 'Profiles', 'Data'];
+type Tab = 'Defaults' | 'Appearance' | 'Profiles' | 'Data' | 'Stats';
+const TABS: readonly Tab[] = ['Defaults', 'Appearance', 'Profiles', 'Data', 'Stats'];
 
 // The speed slider moves in steps of 10, as the desktop's 90 steps from 100
 // to 1000 do.
@@ -64,10 +65,10 @@ interface SettingsDialogProps {
 // The skip amount and pausing on a skip are the exception: they are saved
 // at once, as the note above them says.
 //
-// The desktop's Layout and Stats tabs are not here: the page has no window
-// to size, and the stats are not ported. Its Storage tab is Data here, which
-// holds export and import. On the Profiles tab Apply is hidden, as on the
-// desktop: saving or applying a profile applies the other tabs first.
+// The desktop's Layout tab is not here: the page has no window to size. Its
+// Storage tab is Data here, which holds export and import. Stats is the last
+// tab, as on the desktop, and read only. On the Profiles tab Apply is hidden,
+// as on the desktop: saving or applying a profile applies the other tabs first.
 export function SettingsDialog({
   flashNote,
   settings,
@@ -541,6 +542,14 @@ export function SettingsDialog({
               }}
             />
           )}
+        </div>
+      )}
+
+      {tab === 'Stats' && (
+        // Nothing in this tab can take the focus, so the panel does, and the
+        // keyboard can scroll it when a short screen makes it scroll.
+        <div role="tabpanel" aria-label="Stats" className={styles.panel} tabIndex={0}>
+          <StatsTab transcripts={library.transcripts} />
         </div>
       )}
 

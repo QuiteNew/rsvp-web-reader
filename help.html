@@ -102,7 +102,7 @@
           </li>
           <li>
             <b>Settings</b>, at the top right, holds the defaults for new transcripts, the theme and
-            the font, reading profiles, and your data.
+            the font, reading profiles, your data and reading stats.
           </li>
         </ol>
         <p>
@@ -802,7 +802,7 @@ Speaker 2: In a garage, believe it or not.</pre>
       <section aria-labelledby="settings">
         <h2 id="settings">Settings and reading profiles</h2>
         <p>
-          <b>Settings</b>, at the top right, has four tabs. On <b>Defaults</b> and
+          <b>Settings</b>, at the top right, has five tabs. On <b>Defaults</b> and
           <b>Appearance</b>, changes wait for <b>Apply</b>, which saves them and closes the window,
           and closing it any other way leaves them out. The skip amount and pausing on a skip are
           saved at once.
@@ -866,6 +866,25 @@ Speaker 2: In a garage, believe it or not.</pre>
           <b>Export to a file</b>, <b>Import from a file</b> (see
           <a href="#your-data">Your data</a>), and at the bottom the version of the app, a link to
           its source on GitHub and <b>Licences</b>.
+        </p>
+
+        <h3>Stats</h3>
+        <p>
+          A summary with nothing to change. It has one card for each transcript, from every Space
+          and not only the one you are in, with how many times you have read it, how many words and
+          the time spent. The transcript with the most time comes first, and the ones you have not
+          read settle at the bottom. A read counts when a session lasted at least 3 seconds of
+          reading. A shorter one adds its words and time but not a read. Words you skip over are not
+          counted, and neither is time spent paused.
+        </p>
+        <p>
+          The totals update when a reading session ends: when you press <b>Stop reading</b>, open
+          another transcript, or delete the one you are reading. They also update when the page is
+          hidden or closed, for instance when you go to another tab, because a browser can drop a
+          hidden page without warning. So they can move in the middle of a session, and a read is
+          still counted once. They do not update while reading is simply paused. To see the latest
+          numbers, stop or switch away from the transcript first, then reopen Settings. The totals
+          are kept with each transcript, so an export file carries them too.
         </p>
       </section>
 
@@ -1082,7 +1101,7 @@ Speaker 2: In a garage, believe it or not.</pre>
             <b>No detached window, focus mode or reading of a selection.</b> The page is one reader.
             To read part of a text, put that part in a transcript of its own.
           </li>
-          <li><b>No reading stats</b>, and no Layout tab, since a page has no window to size.</li>
+          <li><b>No Layout tab</b>, since a page has no window to size.</li>
           <li>
             <b>No data folder.</b> Everything is kept in the browser (see
             <a href="#your-data">Your data</a>), and the export file takes the folder's place.
