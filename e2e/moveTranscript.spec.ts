@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
+import { letTheClickSettle } from './helpers.js';
+
 // Moving a transcript to another Space, in a real browser. The unit tests
 // cover the rules. These show what only a browser can: real Tab, Enter and
 // Escape in the window, a right click, three buttons side by side in a
@@ -93,7 +95,9 @@ test('the keyboard alone moves a transcript, and Escape gives the keyboard back'
   await twoSpaces(page);
   // Reached with real Tab presses, as a keyboard user would. A button given the
   // focus by a script is not marked :focus-visible in Firefox, and the window
-  // gives the keyboard back only to a button the keyboard was on.
+  // gives the keyboard back only to a button the keyboard was on. The page
+  // lets go of a clicked button's focus on a timer, so that has to run first.
+  await letTheClickSettle(page);
   await page.getByRole('button', { name: 'beta', exact: true }).focus();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Rename beta' })).toBeFocused();
@@ -139,6 +143,7 @@ test('the menu key and Shift+F10 open it from a title, for a keyboard without a 
   test.skip(browserName !== 'chromium', 'Only Chromium sends contextmenu for these keys here');
   await twoSpaces(page);
   const title = page.getByRole('button', { name: 'Alpha', exact: true });
+  await letTheClickSettle(page);
   await title.focus();
   await page.keyboard.press('ContextMenu');
   await expect(moveWindow(page).getByText('Move \u201CAlpha\u201D to:')).toBeVisible();

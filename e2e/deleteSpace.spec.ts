@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { letTheClickSettle } from './helpers.js';
+
 // Deleting a Space asks first, in a Space deletion window, as on the desktop.
 // The wording and the keys are checked in the unit tests. These show what only
 // a browser can: a click and a tap really get there, Enter never goes ahead,
@@ -28,6 +30,9 @@ async function twoSpaces(page: Page, name = 'Work'): Promise<void> {
 // without this the last check below fails in Firefox for a reason that is the
 // test's. The same helper is in focus.spec.ts.
 async function tabOnto(page: Page, control: Locator): Promise<void> {
+  // The page lets go of a clicked button's focus on a timer. If that ran after
+  // the focus below, the Tab would start from nothing (helpers.ts).
+  await letTheClickSettle(page);
   await control.focus();
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Tab');
