@@ -73,6 +73,11 @@
   border-radius: 0.6rem;
 }
 
+/* The second question in a window that asks two, under the first one's box. */
+.second {
+  margin-top: 1rem;
+}
+
 .buttons {
   display: flex;
   flex-wrap: wrap;

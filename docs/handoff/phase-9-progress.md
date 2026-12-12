@@ -16,7 +16,7 @@ ends with release 1.7.0.
 | 6. T1 and T15, the two small differences | Decided to build both, in three small commits |
 | 6a. T15, ask before a Space is deleted   | Done, see Step 6a                             |
 | 6b. T15, a click away keeps a rename     | Done, see Step 6b                             |
-| 6c. T1, a Space in the title window      | Not started                                   |
+| 6c. T1, a Space in the title window      | Done, see Step 6c                             |
 
 ## What the desktop project has for these features
 
@@ -740,6 +740,70 @@ slider focus in `shortcuts.spec.ts` (33, 72). Windows are exempt, so the Setting
 `statsTab.spec.ts` are not exposed. I did not check the other `.focus()` calls in `e2e/`
 one by one. None of these failed in the owner's runs. A sweep is a separate small commit if
 the owner wants it.
+
+## Step 6c: a Space in the title window (2026-12-11)
+
+The last part of T1 and T15. I read the desktop again (`gui/components/add_transcript_dialog.py`
+and `gui/app.py` at `197e18d`). The New Transcript window has a Title box and a Space
+option menu that starts on the current Space. The same window, with the file's name in the
+title and the heads-up for a large file, is used for a file import (`Add Transcript from
+File`). `_handle_new_transcript` and `_create_transcript` then store the transcript in the
+Space that was picked and refresh the list. They do not switch Space and they do not open
+the transcript.
+
+The web's blank and file windows already shared one small dialog, `NameDialog` in
+`src/ui/Dialog.tsx`, which is also what the New Space window and the Profiles tab use. It has
+a new optional `space` prop (the names, and the one to start on). When it is given, the dialog
+shows a second question under the title, a labelled drop-down list (`Space`), and
+`onSubmit(name, space)` gets the Space picked. Windows without the prop are unchanged and
+get an empty string. The two title windows in `src/ui/App.tsx` pass the library's Spaces
+and the current Space. `addTranscript` takes the Space and no longer uses the current one.
+Nothing in `src/core` changed, since `addTranscript` already takes a Space.
+
+The open question was what the page does after Create when another Space was picked. I
+asked the owner. The desktop stores it there and changes nothing else, but the web opens a
+new transcript as text to edit (which the desktop does not do). Decided by the owner: stay in
+the Space you are in, still open it. So a transcript made for another Space opens for text
+and is not in the list until you go to that Space, the same state as after moving an open
+transcript (step 4). The other two choices were switching to the picked Space, and not
+opening it.
+
+The drop-down list is the browser's own `<select>`, in the system font like the other
+drop-down lists in the app (`global.css` already turns the OpenDyslexic font on for them). It
+uses the title box's look and width. In the window's Tab order it comes after the title and
+before Cancel. `help.html` now says the window asks for a title and a Space, starts on the
+Space you are in, and what happens to a transcript made for another Space.
+
+What stays different (T1): the new transcript opens as text to edit, and on the desktop it
+only appears in the list.
+
+How it was checked:
+
+- Written first, and seen failing: `src/ui/titleSpace.test.tsx`, 14 tests. 11 failed on the old
+  code (no Space question in either window, nothing to pick). The 3 others guard what did
+  not change: left alone the transcript goes into the Space you are in, the title box has the
+  keyboard, and the New Space window does not ask for a Space.
+- `e2e/titleSpace.spec.ts`, 8 tests: a picked Space gets the transcript and a reload still has
+  it there and not in the other; left alone it goes into the Space you are in; the keyboard
+  alone (title, then Space, then Cancel and Create, then Close, wrapping back to the title,
+  and Enter creates in the picked Space); an 80 letter Space name stays inside the window at
+  1100 px and 320 px; a file from the picker can go into another Space; axe in Light and Dark.
+  5 failed on the old code and 3 pass there, since they check the layout and axe only.
+- 14 deliberate breaks, each checked to have applied and each failing a test. In the page tests
+  11: no picker in the blank window, starting on the first Space, the blank flow ignoring the
+  pick, the file flow ignoring the pick, no picker in the file window, the transcript no longer
+  opened, the picked value read as empty, the label saying Spaces, the list reversed, the
+  starting Space ignored, and a picker in the New Space window. In the browser 3: the select
+  losing its name, and the blank and file flows ignoring the pick. Two of the browser breaks did
+  not compile at first (an unused parameter), so they ran against an old build and proved
+  nothing. I redid them with versions that compile.
+- Looked at in Chrome, Light and Dark at 900 px and Light at 375 px with a long Space name:
+  the window fits and the name is cut inside the drop-down list.
+- `npm run check` passes (2,235 tests, 72 files, lint, prettier, build), and the full Chrome
+  suite passes (221 tests).
+- Not run by me: Firefox, WebKit, a real phone, a screen reader. In a real browser the
+  drop-down list opens in its own way and I only tested a pick made directly with
+  `selectOption`, not with the arrow keys.
 
 Still to do at the release: the README file tree needs `PopupMenu.tsx`,
 `MoveTranscriptDialog.tsx`, `StatsTab.tsx` and `transcriptStats.ts`, and its line for

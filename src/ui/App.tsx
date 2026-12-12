@@ -443,14 +443,16 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
     setDialog(NO_DIALOG);
   }
 
-  // A new transcript in the current Space, with what Settings holds for a
-  // new transcript, opened as text to edit. Text from a file goes into the
-  // text box as if it had been pasted, so it is read through first and
+  // A new transcript in the Space that was picked, with what Settings holds
+  // for a new transcript, opened as text to edit. The page stays in the Space
+  // it was in, as on the desktop, so a transcript made in another Space is
+  // not in the list until that Space is opened. Text from a file goes into
+  // the text box as if it had been pasted, so it is read through first and
   // started when the reader chooses, as on the desktop.
-  function addTranscript(title: string, text = '') {
+  function addTranscript(title: string, inSpace: string, text = '') {
     const added = store.addTranscript({
       title,
-      space,
+      space: inSpace,
       wpm: preferences.defaultWpm,
       fontColor: themeFont,
       highlightColor: themeHighlight,
@@ -1247,11 +1249,12 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
           title="Add Transcript"
           label="Transcript title"
           confirm="Create"
+          space={{ names: library.spaces, initial: space }}
           onClose={closeDialog}
-          onSubmit={(name) => {
+          onSubmit={(name, inSpace) => {
             const title = name.trim();
             if (title === '') return 'Give the transcript a title.';
-            addTranscript(title);
+            addTranscript(title, inSpace);
             return null;
           }}
         />
@@ -1287,11 +1290,12 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
           confirm="Create"
           initialValue={dialog.title}
           warning={dialog.warning}
+          space={{ names: library.spaces, initial: space }}
           onClose={closeDialog}
-          onSubmit={(name) => {
+          onSubmit={(name, inSpace) => {
             const title = name.trim();
             if (title === '') return 'Give the transcript a title.';
-            addTranscript(title, dialog.text);
+            addTranscript(title, inSpace, dialog.text);
             return null;
           }}
         />

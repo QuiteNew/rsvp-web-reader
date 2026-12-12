@@ -159,16 +159,22 @@ interface NameDialogProps {
   readonly confirm: string;
   readonly onClose: () => void;
   // Returns a message when the name is refused, or null when it was taken.
-  readonly onSubmit: (name: string) => string | null;
+  // `space` is the Space picked, or an empty string when the window does not
+  // ask for one.
+  readonly onSubmit: (name: string, space: string) => string | null;
   // The name to start with, such as an imported file's name.
   readonly initialValue?: string;
   // A word of caution under the name, such as for a very long file.
   readonly warning?: string;
   // Select the starting name, so typing replaces it. For renaming.
   readonly selectText?: boolean;
+  // A second question under the name: which Space, as the desktop's New
+  // Transcript window asks. The names to pick from, and the one to start on.
+  readonly space?: { readonly names: readonly string[]; readonly initial: string };
 }
 
 // A dialog that asks for one name: a new Space, or a new transcript's title.
+// A new transcript's also asks for the Space it goes in.
 export function NameDialog({
   title,
   label,
@@ -178,15 +184,21 @@ export function NameDialog({
   initialValue = '',
   warning,
   selectText = false,
+  space,
 }: NameDialogProps) {
   const inputId = useId();
+  const spaceId = useId();
   return (
     <Dialog title={title} onClose={onClose}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
           const input = event.currentTarget.elements.namedItem('name') as HTMLInputElement;
-          const problem = onSubmit(input.value);
+          const picked = event.currentTarget.elements.namedItem('space');
+          const problem = onSubmit(
+            input.value,
+            picked instanceof HTMLSelectElement ? picked.value : '',
+          );
           if (problem === null) onClose();
           else input.setCustomValidity(problem);
           input.reportValidity();
@@ -213,6 +225,20 @@ export function NameDialog({
             event.currentTarget.setCustomValidity('');
           }}
         />
+        {space !== undefined && (
+          <>
+            <label htmlFor={spaceId} className={`${styles.label} ${styles.second}`}>
+              Space
+            </label>
+            <select id={spaceId} name="space" className={styles.input} defaultValue={space.initial}>
+              {space.names.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
         {warning !== undefined && <p className={styles.warning}>{warning}</p>}
         <div className={styles.buttons}>
           <button type="button" className={styles.action} onClick={onClose}>

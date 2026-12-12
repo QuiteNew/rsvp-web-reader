@@ -6,7 +6,7 @@ were left out of the web version on purpose. This file lists what is the same,
 what is missing, and the order to build the rest in. It is updated at the end of
 every step, and the log at the bottom says what changed and when.
 
-Last updated: 2026-12-11, after phase 9, step 6b.
+Last updated: 2026-12-11, after phase 9, step 6c.
 
 Nothing here starts until the owner says so. As in the brief, one phase at a
 time, and the owner confirms each one before the next starts.
@@ -109,7 +109,7 @@ How to read the State column:
 
 | #   | Feature                                                                     | State   | Note                                                                                                             |
 | --- | --------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
-| T1  | Create a blank transcript                                                   | Differs | Only the title is asked. It goes into the Space you are in. The desktop asks for both                            |
+| T1  | Create a blank transcript                                                   | Differs | The new transcript opens as text to edit. On the desktop it only appears in the list, in its Space.              |
 | T2  | Add from a file: text, subtitles, Markdown, web pages, Word, PDF            | Done    | Read in the browser, nothing uploaded                                                                            |
 | T3  | The messages for files that cannot be read, the warning for very large ones | Done    |                                                                                                                  |
 | T4  | Edit the text, Start reading, carry on from where reading stopped           | Done    |                                                                                                                  |
@@ -292,9 +292,9 @@ new first step.
    not while paused.
 6. **T1 and T15, the two small differences.** Ask for the Space when a transcript
    is added, and a confirmation when an empty Space is deleted? The owner left
-   both to me. Decided: build both, in three small commits. 6a, the Space deletion
-   window, and 6b, a click away from a Space rename keeping the new name, are done.
-   6c, the Space in the title window, is next. See handoff/phase-9-progress.md.
+   both to me. Decided: build both, in three small commits, all done. 6a, the Space
+   deletion window. 6b, a click away from a Space rename keeping the new name. 6c, the
+   Space in the title window. See handoff/phase-9-progress.md.
 
 What I need from the owner: nothing more for this phase. The design notes do not
 exist, and the code is read.
@@ -343,9 +343,9 @@ open, "Upgrading the test suite 3.0", which changes nothing for users.
    would drop first.
 3. **The Layout tab.** Is a draggable sidebar width and band height worth a
    phase, or is the Layout tab "not for the web"?
-4. **Two differences to keep or close:** asking for the Space when a transcript
-   is added (T1), and confirming when an empty Space is deleted (T15). Both are
-   written down as differences today.
+4. **Two differences to keep or close:** closed in phase 9, step 6. The title window
+   asks for the Space (T1), and an empty Space asks before it is deleted (T15). What
+   is left of each is in its row.
 5. **The detached window:** yes, no, or decide after the research in phase 10?
 
 ## 8. How this file is kept
@@ -357,6 +357,16 @@ open, "Upgrading the test suite 3.0", which changes nothing for users.
   it links nothing it does not have to.
 
 ## 9. Log
+
+- 2026-12-11: phase 9, step 6c done. The title window of a blank transcript and of a
+  file import asks for a Space too, a drop-down list that starts on the Space you are in,
+  as the desktop's New Transcript window does. The transcript goes into the Space that was
+  picked and the page stays in the Space it was in. It still opens as text to edit, which
+  the desktop does not do, so T1 stays "Differs" for that. The owner chose this over
+  switching to the picked Space or not opening it. 14 page tests (11 failed before the
+  code) and 8 browser tests (5 failed before the code), 14 deliberate breaks,
+  `npm run check`, Chrome desktop and phone. Not run: Firefox, WebKit, a real phone, a
+  screen reader.
 
 - 2026-12-11: phase 9, step 6b done. Renaming a Space now follows the desktop: Enter and
   a click away both keep the new name, and Escape gives up only the rename, so the Select
