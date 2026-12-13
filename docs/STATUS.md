@@ -846,6 +846,20 @@ What it still does not have, besides the lists for 1.0.0 to 1.6.1 above:
 - A sweep of the older browser tests that give a button the focus by script
   right after a click. Four did, and now wait for the page's own timer. A few
   others may, and none has failed.
+- **An unexplained Firefox failure on GitHub.** The browser test "text, subtitles
+  and Markdown, with an old Windows text file" (`e2e/import.spec.ts`) failed twice
+  in a row on the release commit and passed on the third run. On the third file it
+  picks, Firefox never opened the file picker, so the test waited for it until its
+  time ran out. The same test had failed once before, in phase 9, and passed on
+  rerun. It passed 20 out of 20 times in Firefox on a Windows machine, and nothing in
+  the page changed between the last green run and the failing one. The cause is not
+  known. The notes are in [handoff/phase-9-progress.md](handoff/phase-9-progress.md).
+- **An unexplained Chrome failure in the release run.** The Release workflow of the tag
+  `v1.7.0` failed in Chromium, in the sort menu's keyboard test (`e2e/sortMenu.spec.ts`,
+  "the menu works with the keyboard only"): after Enter on the sort button, the menu
+  was not there, so the check for the focused item ran out of its 5 seconds. The same test
+  had passed in the three CI runs of the same commit. The release workflow keeps no
+  report, so there is no trace. The cause is not known, and it could not be reproduced.
 
 ## Decisions
 

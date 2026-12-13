@@ -832,3 +832,60 @@ The owner confirmed the last step with "Continue" and the code was on `main` as
   file), and with a test that fails on purpose (its error line is still printed).
 - The version bump (`APP_VERSION`, `package.json`, `package-lock.json`) is the commit
   after this one, so it is the last edit before the tag.
+
+## After the release: the Firefox failure on GitHub (2026-12-13)
+
+The CI run of the release commit `2fe36b3` (run 49095153118) failed in Firefox, in
+`e2e/import.spec.ts`, the test "text, subtitles and Markdown, with an old Windows text
+file". The owner reran it and it failed again. A third run was green and the release was
+made from it. What the report and the trace of the failing run showed:
+
+- The test picks four files one after another. The first two picks worked and Firefox
+  answered within about 60 ms each time. On the third pick (`c.md`) the click on "Add from
+  file..." went through at the normal speed and the page reacted: the window closed, and
+  the page at the failure shows no window and only the two first transcripts in the list.
+  Firefox never gave the file picker to Playwright, so `waitForEvent('filechooser')` ran out
+  of its 60 seconds. No page errors and no console messages.
+- So either Firefox did not open the picker, or Playwright's Firefox missed the event. The
+  trace cannot tell which.
+- It had failed once before in phase 9 on the third file, and passed on rerun.
+- Firefox on the owner's Windows machine: 20 out of 20 passed
+  (`npm run build; npx playwright test e2e/import.spec.ts -g "old Windows text file"
+--project=firefox --repeat-each=20 --workers=2`). The run before it, of 6c (`fe6d14e`),
+  was green on GitHub with the same test. The commits after that changed only docs, the
+  Vitest reporter in `vite.config.ts` and the version number.
+- An idea that has NOT been tested: every add calls `navigator.storage.persist()` when
+  Create is pressed (`src/store/storageHealth.ts`), and Firefox can show a permission
+  prompt for it. By the third pick that call has happened twice. Nothing so far shows that
+  this is the cause.
+- If it comes back: rerun the job two or three times on the same commit to see whether it
+  fails at the third pick every time, then try a test-only change that makes `persist()`
+  answer at once in Firefox and see whether the third pick then opens. That is an
+  experiment, not a fix. Retries stay off.
+- The same day the e2e job's limit went from 15 to 25 minutes, because the browser tests
+  took 12 minutes 19 seconds. `ci.yml` is a protected file for the tools here, so the owner
+  changed that line by hand.
+
+## After the tag: a Chromium failure in the Release workflow (2026-12-13)
+
+The Release workflow of the tag `v1.7.0` (on `2fe36b3`) failed in Chromium, with no
+draft release made. The test is "the menu works with the keyboard only" in
+`e2e/sortMenu.spec.ts`. It adds three transcripts, gives the sort button the focus by
+script (`sortButton(page).focus()`), presses Enter and expects the menu's item "Date added
+(oldest first)" to have the focus. The item was not found at all, so the menu did not open
+in the 5 seconds. 648 of 653 tests passed on that run (8.6 minutes). The workflow keeps no
+report, so there is no trace. What was tried here, in Google Chrome in the cloud workspace:
+
+- The test passed 12 out of 12 as it is.
+- The idea was the page's click timer (`usePointerLetsGoOfFocus.ts`) taking the focus from
+  the sort button between the `focus()` and the Enter. That is the same family as the
+  failures of step 6b, and this line was on the list of specs that focus after a click
+  without `letTheClickSettle`. I made the timer late on purpose, at 8, 12, 16, 20, 25, 28,
+  36, 45, 60 and 120 ms, 12 to 15 runs each: every run passed. So that idea is NOT shown. The
+  window between the focus and the Enter is a few milliseconds, so it may still be the cause
+  on a loaded runner, but nothing here says so.
+- The same test had passed on the three CI runs of the same commit, so it is rare.
+
+If it comes back: keep the report (give the Release workflow's browser job the same
+`upload-artifact` step as `ci.yml`, a change to a protected file that the owner has to make),
+then read the trace of the failing Enter. Retries stay off.
