@@ -153,6 +153,14 @@ export default defineConfig({
     license: { fileName: 'third-party-licenses.json' },
   },
   test: {
+    // On GitHub Vitest adds its github-actions reporter by itself. Besides
+    // marking failures in the log, it writes a summary of the run into the job
+    // page, with an emoji for each result, and the emoji cannot be changed. So
+    // the reporters are named here and the summary is switched off. The
+    // marks on failures stay.
+    reporters: process.env.GITHUB_ACTIONS
+      ? ['default', ['github-actions', { jobSummary: { enabled: false } }]]
+      : ['default'],
     // Three groups of tests. The logic layers run in plain Node, which is
     // fast and proves they need no browser. The importers and the React
     // components get a pretend browser (jsdom): the importers need its

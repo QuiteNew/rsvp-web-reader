@@ -6,7 +6,7 @@ were left out of the web version on purpose. This file lists what is the same,
 what is missing, and the order to build the rest in. It is updated at the end of
 every step, and the log at the bottom says what changed and when.
 
-Last updated: 2026-12-11, after phase 9, step 6c.
+Last updated: 2026-12-13, after phase 9, step 7 (the release notes).
 
 Nothing here starts until the owner says so. As in the brief, one phase at a
 time, and the owner confirms each one before the next starts.
@@ -295,6 +295,10 @@ new first step.
    both to me. Decided: build both, in three small commits, all done. 6a, the Space
    deletion window. 6b, a click away from a Space rename keeping the new name. 6c, the
    Space in the title window. See handoff/phase-9-progress.md.
+7. **The notes, then release 1.7.0. Notes done on 2026-12-13.** STATUS has a Version
+   1.7.0 section, a phase 9 row and five decisions. The README has the new features, five
+   Settings tabs and the new files. RELEASING and the help page needed nothing more. The
+   version goes to 1.7.0 in the three places in a commit of its own, bumped last.
 
 What I need from the owner: nothing more for this phase. The design notes do not
 exist, and the code is read.
@@ -357,6 +361,14 @@ open, "Upgrading the test suite 3.0", which changes nothing for users.
   it links nothing it does not have to.
 
 ## 9. Log
+
+- 2026-12-13: phase 9, step 7, the notes for release 1.7.0. STATUS.md has a Version
+  1.7.0 section, the phase 9 row and five decisions, and the phase 8 row says Done.
+  The README lists sorting, renaming, moving, the Space question, the stats and the
+  Stats tab, and its file tree has `transcriptStats.ts`, `StatsTab.tsx`, `PopupMenu.tsx`
+  and `MoveTranscriptDialog.tsx`. The same commit turns off the job summary Vitest writes
+  on GitHub, which has an emoji for each result that cannot be changed. Checked with
+  `npm run check`. The version bump is the next commit.
 
 - 2026-12-11: phase 9, step 6c done. The title window of a blank transcript and of a
   file import asks for a Space too, a drop-down list that starts on the Space you are in,

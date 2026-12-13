@@ -69,9 +69,13 @@ project.
   the percentage read, and bookmarks you can add, list, jump to and remove,
   by keyboard or mouse
 - Organize transcripts into **Spaces**, categories you can create, rename,
-  delete and switch between
-- Transcript management: create, edit drafts, search by title, delete (with a
-  confirmation step)
+  delete (after a question) and switch between
+- Transcript management: create one in the Space you pick, edit drafts, search
+  by title, sort the list in six orders (the choice is saved), rename a
+  transcript, move it to another Space, delete (with a confirmation step)
+- Reading stats: every reading session adds to the transcript's times read,
+  words read and time spent, and the Stats tab in Settings shows one card for
+  each transcript in every Space
 - Everything is saved automatically in your browser: reading position, pause
   state and in-progress drafts, without clicking anything
 - Per-transcript font, highlight and background colours, and a Normalize button
@@ -375,6 +379,7 @@ rsvp-web-reader/
 │   │   ├── colors.ts            # Colour helpers (hex parsing, blending one colour toward another)
 │   │   ├── reopen.ts            # Which transcript to open again at launch
 │   │   ├── transcriptSort.ts    # The ways a Space's transcripts can be sorted
+│   │   ├── transcriptStats.ts   # The Stats tab's cards: their order and their text
 │   │   ├── wpmStep.ts           # The Up and Down keys' 10 WPM step
 │   │   ├── appInfo.ts           # The app's name, version, license and project link
 │   │   ├── pythonText.ts        # Python's rules for text (casefold, split, digits), rebuilt for JavaScript
@@ -405,7 +410,10 @@ rsvp-web-reader/
 │   │   ├── HorizontalScrollbar.tsx  # The scrollbar for a flash too wide to fit
 │   │   ├── Scrubber.tsx         # The progress slider
 │   │   ├── Sidebar.tsx          # The transcript list and the Space picker
-│   │   ├── SettingsDialog.tsx   # Settings: Defaults, Appearance and Data
+│   │   ├── SettingsDialog.tsx   # Settings: Defaults, Appearance, Profiles, Data and Stats
+│   │   ├── StatsTab.tsx         # The Stats tab: one card for each transcript
+│   │   ├── PopupMenu.tsx        # A small menu where one choice is in use, for the sort button
+│   │   ├── MoveTranscriptDialog.tsx  # The window that moves a transcript to another Space
 │   │   ├── ChunkingDialog.tsx   # The chunking window
 │   │   ├── BookmarksDialog.tsx  # The bookmarks list
 │   │   ├── FlashNoteDialog.tsx  # The note about flashing, shown before reading starts until it is turned off
@@ -455,7 +463,7 @@ and [src/ui](src/ui/README.md), says what may import what. For the plan and the 
 
 ## Settings and Configuration
 
-Settings are organized into four tabs, and changes take effect when you press **Apply**:
+Settings are organized into five tabs, and changes take effect when you press **Apply**:
 
 - **Defaults** - the speed, colours and word size new transcripts start with,
   and the reader settings that apply to every transcript straight away: guide
@@ -472,6 +480,10 @@ Settings are organized into four tabs, and changes take effect when you press **
   a link to the source and **Licences** are at the bottom. Licences opens a
   window with the license of the app, of each font and of each library built
   into it, in full
+- **Stats** - read only: one card for each transcript of every Space, with how
+  many times it was read, the words read and the time spent, longest time first.
+  The numbers update when a reading session ends, and also when the page is
+  hidden or closed, so they can move in the middle of a session
 
 ## Roadmap
 
@@ -483,6 +495,7 @@ Settings are organized into four tabs, and changes take effect when you press **
 - ~~Importing files (PDF, Word, HTML, subtitles and Markdown), read in the browser only~~
 - Comfort features: ~~letter spacing~~, ~~a dyslexia-friendly font~~, ~~bold word starts~~, ~~reading profiles~~, ~~speaker cues~~
 - ~~Offline use and installing as an app, accessibility, phones and a help page~~
+- ~~Catching up with the desktop app: sorting, renaming and moving transcripts, asking before a Space is deleted, and reading stats~~
 
 ## License
 

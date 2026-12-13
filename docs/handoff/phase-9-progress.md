@@ -17,6 +17,7 @@ ends with release 1.7.0.
 | 6a. T15, ask before a Space is deleted   | Done, see Step 6a                             |
 | 6b. T15, a click away keeps a rename     | Done, see Step 6b                             |
 | 6c. T1, a Space in the title window      | Done, see Step 6c                             |
+| 7. The notes and release 1.7.0           | Notes done, see Step 7. Version bump next     |
 
 ## What the desktop project has for these features
 
@@ -805,8 +806,29 @@ How it was checked:
   drop-down list opens in its own way and I only tested a pick made directly with
   `selectOption`, not with the arrow keys.
 
-Still to do at the release: the README file tree needs `PopupMenu.tsx`,
-`MoveTranscriptDialog.tsx`, `StatsTab.tsx` and `transcriptStats.ts`, and its line for
-`SettingsDialog.tsx` (Settings: Defaults, Appearance and Data) leaves out Profiles and now
-Stats. The README and STATUS need a line for sorting, one for renaming, one for moving
-and one for the stats.
+## Step 7: the notes for release 1.7.0 (2026-12-13)
+
+The owner confirmed the last step with "Continue" and the code was on `main` as
+`fe6d14e` (identical to what was built here, checked file by file). What changed:
+
+- `README.md`: the features list says a Space is deleted after a question, a new
+  transcript goes into the Space you pick, the list sorts in six orders, and a transcript
+  can be renamed and moved. A new feature line covers the stats. Settings has five tabs
+  and a Stats paragraph. The file tree has `transcriptStats.ts`, `StatsTab.tsx`,
+  `PopupMenu.tsx` and `MoveTranscriptDialog.tsx`, and the `SettingsDialog.tsx` line lists
+  all five tabs. The roadmap has a struck-through line for this catch-up work. The tree
+  still leaves out some older UI files (`ProfilesTab.tsx`, `SpacesDialog.tsx` and
+  others). That is older than this phase and was left alone.
+- `docs/STATUS.md`: a Version 1.7.0 section (what it adds, the written differences, how it
+  was checked, what it still does not have), a phase 9 row, the phase 8 row marked Done
+  and five rows in Decisions.
+- `RELEASING.md` and `help.html` needed no change. The help page was changed in the same
+  commit as each feature, as every push to `main` is published.
+- `vite.config.ts`: on GitHub Vitest adds its github-actions reporter by itself, and that
+  one writes a summary into the job page with a green tick or a red cross for each
+  result. The marks are hardcoded, so the reporters are named in the config and the job
+  summary is switched off. The marks on failing tests stay. Checked by running Vitest
+  with the GitHub variables set, before (two ticks in the summary file) and after (no
+  file), and with a test that fails on purpose (its error line is still printed).
+- The version bump (`APP_VERSION`, `package.json`, `package-lock.json`) is the commit
+  after this one, so it is the last edit before the tag.

@@ -3,14 +3,15 @@
 Where the port stands. Update this at the end of every phase, and whenever a
 decision is made. The plan itself is in [WEB_PORT_BRIEF.md](../WEB_PORT_BRIEF.md).
 
-Last updated: 2026-12-09. Phases 0 to 7 are done (phase 5 called done by
+Last updated: 2026-12-13. Phases 0 to 8 are done (phase 5 called done by
 the owner on 2026-11-22, phase 6 on 2026-11-29, phase 7 on 2026-12-08).
 Phase 7 was the last phase of the brief, and `v1.6.0` is out (see "Version
 1.6.0" below): [handoff/phase-7-progress.md](handoff/phase-7-progress.md) has
 the plan, the owner's answers and each step. What comes after the brief, the
 comparison with the newer desktop app and the order to build the rest in, is
-in [PARITY_PLAN.md](PARITY_PLAN.md). Phase 8 of that plan ends with `v1.6.1`,
-prepared on 2026-12-09 (see "Version 1.6.1" below). The first release, `v1.0.0`, is out: tagged by
+in [PARITY_PLAN.md](PARITY_PLAN.md). Phase 8 of that plan ended with `v1.6.1`,
+tagged by the owner on 2026-12-09 (see "Version 1.6.1" below). Phase 9 ends with
+`v1.7.0`, prepared on 2026-12-13 (see "Version 1.7.0" below). The first release, `v1.0.0`, is out: tagged by
 the owner on 2026-11-18 on `aebce68`. `v1.1.0`, which adds importing files,
 is out too: tagged on `74b3323`, and so are `v1.2.0`, with letter spacing,
 tagged on `4187651`, `v1.3.0` on `11430ac`, `v1.4.0` on `d021786` and
@@ -37,7 +38,8 @@ Each adds features and breaks nothing, so none is a major version.
 | 5     | Importing files                        | Done. Text, subtitles, Markdown, web pages, Word and PDF, read in the browser. pdf.js for PDF, own code for the rest. Called done by the owner on 2026-11-22. See [handoff/phase-5-progress.md](handoff/phase-5-progress.md). Released as 1.1.0                                                                                                                                         |
 | 6     | Comfort and the rest                   | Done. Letter spacing is out as 1.2.0, the font and bold word starts as 1.3.0, reading profiles as 1.4.0, speaker cues and the HTML import fix as 1.5.0. Called done by the owner on 2026-11-29. See [handoff/phase-6-progress.md](handoff/phase-6-progress.md)                                                                                                                          |
 | 7     | Offline and polish                     | Done. The icon and manifest, offline use, accessibility, the note about flashing, licences, the help page, housekeeping and the phone checks. Called done by the owner on 2026-12-08, released as 1.6.0. See [handoff/phase-7-progress.md](handoff/phase-7-progress.md)                                                                                                                 |
-| 8     | Catching up with desktop 4.4.0         | In progress, from 2026-12-08. Steps 1 to 5 done: fixtures made from `197e18d`, its new Settings words and colour names followed, long names readable, a test on the mark length, and the sideways scroll at 721 to 726 px fixed. Release 1.6.1 prepared on 2026-12-09. See [PARITY_PLAN.md](PARITY_PLAN.md) and [handoff/phase-8-progress.md](handoff/phase-8-progress.md)              |
+| 8     | Catching up with desktop 4.4.0         | Done. Fixtures made from `197e18d`, its new Settings words followed, long names readable, a test on the mark length, the sideways scroll at 721 to 726 px fixed. Released as 1.6.1. See [PARITY_PLAN.md](PARITY_PLAN.md) and [handoff/phase-8-progress.md](handoff/phase-8-progress.md)                                                                                                 |
+| 9     | Library features                       | Built, release 1.7.0 prepared on 2026-12-13. Reading stats are recorded, the sort button, rename, move, the Stats tab, a question before a Space is deleted, and a Space in the title window. See [handoff/phase-9-progress.md](handoff/phase-9-progress.md)                                                                                                                            |
 
 ## Phase 0: what was checked, and where
 
@@ -769,6 +771,82 @@ What it still does not have, besides the lists for 1.0.0 to 1.6.0 above:
   focus mode and selection reading. They are planned in phases 9 and 10 of
   [PARITY_PLAN.md](PARITY_PLAN.md).
 
+## Version 1.7.0
+
+Prepared on 2026-12-13, the phase 9 release: `APP_VERSION`, `package.json`
+and `package-lock.json` at 1.7.0. It is a minor version because it adds things
+to use. It brings over the library features of the desktop whose data the web
+already had. The details of every step, with what was read in the desktop and
+what was checked, are in [handoff/phase-9-progress.md](handoff/phase-9-progress.md).
+
+What it adds:
+
+- **Reading stats are recorded.** The web never recorded them: the engine
+  reported each session but nothing passed it to the library. Now Stop,
+  opening or adding another transcript and deleting the open one add the
+  session to that transcript, as on the desktop. A read counts from 3 active
+  seconds, and paused time is not counted. The running session is also
+  reported when the page is hidden or closed, because a phone can drop a
+  hidden tab with no warning. A session reported in parts is still one read.
+- **The sort button** beside the search box, with the desktop's six orders and
+  a dot on the one in use. The choice is saved. Ties keep their order, also in
+  the reversed orders. The menu is drawn by the page, so it has its own
+  keyboard rules and the reading keys stay out of it.
+- **Rename a transcript** with a pencil button or a double click on its title.
+  Enter or a click away keeps the new title, Escape gives up.
+- **Move a transcript to another Space** with a button on its row, or a right
+  click. The open transcript stays open and keeps reading.
+- **The Stats tab** in Settings, the fifth tab: one card for each transcript of
+  every Space, by time spent and then title. Its text and order are checked
+  against the desktop's own code.
+- **Deleting a Space asks first**, in the desktop's window, and the keyboard
+  never goes ahead on Enter.
+- **Renaming a Space** keeps the new name when you click away, and Escape gives
+  up only the rename and leaves the window open, as on the desktop.
+- **A Space in the title window.** Adding a transcript, blank or from a file,
+  asks for the Space too, starting on the one you are in.
+- The Select Space window has enough contrast: every name is in the ink colour
+  and the current Space is told apart by size and a tint.
+- The help page says all of this. Every push to `main` is published, so it was
+  changed in the same commit as each feature.
+
+Written differences from the desktop, all in the notes:
+
+- The totals can move when the page is hidden, not only when a session ends.
+  The Stats note says so. The owner can still ask for the desktop's way.
+- A pencil button and a move button on each row, as well as the double click
+  and the right click, because a phone has neither.
+- A transcript made for another Space opens as text to edit, and is in the list
+  once you go to that Space. The desktop only adds it to the list.
+- The X of a Space that cannot be deleted is greyed out with its reason in the
+  hover text. The desktop lets you press it and shows a message.
+- The Stats tab comes after Data, and its note is the web's.
+
+How it was checked: `npm run check` with 2,235 tests (174 more than 1.6.1),
+72 files. The new tests were written first and seen failing, then every
+feature was broken on purpose and each break failed a test (over 100
+breaks in all, each checked to have applied). In Google Chrome in the cloud
+workspace, the desktop suite and the Pixel 7 phone tests: 221 passed. Several
+screens were looked at in Light, Dark and on a phone. The owner's runs in
+Firefox, WebKit and the phone projects failed 11 tests along the way. In ten of
+them the test was at fault, among them a race between a test's own focus and
+the page's timer after a click. In one the page was: the Stats panel could not
+be scrolled by the keyboard on a short phone screen, fixed with `tabIndex={0}`.
+All are fixed.
+
+What it still does not have, besides the lists for 1.0.0 to 1.6.1 above:
+
+- A real phone dropping a hidden tab, so how often `pagehide` is missed is not
+  measured. A screen reader on the new screens. A pick in the Space drop-down
+  made with the arrow keys in a real browser (it was tested with a direct
+  pick).
+- What the desktop has and the web does not yet: the Layout tab, the detached
+  window, focus mode and selection reading. They are planned in phases 10 and
+  11 of [PARITY_PLAN.md](PARITY_PLAN.md).
+- A sweep of the older browser tests that give a button the focus by script
+  right after a click. Four did, and now wait for the page's own timer. A few
+  others may, and none has failed.
+
 ## Decisions
 
 | Decision                           | Answer                                                                                                                                                                                          |
@@ -802,6 +880,11 @@ What it still does not have, besides the lists for 1.0.0 to 1.6.0 above:
 | Desktop pin                        | `197e18d` (4.4.0) for all the fixtures since 2026-12-08. Before that `8112ff1` and `eccfc89`, both 4.1.1. The icons stay at `33269d5`. The owner's call on 2026-12-08, by starting phase 8      |
 | Phase 8 release                    | `v1.6.1`, a patch version, because nothing new is added. Set in the plan on 2026-12-08, prepared on 2026-12-09                                                                                  |
 | Slider floor in the reading row    | 6rem, not 8rem, so the row fits at 721 px, where the wide layout starts. Found in step 3, fixed in step 5                                                                                       |
+| Phase 9 release                    | `v1.7.0`, a minor version, because it adds features. Named in the plan for phase 9, prepared on 2026-12-13                                                                                      |
+| Stats when the page is hidden      | The running session is reported when the page is hidden or closed, for phones that drop hidden tabs. A read still counts once. A written difference, the owner may ask for the desktop's way    |
+| Sort menu                          | Drawn by the page and not a native `select`, to look like the desktop's pop-up menu. It has its own focus kind so the reading keys stay out of it. Step 2 of phase 9                            |
+| Space in the title window          | A transcript made for another Space goes there. The page stays in its Space and the transcript still opens as text to edit. The owner's call on 2026-12-11                                      |
+| Deleting a Space                   | Asks first, in the desktop's window, and a rename kept by a click away. The owner left it to the assistant, decided on 2026-12-11                                                               |
 
 ## Versions in use
 
