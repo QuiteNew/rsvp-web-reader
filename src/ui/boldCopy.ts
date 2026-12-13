@@ -49,6 +49,24 @@ export const COPIED_PLAIN = 'Copied without bold';
  */
 export type CopyOutcome = 'bold' | 'plain' | 'nothing';
 
+export interface BoldPayload {
+  readonly plain: string;
+  readonly html: string;
+}
+
+/**
+ * What a selection puts on the clipboard: its plain text and the same text
+ * as HTML with the bold. Null when the pieces do not add up to exactly the
+ * selected text, as on the desktop, where a plain copy is then safer than a
+ * wrong rich one.
+ */
+export function boldPayload(range: Range, view: Element): BoldPayload | null {
+  const pieces = selectedPieces(range, view);
+  const plain = range.toString();
+  if (piecesText(pieces) !== plain) return null;
+  return { plain, html: htmlFragment(pieces) };
+}
+
 /**
  * Handles a copy for the bold view. Says what it came to. When the outcome is
  * plain (a selection that reaches outside the view, no clipboard, pieces that
@@ -66,11 +84,43 @@ export function copyWithBold(event: ClipboardEvent, view: Element): CopyOutcome 
   if (!view.contains(range.startContainer) || !view.contains(range.endContainer)) return 'plain';
   const clipboard = event.clipboardData;
   if (clipboard === null) return 'plain';
-  const pieces = selectedPieces(range, view);
-  const plain = range.toString();
-  if (piecesText(pieces) !== plain) return 'plain';
-  clipboard.setData('text/plain', plain);
-  clipboard.setData('text/html', htmlFragment(pieces));
+  const payload = boldPayload(range, view);
+  if (payload === null) return 'plain';
+  clipboard.setData('text/plain', payload.plain);
+  clipboard.setData('text/html', payload.html);
   event.preventDefault();
   return 'bold';
+}
+
+/**
+ * What copying a selection from a click came to: the bold went along, only
+ * the words did, or nothing could be put on the clipboard.
+ */
+export type RangeCopyOutcome = 'bold' | 'plain' | 'failed';
+
+/**
+ * Copies a selection that was kept as a range, for a click on a menu. A click
+ * is not a copy event, so this uses the Clipboard API, which takes the HTML
+ * and the plain text as one item. It asks for the write first and awaits
+ * afterwards, because a browser allows the write only while the click still
+ * counts as the person's action. A clipboard that refuses the HTML is given
+ * the plain text. One that refuses that too is a failure, said so, and not a
+ * copy.
+ */
+export function copyRange(range: Range, view: Element): Promise<RangeCopyOutcome> {
+  const clipboard: Clipboard | undefined = navigator.clipboard;
+  if (clipboard === undefined) return Promise.resolve('failed');
+  const payload = boldPayload(range, view);
+  const plain = payload?.plain ?? range.toString();
+  const plainOnly = (): Promise<RangeCopyOutcome> =>
+    clipboard.writeText(plain).then(
+      () => 'plain',
+      () => 'failed',
+    );
+  if (payload === null || typeof ClipboardItem === 'undefined') return plainOnly();
+  const item = new ClipboardItem({
+    'text/plain': new Blob([payload.plain], { type: 'text/plain' }),
+    'text/html': new Blob([payload.html], { type: 'text/html' }),
+  });
+  return clipboard.write([item]).then(() => 'bold', plainOnly);
 }
