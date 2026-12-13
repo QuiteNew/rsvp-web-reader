@@ -138,6 +138,16 @@
   box-shadow: 0 0.3rem 0.9rem rgb(0 0 0 / 0.25);
 }
 
+/* The same menu, opened at the pointer instead of under a button. Its place
+   is set in the page, from the pointer, before it is first drawn. */
+.menuFloating {
+  position: fixed;
+  top: 0;
+  right: auto;
+  left: 0;
+  min-width: 10rem;
+}
+
 .menuItem {
   display: flex;
   align-items: center;

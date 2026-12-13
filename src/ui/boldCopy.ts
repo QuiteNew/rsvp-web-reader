@@ -39,6 +39,8 @@ function boldAround(node: Node, view: Element): boolean {
 // What the page says after a copy, as the desktop's feedback label does.
 export const COPIED_WITH_BOLD = 'Copied with bold';
 export const COPIED_PLAIN = 'Copied without bold';
+// Said when a click on Copy with bold could put nothing on the clipboard.
+export const COPY_FAILED = 'Could not copy';
 
 /**
  * What a copy came to:

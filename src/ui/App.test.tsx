@@ -14,6 +14,7 @@ import { SavedLibraryStore } from '../store/libraryStore';
 import { MemoryPersistence } from '../store/memoryPersistence';
 import { SETTINGS_KEY } from '../store/schema';
 import { FlashNoteStore } from '../store/flashNoteStore';
+import { takeFakeClipboardAway, useFakeClipboard } from '../testing/fakeClipboard';
 import { SavedSettingsStore } from '../store/settingsStore';
 import { App, READING_NOTE } from './App';
 import { ChimePlayer, chimeFloats, type ChimeBackend } from './chimePlayer';
@@ -3144,6 +3145,7 @@ describe('bold word starts', () => {
   describe('the note after a copy', () => {
     afterEach(() => {
       document.getSelection()?.removeAllRanges();
+      takeFakeClipboardAway();
       vi.useRealTimers();
     });
 
@@ -3186,6 +3188,37 @@ describe('bold word starts', () => {
       openNotes('hello world');
       press('Bold word starts');
       copyFrom(screen.getByRole('textbox', { name: 'Transcript text' }));
+      expect(screen.queryByText(/^Copied/)).toBeNull();
+    });
+
+    test('Copy with bold from the right-click menu says it went with the bold', async () => {
+      useFakeClipboard();
+      openNotes('hello world');
+      press('Bold word starts');
+      const box = screen.getByRole('textbox', { name: 'Transcript text' });
+      fireEvent.keyDown(box, { key: 'a', ctrlKey: true });
+      fireEvent.contextMenu(box, { clientX: 50, clientY: 50 });
+      await act(async () => {
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Copy with bold' }));
+      });
+      expect(screen.getByText('Copied with bold')).toBeInTheDocument();
+      expect(screen.queryByRole('menu')).toBeNull();
+    });
+
+    test('a clipboard that takes nothing is told plainly, not called a copy', async () => {
+      useFakeClipboard({
+        write: () => Promise.reject(new Error('no')),
+        writeText: () => Promise.reject(new Error('no')),
+      });
+      openNotes('hello world');
+      press('Bold word starts');
+      const box = screen.getByRole('textbox', { name: 'Transcript text' });
+      fireEvent.keyDown(box, { key: 'a', ctrlKey: true });
+      fireEvent.contextMenu(box, { clientX: 50, clientY: 50 });
+      await act(async () => {
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Copy with bold' }));
+      });
+      expect(screen.getByText('Could not copy')).toBeInTheDocument();
       expect(screen.queryByText(/^Copied/)).toBeNull();
     });
 

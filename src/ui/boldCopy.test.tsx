@@ -3,11 +3,18 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { BoldText } from './BoldText';
 import { boldPayload, copyRange, copyWithBold, selectedPieces } from './boldCopy';
+import {
+  takeFakeClipboardAway,
+  useFakeClipboard,
+  writtenParts,
+  type FakeClipboardItem,
+} from '../testing/fakeClipboard';
 
 const P = '<p style="margin:0">';
 
 afterEach(() => {
   document.getSelection()?.removeAllRanges();
+  takeFakeClipboardAway();
 });
 
 function showText(text: string, onCopied: () => void = () => {}): HTMLElement {
@@ -217,56 +224,6 @@ describe('telling the page about a copy', () => {
   });
 });
 
-// A clipboard to look into. What a ClipboardItem was given is kept on the
-// item, so the test can read it back.
-interface FakeItem {
-  readonly parts: Record<string, Blob>;
-}
-
-class FakeClipboardItem implements FakeItem {
-  readonly parts: Record<string, Blob>;
-
-  constructor(parts: Record<string, Blob>) {
-    this.parts = parts;
-  }
-}
-
-function readBlob(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      resolve(String(reader.result));
-    };
-    reader.onerror = () => {
-      reject(new Error('could not read the blob'));
-    };
-    reader.readAsText(blob);
-  });
-}
-
-interface FakeClipboard {
-  readonly write: ReturnType<typeof vi.fn>;
-  readonly writeText: ReturnType<typeof vi.fn>;
-}
-
-function useClipboard(
-  options: { write?: () => Promise<void>; writeText?: () => Promise<void>; items?: boolean } = {},
-): FakeClipboard {
-  const write = vi.fn(options.write ?? (() => Promise.resolve()));
-  const writeText = vi.fn(options.writeText ?? (() => Promise.resolve()));
-  Object.defineProperty(navigator, 'clipboard', {
-    value: { write, writeText },
-    configurable: true,
-  });
-  if (options.items !== false) vi.stubGlobal('ClipboardItem', FakeClipboardItem);
-  return { write, writeText };
-}
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-  Reflect.deleteProperty(navigator, 'clipboard');
-});
-
 function selectAllOf(view: HTMLElement): Range {
   const nodes = textNodes(view);
   const last = nodes[nodes.length - 1]!;
@@ -295,37 +252,39 @@ describe('what a selection puts on the clipboard', () => {
 
 describe('copying a selection from a click', () => {
   test('the HTML and the plain text go to the clipboard in one item', async () => {
-    const clipboard = useClipboard();
+    const clipboard = useFakeClipboard();
     const view = showText('hello world');
     expect(await copyRange(selectAllOf(view), view)).toBe('bold');
     expect(clipboard.write).toHaveBeenCalledTimes(1);
-    const [items] = clipboard.write.mock.calls[0] as [FakeItem[]];
+    const [items] = clipboard.write.mock.calls[0] as [FakeClipboardItem[]];
     expect(items).toHaveLength(1);
     const parts = items[0]!.parts;
     expect(Object.keys(parts).sort()).toEqual(['text/html', 'text/plain']);
     expect(parts['text/plain']!.type).toBe('text/plain');
     expect(parts['text/html']!.type).toBe('text/html');
-    expect(await readBlob(parts['text/plain']!)).toBe('hello world');
-    expect(await readBlob(parts['text/html']!)).toBe(`${P}<b>hel</b>lo <b>wor</b>ld</p>`);
+    expect(await writtenParts(clipboard)).toEqual({
+      'text/plain': 'hello world',
+      'text/html': `${P}<b>hel</b>lo <b>wor</b>ld</p>`,
+    });
     expect(clipboard.writeText).not.toHaveBeenCalled();
   });
 
   test('the write is asked for before anything is awaited, while the click still counts', () => {
-    const clipboard = useClipboard();
+    const clipboard = useFakeClipboard();
     const view = showText('hello world');
     void copyRange(selectAllOf(view), view);
     expect(clipboard.write).toHaveBeenCalledTimes(1);
   });
 
   test('a clipboard that refuses the HTML gets the plain text', async () => {
-    const clipboard = useClipboard({ write: () => Promise.reject(new Error('no')) });
+    const clipboard = useFakeClipboard({ write: () => Promise.reject(new Error('no')) });
     const view = showText('hello world');
     expect(await copyRange(selectAllOf(view), view)).toBe('plain');
     expect(clipboard.writeText).toHaveBeenCalledWith('hello world');
   });
 
   test('a browser without ClipboardItem gets the plain text', async () => {
-    const clipboard = useClipboard({ items: false });
+    const clipboard = useFakeClipboard({ items: false });
     const view = showText('hello world');
     expect(await copyRange(selectAllOf(view), view)).toBe('plain');
     expect(clipboard.write).not.toHaveBeenCalled();
@@ -333,7 +292,7 @@ describe('copying a selection from a click', () => {
   });
 
   test('a clipboard that refuses everything is a failure, not a copy', async () => {
-    useClipboard({
+    useFakeClipboard({
       write: () => Promise.reject(new Error('no')),
       writeText: () => Promise.reject(new Error('no')),
     });
@@ -347,13 +306,12 @@ describe('copying a selection from a click', () => {
   });
 
   test('the range kept from the right click is copied, whatever is selected now', async () => {
-    const clipboard = useClipboard();
+    const clipboard = useFakeClipboard();
     const view = showText('hello world');
     const kept = selectAllOf(view);
     document.getSelection()?.removeAllRanges();
     expect(await copyRange(kept, view)).toBe('bold');
-    const [items] = clipboard.write.mock.calls[0] as [FakeItem[]];
-    expect(await readBlob(items[0]!.parts['text/plain']!)).toBe('hello world');
+    expect((await writtenParts(clipboard))['text/plain']).toBe('hello world');
   });
 });
 
