@@ -46,7 +46,9 @@ jobs:
   e2e:
     name: Browser tests on the built site
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The whole run took about 12 minutes with 653 tests in three browsers, so
+    # 15 left too little room for a slow runner.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
 

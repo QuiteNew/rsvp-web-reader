@@ -173,8 +173,8 @@ Things nobody has checked yet, from STATUS.md and the progress notes:
 7. **The eye and ear checks next to the desktop app:** the chimes, the speaker
    tag, the Profiles tab, and the font.
 8. **On GitHub:** close Dependabot's pull request #1, switch on Dependabot alerts,
-   and raise the CI e2e job's time limit if the slow browser install happens
-   again (the limit is 15 minutes, the install took 9 and a half).
+   and keep an eye on the CI e2e job's time. Its limit was raised from 15 to 25 minutes
+   on 2026-12-13, because the browser tests alone took about 12 minutes.
 
 Smaller things the desktop's 4.4.0 work showed:
 
@@ -361,6 +361,10 @@ open, "Upgrading the test suite 3.0", which changes nothing for users.
   it links nothing it does not have to.
 
 ## 9. Log
+
+- 2026-12-13: the CI e2e job's time limit went from 15 to 25 minutes in `ci.yml`. The
+  run of release 1.7.0 took 12 minutes 19 seconds for the browser tests. The release
+  workflow has no limit of its own, so it is unchanged.
 
 - 2026-12-13: phase 9, step 7, the notes for release 1.7.0. STATUS.md has a Version
   1.7.0 section, the phase 9 row and five decisions, and the phase 8 row says Done.
