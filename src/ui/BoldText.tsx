@@ -9,6 +9,9 @@ interface BoldTextProps {
   readonly label: string;
   // Shown while there is no text, since this box cannot be typed in.
   readonly placeholder: string;
+  // Called after a copy that touched the view, with whether the bold went
+  // along. The page says so beside Start reading.
+  readonly onCopied: (outcome: 'bold' | 'plain') => void;
 }
 
 // The transcript's text with the start of every word in bold. A text box
@@ -20,8 +23,14 @@ interface BoldTextProps {
 // transcript has a hundred thousand of them, and React would compare them
 // all each time the page draws. This way they are built only when the text
 // changes.
-export function BoldText({ text, className, label, placeholder }: BoldTextProps) {
+export function BoldText({ text, className, label, placeholder, onCopied }: BoldTextProps) {
   const box = useRef<HTMLDivElement>(null);
+  // The newest onCopied, so the copy listener below is not taken off and put
+  // back every time the page draws.
+  const copied = useRef(onCopied);
+  useEffect(() => {
+    copied.current = onCopied;
+  });
 
   useLayoutEffect(() => {
     const element = box.current;
@@ -44,7 +53,9 @@ export function BoldText({ text, className, label, placeholder }: BoldTextProps)
   // this view.
   useEffect(() => {
     function copy(event: ClipboardEvent) {
-      if (box.current !== null) copyWithBold(event, box.current);
+      if (box.current === null) return;
+      const outcome = copyWithBold(event, box.current);
+      if (outcome !== 'nothing') copied.current(outcome);
     }
     document.addEventListener('copy', copy);
     return () => {

@@ -35,6 +35,7 @@ import { Dialog, MessageDialog, NameDialog } from './Dialog';
 import { MoveTranscriptDialog } from './MoveTranscriptDialog';
 import dialogStyles from './Dialog.module.css';
 import { BoldText } from './BoldText';
+import { COPIED_PLAIN, COPIED_WITH_BOLD } from './boldCopy';
 import { BookmarksDialog } from './BookmarksDialog';
 import { ChimePlayer } from './chimePlayer';
 import { ChunkingDialog } from './ChunkingDialog';
@@ -981,6 +982,9 @@ export function App({ store, settings, health, flashNote, chimePlayer, ...parts 
                 label="Transcript text"
                 placeholder="Turn off bold word starts to type or paste here."
                 text={selected.rawText}
+                onCopied={(outcome) => {
+                  showFeedback(outcome === 'bold' ? COPIED_WITH_BOLD : COPIED_PLAIN);
+                }}
               />
             ) : (
               <textarea

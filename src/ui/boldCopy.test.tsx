@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { BoldText } from './BoldText';
 import { copyWithBold, selectedPieces } from './boldCopy';
@@ -10,11 +10,17 @@ afterEach(() => {
   document.getSelection()?.removeAllRanges();
 });
 
-function showText(text: string): HTMLElement {
+function showText(text: string, onCopied: () => void = () => {}): HTMLElement {
   render(
     <>
       <p>Outside the view</p>
-      <BoldText className="" label="Transcript text" placeholder="" text={text} />
+      <BoldText
+        className=""
+        label="Transcript text"
+        placeholder=""
+        text={text}
+        onCopied={onCopied}
+      />
     </>,
   );
   return screen.getByRole('textbox', { name: 'Transcript text' });
@@ -104,7 +110,7 @@ describe('copying', () => {
     const last = nodes[nodes.length - 1]!;
     select([nodes[0]!, 0], [last, last.length]);
     const { event, data, stopped } = copyEvent();
-    expect(copyWithBold(event, view)).toBe(true);
+    expect(copyWithBold(event, view)).toBe('bold');
     expect(data.get('text/plain')).toBe('hello world\n\nnext line');
     expect(data.get('text/html')).toBe(
       `${P}<b>hel</b>lo <b>wor</b>ld</p>${P}&nbsp;</p>${P}<b>ne</b>xt <b>li</b>ne</p>`,
@@ -123,13 +129,23 @@ describe('copying', () => {
     expect(data.get('text/html')).toBe(`${P}<b>h</b>i \u{1F600} <b>wor</b>ld</p>`);
   });
 
-  test('a selection that reaches outside the view is left to the browser', () => {
+  test('a selection that reaches outside the view is left to the browser, plain', () => {
     const view = showText('hello world');
     const outside = screen.getByText('Outside the view').firstChild!;
     const [first] = textNodes(view);
     select([outside, 0], [first!, 2]);
     const { event, data, stopped } = copyEvent();
-    expect(copyWithBold(event, view)).toBe(false);
+    expect(copyWithBold(event, view)).toBe('plain');
+    expect(data.size).toBe(0);
+    expect(stopped()).toBe(false);
+  });
+
+  test('a selection outside the view is none of its business', () => {
+    const view = showText('hello world');
+    const outside = screen.getByText('Outside the view').firstChild!;
+    select([outside, 0], [outside, 7]);
+    const { event, data, stopped } = copyEvent();
+    expect(copyWithBold(event, view)).toBe('nothing');
     expect(data.size).toBe(0);
     expect(stopped()).toBe(false);
   });
@@ -137,17 +153,67 @@ describe('copying', () => {
   test('nothing selected is left to the browser', () => {
     const view = showText('hello world');
     const { event, data, stopped } = copyEvent();
-    expect(copyWithBold(event, view)).toBe(false);
+    expect(copyWithBold(event, view)).toBe('nothing');
     expect(data.size).toBe(0);
     expect(stopped()).toBe(false);
   });
 
-  test('without a clipboard nothing is done', () => {
+  test('a cursor with nothing selected in the view is nothing too', () => {
+    const view = showText('hello world');
+    const [first] = textNodes(view);
+    select([first!, 2], [first!, 2]);
+    const { event, data } = copyEvent();
+    expect(copyWithBold(event, view)).toBe('nothing');
+    expect(data.size).toBe(0);
+  });
+
+  test('without a clipboard the browser copies the plain text', () => {
     const view = showText('hello world');
     const [first] = textNodes(view);
     select([first!, 0], [first!, 2]);
     const event = { clipboardData: null, preventDefault: () => {} } as unknown as ClipboardEvent;
-    expect(copyWithBold(event, view)).toBe(false);
+    expect(copyWithBold(event, view)).toBe('plain');
+  });
+});
+
+describe('telling the page about a copy', () => {
+  // The event goes to the view, as a real Ctrl+C does, and the listener on
+  // the document picks it up.
+  function copyInView(view: HTMLElement): { stopped: boolean } {
+    const clipboard = { setData: () => {} };
+    const sent = fireEvent.copy(view, { clipboardData: clipboard });
+    return { stopped: !sent };
+  }
+
+  test('a copy with the bold says bold', () => {
+    const copied = vi.fn();
+    const view = showText('hello world', copied);
+    const [first] = textNodes(view);
+    select([first!, 0], [first!, 3]);
+    expect(copyInView(view).stopped).toBe(true);
+    expect(copied).toHaveBeenCalledTimes(1);
+    expect(copied).toHaveBeenCalledWith('bold');
+  });
+
+  test('a copy the browser makes plain says plain', () => {
+    const copied = vi.fn();
+    const view = showText('hello world', copied);
+    const outside = screen.getByText('Outside the view').firstChild!;
+    const [first] = textNodes(view);
+    select([outside, 0], [first!, 2]);
+    copyInView(view);
+    expect(copied).toHaveBeenCalledTimes(1);
+    expect(copied).toHaveBeenCalledWith('plain');
+  });
+
+  test('a copy that has nothing to do with the view says nothing', () => {
+    const copied = vi.fn();
+    const view = showText('hello world', copied);
+    copyInView(view);
+    const outside = screen.getByText('Outside the view').firstChild!;
+    select([outside, 0], [outside, 7]);
+    copyInView(view);
+    expect(copied).not.toHaveBeenCalled();
   });
 });
 

@@ -36,25 +36,41 @@ function boldAround(node: Node, view: Element): boolean {
   return false;
 }
 
+// What the page says after a copy, as the desktop's feedback label does.
+export const COPIED_WITH_BOLD = 'Copied with bold';
+export const COPIED_PLAIN = 'Copied without bold';
+
 /**
- * Handles a copy for the bold view. Returns whether it put the text on the
- * clipboard. When it does not (nothing selected in the view, a selection that
- * reaches outside it, no clipboard), the browser's own copy goes ahead.
+ * What a copy came to:
+ * - bold: the text and its bold are on the clipboard.
+ * - plain: the copy touched the view but the browser's own copy goes ahead,
+ *   so the words are copied without the bold.
+ * - nothing: the copy had nothing to do with the view.
  */
-export function copyWithBold(event: ClipboardEvent, view: Element): boolean {
+export type CopyOutcome = 'bold' | 'plain' | 'nothing';
+
+/**
+ * Handles a copy for the bold view. Says what it came to. When the outcome is
+ * plain (a selection that reaches outside the view, no clipboard, pieces that
+ * do not add up), the browser's own copy goes ahead.
+ */
+export function copyWithBold(event: ClipboardEvent, view: Element): CopyOutcome {
   const selection = view.ownerDocument.getSelection();
-  if (selection === null || selection.rangeCount !== 1 || selection.isCollapsed) return false;
-  const range = selection.getRangeAt(0);
+  if (selection === null || selection.isCollapsed) return 'nothing';
+  const ranges = Array.from({ length: selection.rangeCount }, (_, at) => selection.getRangeAt(at));
+  if (!ranges.some((range) => range.intersectsNode(view))) return 'nothing';
+  if (ranges.length !== 1) return 'plain';
+  const range = ranges[0]!;
   // A selection that also takes in text outside the view is copied the
   // ordinary way, so that the rest of it is not lost.
-  if (!view.contains(range.startContainer) || !view.contains(range.endContainer)) return false;
+  if (!view.contains(range.startContainer) || !view.contains(range.endContainer)) return 'plain';
   const clipboard = event.clipboardData;
-  if (clipboard === null) return false;
+  if (clipboard === null) return 'plain';
   const pieces = selectedPieces(range, view);
   const plain = range.toString();
-  if (piecesText(pieces) !== plain) return false;
+  if (piecesText(pieces) !== plain) return 'plain';
   clipboard.setData('text/plain', plain);
   clipboard.setData('text/html', htmlFragment(pieces));
   event.preventDefault();
-  return true;
+  return 'bold';
 }

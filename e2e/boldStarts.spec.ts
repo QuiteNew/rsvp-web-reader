@@ -151,3 +151,30 @@ test('a real Ctrl+C puts the bold on the clipboard', async ({ page, context, bro
   expect(found.plain).toBe('hello world');
   expect(found.html).toContain('<b>hel</b>lo <b>wor</b>ld');
 });
+
+test('a copy says so beside Start reading, and the note goes after two seconds', async ({
+  page,
+}) => {
+  await openNotes(page, 'hello world');
+  await page.getByRole('button', { name: 'Bold word starts' }).click();
+  await page.getByRole('textbox', { name: 'Transcript text' }).focus();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('ControlOrMeta+c');
+  await expect(page.getByText('Copied with bold')).toBeVisible();
+  await expect(page.getByText('Copied with bold')).toBeHidden({ timeout: 4000 });
+});
+
+test('a copy from the search box does not say anything', async ({ page }) => {
+  await openNotes(page, 'hello world');
+  await page.getByRole('button', { name: 'Bold word starts' }).click();
+  const search = page.getByLabel('Search transcripts');
+  await search.fill('notes');
+  await search.focus();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('ControlOrMeta+c');
+  // Waiting for something not to happen: long enough for the page to draw
+  // a note, which it does within a few frames.
+  await page.waitForTimeout(300);
+  // Read once. toHaveCount(0) would wait for a note to go away and pass.
+  expect(await page.getByText(/^Copied/).count()).toBe(0);
+});

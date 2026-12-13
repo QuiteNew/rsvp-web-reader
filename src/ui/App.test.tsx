@@ -3141,6 +3141,76 @@ describe('bold word starts', () => {
     );
   });
 
+  describe('the note after a copy', () => {
+    afterEach(() => {
+      document.getSelection()?.removeAllRanges();
+      vi.useRealTimers();
+    });
+
+    function copyFrom(box: HTMLElement): void {
+      fireEvent.copy(box, { clipboardData: { setData: () => {} } });
+    }
+
+    test('a copy of the text says it went with the bold, and the note goes after two seconds', () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      openNotes('hello world');
+      press('Bold word starts');
+      const box = screen.getByRole('textbox', { name: 'Transcript text' });
+      fireEvent.keyDown(box, { key: 'a', ctrlKey: true });
+      copyFrom(box);
+      expect(screen.getByText('Copied with bold')).toBeInTheDocument();
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      expect(screen.queryByText('Copied with bold')).toBeNull();
+    });
+
+    test('a selection that reaches outside the text says it went without the bold', () => {
+      openNotes('hello world');
+      press('Bold word starts');
+      const box = screen.getByRole('textbox', { name: 'Transcript text' });
+      // The heading comes before the text, so the selection runs forwards.
+      const outside = screen.getByRole('heading', { name: 'Notes' }).firstChild!;
+      const range = document.createRange();
+      range.setStart(outside, 0);
+      range.setEnd(box.firstChild!.firstChild!, 2);
+      const selection = document.getSelection()!;
+      // addRange does nothing while another range is there.
+      selection.removeAllRanges();
+      selection.addRange(range);
+      copyFrom(box);
+      expect(screen.getByText('Copied without bold')).toBeInTheDocument();
+    });
+
+    test('a copy with nothing selected in the text says nothing', () => {
+      openNotes('hello world');
+      press('Bold word starts');
+      copyFrom(screen.getByRole('textbox', { name: 'Transcript text' }));
+      expect(screen.queryByText(/^Copied/)).toBeNull();
+    });
+
+    test('a newer note takes the place of the older one and its own two seconds', () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      openNotes('hello world');
+      press('Bold word starts');
+      const box = screen.getByRole('textbox', { name: 'Transcript text' });
+      fireEvent.keyDown(box, { key: 'a', ctrlKey: true });
+      copyFrom(box);
+      act(() => {
+        vi.advanceTimersByTime(1500);
+      });
+      copyFrom(box);
+      act(() => {
+        vi.advanceTimersByTime(1500);
+      });
+      expect(screen.getByText('Copied with bold')).toBeInTheDocument();
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
+      expect(screen.queryByText('Copied with bold')).toBeNull();
+    });
+  });
+
   test('it is not part of Reset to Original Defaults', () => {
     openNotes('hello');
     press('Bold word starts');
